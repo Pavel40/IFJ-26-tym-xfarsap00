@@ -1,0 +1,8 @@
+from: markdown
+to: pdf
+pdf-engine: xelatex
+output-file: dokumentace.pdf
+metadata-file: metadata.yaml
+input-files:
+  - 00-start.md
+  - 01-work-distribution.md
