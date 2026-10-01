@@ -1,4 +1,10 @@
-# IFJ Projekt 26
+# IFJ Project 26
 
-Tým: xfarsap00
+Team name: xfarsap00
+Team members: xfarsap00, xkubacg00, xsmidji00, xvattad00
 
+## File structure
+
+- `docs` - documentation MD files
+- `scr` - the source code
+- `tests`
