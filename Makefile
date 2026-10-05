@@ -2,6 +2,7 @@
 # Makefile
 # Authors:
 # 	- Jindřich Šmíd (xsmidji00)
+#	- Pavel Farsa (xfarsap00)
 
 # Compiler options
 CC = gcc
@@ -24,7 +25,7 @@ OBJ_FILES = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(wildcard $(SRC_DIR)/*.c
 # Variable with all files that are possible to generate
 TARGETS = $(EXE_FILE) $(DOC_FILE) $(ZIP_FILE) $(BUILD_DIR)
 
-.PHONY: build doc zip clean
+.PHONY: build doc zip clean format
 
 # Default target that ONLY compiles the program from the source code
 build: $(EXE_FILE)
@@ -48,6 +49,10 @@ $(DOC_FILE): $(DOCS_DIR)/$(DOC_CONF) $(DOCS_DIR)/metadata.yaml $(wildcard $(DOCS
 # Archive: source files, Makefile, generated documentation, point distribution and tests
 zip: doc
 	zip -r $(ZIP_FILE) $(SRC_DIR) Makefile $(DOC_FILE)
+	
+# Format all source code files
+format:
+	clang-format -i --style=Google src/*.c src/*.h
 
 # Remove ALL generated files
 clean:
