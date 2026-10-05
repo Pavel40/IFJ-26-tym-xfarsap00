@@ -5,8 +5,8 @@
  * @author Jindřich Šmíd (xsmidji00)
  */
 
-/* NOTE: This is a modified version of `error.c`
- * from Jindřich Šmíd's first IJC project (2026). */
+// NOTE: This is a modified version of `error.c`
+// from Jindřich Šmíd's first IJC project (2026).
 
 #include "error.h"
 
@@ -14,12 +14,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void warning(const char *fmt, ...) {
+void warning(const char* fmt, ...) {
   // Collect all arguments so they can be passed to vfprintf.
   va_list args;
 
-  /* Print the given formatted message.
-   * Use the arguments from the `args` variable. */
+  // Print the given formatted message.
+  // Use the arguments from the `args` variable.
   va_start(args, fmt);
   fprintf(stderr, "Warning: ");
   vfprintf(stderr, fmt, args);
@@ -27,7 +27,7 @@ void warning(const char *fmt, ...) {
   va_end(args);
 }
 
-void error_exit(error_code error_type, const char *fmt, ...) {
+void error_exit(error_code error_type, const char* fmt, ...) {
   va_list args;
 
   va_start(args, fmt);
@@ -38,4 +38,3 @@ void error_exit(error_code error_type, const char *fmt, ...) {
 
   exit(error_type);  // exits the program with the given code
 }
-
