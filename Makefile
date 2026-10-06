@@ -52,7 +52,7 @@ zip: doc
 	
 # Format all source code files
 format:
-	clang-format -i --style=Google src/*.c src/*.h
+	clang-format -i src/*.c src/*.h
 
 # Remove ALL generated files
 clean:
