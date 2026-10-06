@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 
-#include "htab_private.h"
+#include "hashtable_private.h"
 
 htab_t* htab_init(size_t n) {
   // The array 'arr' contains 'n' linked lists (buckets) of type 'hab_pair_list_t'.
@@ -127,6 +127,7 @@ bool htab_erase(htab_t* t, htab_key_t key) {
   if (last_item != NULL) {
     last_item->next = next_item;
   }
+  // TODO: there may be an issue when removing the first item, investigate
   t->size--;
 
   return true;

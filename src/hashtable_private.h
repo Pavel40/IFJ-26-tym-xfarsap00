@@ -13,7 +13,7 @@
 
 #include <stdlib.h>
 
-#include "htab.h"
+#include "hashtable.h"
 
 /**
  * @brief List item, contains a key-value pair and a pointer to the next list
