@@ -5,7 +5,7 @@
  * @author Pavel Farsa (xfarsap00)
  */
 
-// NOTE: This has been adapted from the second IJC project's assignment (2026).
+// NOTE: This header file has been adapted from the second IJC project's assignment (2026).
 // Original author's comment:
 // htab.h -- rozhraní knihovny htab (řešení IJC-DU2)
 // Licence: žádná (Public domain)
@@ -16,10 +16,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-/**
- * @brief Public hash table structure, member definition hidden on purpose.
- */
-typedef struct htab htab_t;
+#define MAX_LOAD_FACTOR 0.6  // https://en.wikipedia.org/wiki/Hash_table#Load_factor
 
 /**
  * @brief Hash table key.
@@ -29,7 +26,12 @@ typedef const char* htab_key_t;
 /**
  * @brief Hash table value.
  */
-typedef unsigned htab_value_t;
+typedef void* htab_value_t;
+
+/**
+ * @brief Callback function to call when clearing a value stored in the hash table for deallocation.
+ */
+typedef void (*htab_clear_callback_t)(void*);
 
 /**
  * @brief Hash table key-value pair.
@@ -37,7 +39,20 @@ typedef unsigned htab_value_t;
 typedef struct htab_pair {
   htab_key_t key;
   htab_value_t value;
+  bool deleted;
 } htab_pair_t;
+
+/**
+ * @brief Open addressed hash table struct.
+ * Allows the storage of any dynamically allocated value type, a void pointer is used. A callback for proper
+ * deallocation when clearing has to be provided.
+ */
+typedef struct htab {
+  size_t size;      ///< Number of key-value pairs in the hash table.
+  size_t arr_size;  ///< Number of buckets (`htab_pair_list_t`) in the hash table.
+  htab_clear_callback_t clear_callback;
+  htab_pair_t** arr;  ///< Array of buckets
+} htab_t;
 
 /**
  * @brief Creates a hash of the provided hash table key string.
@@ -47,11 +62,20 @@ typedef struct htab_pair {
 size_t htab_hash_function(htab_key_t str);
 
 /**
- * @brief Allocates and initializes the hash table
+ * @brief Allocates and initializes the hash table.
  * @param n number of buckets
+ * @param clear_callback callback function to call when clearing a value
  * @return pointer to the allocated hash table, `NULL` on failure
  */
-htab_t* htab_init(size_t n);
+htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback);
+
+/**
+ * @brief Resizes and rehashes the hash table.
+ * @param t pointer to the hash table
+ * @param n new bucket size
+ * @return `true` on success, `false` otherwise
+ */
+bool htab_resize(htab_t* t, size_t n);
 
 /**
  * @brief Returns the number of key-value pairs in the hash table.
@@ -90,6 +114,13 @@ htab_pair_t* htab_lookup_add(htab_t* t, htab_key_t key);
  * @return `true` on success, `false` otherwise
  */
 bool htab_erase(htab_t* t, htab_key_t key);
+
+/**
+ * @brief Computes the next index to look at when collisions occur.
+ * @param arr_size number of buckets
+ * @param index current index where collision occurred
+ */
+size_t htab_next_index(size_t arr_size, size_t index);
 
 /**
  * @brief Calls a function with each hash table item as its argument.
