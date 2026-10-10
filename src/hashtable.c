@@ -40,7 +40,7 @@ bool htab_resize(htab_t* t, size_t n) {
   if (new_arr == NULL) return false;
 
   // Find new indices for the existing buckets and copy them.
-  for (int i = 0; i < t->arr_size; i++) {
+  for (size_t i = 0; i < t->arr_size; i++) {
     htab_pair_t* curr_item = t->arr[i];
     if (curr_item != NULL && !curr_item->deleted) {
       size_t new_index = (htab_hash_function(curr_item->key) % n);

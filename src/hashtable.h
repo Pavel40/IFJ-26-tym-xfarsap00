@@ -21,7 +21,7 @@
 /**
  * @brief Hash table key.
  */
-typedef const char* htab_key_t;
+typedef char* htab_key_t;
 
 /**
  * @brief Hash table value.
