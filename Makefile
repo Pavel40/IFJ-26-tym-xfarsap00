@@ -6,7 +6,7 @@
 
 # Compiler options
 CC = gcc
-CFLAGS = -Wall -Wextra
+CFLAGS = -Wall -Wextra -g -fsanitize=address
 
 # Dir variables
 BUILD_DIR = build
