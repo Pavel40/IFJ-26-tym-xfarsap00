@@ -12,9 +12,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-size_t htab_next_index(size_t arr_size, size_t index) { return (index + 1) % arr_size; }
+#include "error.h"
+
+size_t htab_next_index(size_t arr_size, size_t index) {
+  if (arr_size <= 0) error_exit(ERR_INTERNAL, "Invalid array size.");
+  if (index >= arr_size) error_exit(ERR_INTERNAL, "Invalid index.");
+
+  return (index + 1) % arr_size;
+}
 
 htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback) {
+  if (n <= 0) error_exit(ERR_INTERNAL, "Invalid bucket count.");
+
   // Alloc the hash table.
   htab_t* htab = malloc(sizeof(htab_t));
   if (htab == NULL) return NULL;
@@ -35,6 +44,10 @@ htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback) {
 }
 
 bool htab_resize(htab_t* t, size_t n) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+  if (n <= 0) error_exit(ERR_INTERNAL, "Invalid size argument.");
+  if (n < t->size) error_exit(ERR_INTERNAL, "Bucket count can't be smaller than the number of pairs stored.");
+
   // Allocate a new array for the buckets.
   htab_pair_t** new_arr = calloc(n, sizeof(htab_pair_t*));
   if (new_arr == NULL) return false;
@@ -77,11 +90,19 @@ size_t htab_hash_function(htab_key_t str) {
   return h;
 }
 
-size_t htab_size(const htab_t* t) { return t->size; }
+size_t htab_size(const htab_t* t) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+  return t->size;
+}
 
-size_t htab_bucket_count(const htab_t* t) { return t->arr_size; }
+size_t htab_bucket_count(const htab_t* t) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+  return t->arr_size;
+}
 
 htab_pair_t* htab_find(const htab_t* t, htab_key_t key) {
+  if (strlen(key) == 0) error_exit(ERR_INTERNAL, "Empty string key is not allowed.");
+
   // Calculate the index of the bucket the key-value pair should be in based on the key hash.
   size_t index = (htab_hash_function(key) % t->arr_size);
 
@@ -104,6 +125,8 @@ htab_pair_t* htab_find(const htab_t* t, htab_key_t key) {
 }
 
 htab_pair_t* htab_lookup_add(htab_t* t, htab_key_t key) {
+  if (strlen(key) == 0) error_exit(ERR_INTERNAL, "Empty string key is not allowed.");
+
   htab_pair_t* pair = htab_find(t, key);
   if (pair != NULL) return pair;
 
@@ -155,6 +178,9 @@ htab_pair_t* htab_lookup_add(htab_t* t, htab_key_t key) {
 }
 
 bool htab_erase(htab_t* t, htab_key_t key) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+  if (strlen(key) == 0) error_exit(ERR_INTERNAL, "Empty string key is not allowed.");
+
   htab_pair_t* pair = htab_find(t, key);
   if (pair == NULL) return false;
 
@@ -164,8 +190,14 @@ bool htab_erase(htab_t* t, htab_key_t key) {
 }
 
 void htab_for_each(const htab_t* t, void (*f)(htab_pair_t* data)) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+
   for (size_t i = 0; i < t->arr_size; i++) {  // traverse through the buckets array
     htab_pair_t* bucket = t->arr[i];
+
+    if (bucket == NULL) continue;
+    if (bucket->deleted) continue;
+
     f(bucket);
   }
 }
@@ -184,6 +216,8 @@ void htab_clear(htab_t* t) {
 }
 
 void htab_free(htab_t* t) {
+  if (t == NULL) error_exit(ERR_INTERNAL, "Null provided as the table argument.");
+
   htab_clear(t);
   free(t->arr);
   free(t);
