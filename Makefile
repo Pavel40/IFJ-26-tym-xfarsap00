@@ -32,7 +32,7 @@ TARGETS = $(EXE_FILE) $(DOC_FILE) $(ZIP_FILE) $(BUILD_DIR)
 .PHONY: build doc zip clean format
 
 # Default target that ONLY compiles the program from the source code
-build: $(EXE_FILE)
+build: format $(EXE_FILE)
 
 # Program compilation
 $(EXE_FILE): $(OBJ_FILES)
