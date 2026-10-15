@@ -1,6 +1,6 @@
 // IFJ26 compiler
 /**
- * @file htab.c
+ * @file hashtable.c
  * @brief Implementation of the hash table.
  * @author Pavel Farsa (xfarsap00)
  */
@@ -24,7 +24,7 @@ size_t htab_next_index(size_t arr_size, size_t index) {
 htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback) {
   if (n <= 0) error_exit(ERR_INTERNAL, "Invalid bucket count.");
 
-  // Alloc the hash table.
+  // Allocate the hash table.
   htab_t* htab = malloc(sizeof(htab_t));
   if (htab == NULL) return NULL;
 
@@ -35,7 +35,7 @@ htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback) {
   }
   htab->arr = arr;
 
-  // Init the hash table.
+  // Initialize the hash table.
   htab->arr_size = n;
   htab->size = 0;
   htab->clear_callback = clear_callback;
@@ -52,7 +52,7 @@ bool htab_resize(htab_t* t, size_t n) {
   htab_pair_t** new_arr = calloc(n, sizeof(htab_pair_t*));
   if (new_arr == NULL) return false;
 
-  // Find new indices for the existing buckets and copy them.
+  // Rehash the existing pairs into the new bucket array.
   for (size_t i = 0; i < t->arr_size; i++) {
     htab_pair_t* curr_item = t->arr[i];
     if (curr_item != NULL && !curr_item->deleted) {
@@ -66,7 +66,7 @@ bool htab_resize(htab_t* t, size_t n) {
       }
 
       new_arr[new_index] = curr_item;
-    } else if (curr_item != NULL && curr_item->deleted) {  // free deleted buckets
+    } else if (curr_item != NULL && curr_item->deleted) {  // free deleted pairs
       free(curr_item->key);
       t->clear_callback(curr_item->value);
       free(curr_item);
@@ -159,7 +159,7 @@ htab_pair_t* htab_lookup_add(htab_t* t, htab_key_t key) {
     free(bucket->key);
     t->clear_callback(bucket->value);
   } else {
-    // Alloc the bucket.
+    // Allocate the bucket.
     bucket = malloc(sizeof(htab_pair_t));
     if (bucket == NULL) {
       free(key_copy);

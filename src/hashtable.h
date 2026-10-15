@@ -1,7 +1,7 @@
 // IFJ26 compiler
 /**
- * @file htab.h
- * @brief Public hashtable header.
+ * @file hashtable.h
+ * @brief Public hash table header.
  * @author Pavel Farsa (xfarsap00)
  */
 
@@ -29,7 +29,7 @@ typedef char* htab_key_t;
 typedef void* htab_value_t;
 
 /**
- * @brief Callback function to call when clearing a value stored in the hash table for deallocation.
+ * @brief Callback function for deallocating a stored value, must accept NULL.
  */
 typedef void (*htab_clear_callback_t)(void*);
 
@@ -43,15 +43,15 @@ typedef struct htab_pair {
 } htab_pair_t;
 
 /**
- * @brief Open addressed hash table struct.
+ * @brief Open-addressed hash table struct.
  * Allows the storage of any dynamically allocated value type, a void pointer is used. A callback for proper
  * deallocation when clearing has to be provided.
  */
 typedef struct htab {
   size_t size;      ///< Number of key-value pairs in the hash table.
-  size_t arr_size;  ///< Number of buckets (`htab_pair_list_t`) in the hash table.
+  size_t arr_size;  ///< Number of buckets in the hash table.
   htab_clear_callback_t clear_callback;
-  htab_pair_t** arr;  ///< Array of buckets
+  htab_pair_t** arr;  ///< Array of buckets.
 } htab_t;
 
 /**
@@ -63,6 +63,52 @@ size_t htab_hash_function(htab_key_t str);
 
 /**
  * @brief Allocates and initializes the hash table.
+ *
+ * Example for a hash table of unsigned integers:
+ * @code{.c}
+ * // Create a callback for freeing values.
+ * void htab_clear_callback_unsigned(void* value) { free((unsigned*)value); }
+ *
+ * htab_t* t = htab_init(10, htab_clear_callback_unsigned);
+ * if (t == NULL) return;
+ *
+ * // Allocate a value to store in the key-value pair.
+ * unsigned* value1 = malloc(sizeof(unsigned));
+ * if (value1 == NULL) { htab_free(t); return; }
+ * *value1 = 10;
+ *
+ * // Insert a pair with key "a".
+ * htab_pair_t* a = htab_lookup_add(t, "a");
+ * if (a == NULL) { free(value1); htab_free(t); return; }
+ *
+ * // Set its value to 10.
+ * a->value = value1;
+ *
+ * // Look up the key-value pair.
+ * htab_pair_t* found = htab_find(t, "a");
+ *
+ * // Find the number of key-value pairs stored in the table.
+ * size_t size = htab_size(t); // == 1
+ *
+ * // Find the number of buckets in the table.
+ * size_t bucket_count = htab_bucket_count(t); // == 10
+ *
+ * // Print each key-value pair using htab_for_each (define htab_print at file scope).
+ * void htab_print(htab_pair_t* pair) {
+ *  printf("Key: %s Value: %u\n", pair->key, *(unsigned*)pair->value);
+ * }
+ * htab_for_each(t, htab_print);
+ *
+ * // Erase the key-value pair.
+ * bool success = htab_erase(t, "a");
+ *
+ * // Erase all key-value pairs.
+ * htab_clear(t);
+ *
+ * // Free the table and all of the values stored.
+ * htab_free(t);
+ * @endcode
+ *
  * @param n number of buckets
  * @param clear_callback callback function to call when clearing a value
  * @return pointer to the allocated hash table, `NULL` on failure
@@ -72,7 +118,7 @@ htab_t* htab_init(size_t n, htab_clear_callback_t clear_callback);
 /**
  * @brief Resizes and rehashes the hash table.
  * @param t pointer to the hash table
- * @param n new bucket size
+ * @param n new bucket count
  * @return `true` on success, `false` otherwise
  */
 bool htab_resize(htab_t* t, size_t n);
@@ -80,14 +126,14 @@ bool htab_resize(htab_t* t, size_t n);
 /**
  * @brief Returns the number of key-value pairs in the hash table.
  * @param t pointer to the hash table
- * @return number of the key-value pairs
+ * @return number of key-value pairs
  */
 size_t htab_size(const htab_t* t);
 
 /**
  * @brief Returns the number of the hash table's buckets.
  * @param t pointer to the hash table
- * @return number of the buckets
+ * @return number of buckets
  */
 size_t htab_bucket_count(const htab_t* t);
 
@@ -108,7 +154,8 @@ htab_pair_t* htab_find(const htab_t* t, htab_key_t key);
 htab_pair_t* htab_lookup_add(htab_t* t, htab_key_t key);
 
 /**
- * @brief Removes the key-value pair specified by the key.
+ * @brief Marks the key-value pair specified by the key as deleted.
+ * The key and value are freed when the bucket is reused by another pair, cleared, or when the table is resized.
  * @param t pointer to the hash table
  * @param key key of the key-value pair to remove
  * @return `true` on success, `false` otherwise
