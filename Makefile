@@ -52,7 +52,7 @@ zip: doc
 	
 # Format all source code files
 format:
-	clang-format -i src/*.c src/*.h
+	find src tests -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
 
 # Remove ALL generated files
 clean:
