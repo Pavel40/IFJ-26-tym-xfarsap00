@@ -6,7 +6,11 @@
 
 # Compiler options
 CC = gcc
-CFLAGS = -Wall -Wextra
+CFLAGS = -Wall -Wextra 
+
+ifdef DEBUG
+CFLAGS += -g -fsanitize=address
+endif
 
 # Dir variables
 BUILD_DIR = build
@@ -28,7 +32,7 @@ TARGETS = $(EXE_FILE) $(DOC_FILE) $(ZIP_FILE) $(BUILD_DIR)
 .PHONY: build doc zip clean format
 
 # Default target that ONLY compiles the program from the source code
-build: $(EXE_FILE)
+build: format $(EXE_FILE)
 
 # Program compilation
 $(EXE_FILE): $(OBJ_FILES)
@@ -52,7 +56,7 @@ zip: doc
 	
 # Format all source code files
 format:
-	clang-format -i src/*.c src/*.h
+	find src tests -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
 
 # Remove ALL generated files
 clean:
