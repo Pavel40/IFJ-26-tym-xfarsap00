@@ -16,6 +16,7 @@ typedef struct {
   FILE* input;
   int line;
   int column;
+  int prev_column;
   int lookahead[2];     ///< Multi-character lookahead.
   int lookahead_count;  ///< Number of correct characters currently in the lookahead.
 } lexer_t;
