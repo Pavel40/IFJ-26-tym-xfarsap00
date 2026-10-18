@@ -15,14 +15,14 @@ typedef enum {
   // T_INDENT starts a block, T_DEDENT ends it
   T_EOF,
   T_EOL,
-  T_INDENT,
-  T_DEDENT,
+  T_INDENT,  ///< '{' Indentation increased, a block starts.
+  T_DEDENT,  ///< '}' Indentation decreased, a block ends.
 
   // Identifiers and literals
-  T_ID,
+  T_ID,  ///< Text in string_value (name of a variable or a function).
   T_INT_LIT,
   T_DOUBLE_LIT,
-  T_STRING_LIT,
+  T_STRING_LIT,  ///< Text in string_value, string literal.
 
   // Math and assignment operators
   T_PLUS,
@@ -32,28 +32,28 @@ typedef enum {
   T_ASSIGN,
 
   // Comparison and logical operators
-  T_EQ,
-  T_NEQ,
-  T_LT,
-  T_LTE,
-  T_GT,
-  T_GTE,
-  T_NOT,
-  T_AND,
-  T_OR,
-  T_PLUS_PLUS,
-  T_LEFT_ARROW,
+  T_EQ,          ///< '=='
+  T_NEQ,         ///< '!='
+  T_LT,          ///< '<'
+  T_LTE,         ///< '<='
+  T_GT,          ///< '>'
+  T_GTE,         ///< '>='
+  T_NOT,         ///< '!'
+  T_AND,         ///< '&&'
+  T_OR,          ///< '||'
+  T_PLUS_PLUS,   ///< '++'
+  T_LEFT_ARROW,  ///< '<-'
 
   // Brackets and punctuation
-  T_LPAREN,
-  T_RPAREN,
-  T_LBRACKET,
-  T_RBRACKET,
-  T_COMMA,
-  T_SEMICOLON,
-  T_COLON,
-  T_DOT,
-  T_AT_MAIN,
+  T_LPAREN,     ///< '('
+  T_RPAREN,     ///< ')'
+  T_LBRACKET,   ///< '['
+  T_RBRACKET,   ///< ']'
+  T_COMMA,      ///< ','
+  T_SEMICOLON,  ///< ';'
+  T_COLON,      ///< ':'
+  T_DOT,        ///< '.'
+  T_AT_MAIN,    ///< The '@main'
 
   // Keywords
   T_KW_DEF,
