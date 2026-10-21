@@ -529,23 +529,98 @@ static token_t scan_string(lexer_t* lexer, int line, int column) {
   }
 }
 
+static void skip_line_comment(lexer_t* lexer) {
+  int c;
+  while (true) {
+    c = get_char(lexer);
+    if (c == '\n' || c == EOF) {
+      unget_char(lexer, c);
+      break;
+    }
+  }
+}
+
+// Skips whitespace and comments and returns the next character.
+static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) {
+  while (true) {
+    *line = lexer->line;
+    *column = lexer->column + 1;
+    int c = get_char(lexer);
+
+    if (c == ' ' || c == '\t' || c == '\r') {
+      continue;
+    }
+    if (c != '/') {
+      return c;
+    }
+
+    int next = get_char(lexer);
+    if (next == '/') {
+      skip_line_comment(lexer);
+    } else if (next == '*') {
+      int c_line = *line;
+      int c_col = *column;
+      int depth = 1;
+      int prev = 0;
+      bool had_newline = false;
+
+      while (depth > 0) {
+        int curr = get_char(lexer);
+        if (curr == EOF) {
+          lex_error(c_line, c_col, "Unterminated block comment");
+        }
+        if (curr == '\n') {
+          had_newline = true;
+        }
+        if (prev == '/' && curr == '*') {
+          depth++;
+          curr = 0;
+        } else if (prev == '*' && curr == '/') {
+          depth--;
+          if (depth == 0) {
+            break;
+          }
+          curr = 0;
+        }
+        prev = curr;
+      }
+
+      // After a multiline comment containing a newline, only whitespace or line comments may go on that line.
+      if (had_newline) {
+        while (true) {
+          c = get_char(lexer);
+          if (c == ' ' || c == '\t' || c == '\r') {
+            continue;
+          }
+          if (c == '\n' || c == EOF) {
+            unget_char(lexer, c);
+            break;
+          }
+          if (c == '/') {
+            int ac_next = get_char(lexer);
+            if (ac_next == '/') {
+              skip_line_comment(lexer);
+              continue;
+            }
+            unget_char(lexer, ac_next);
+          }
+          lex_error(lexer->line, lexer->column, "only whitespace or a line comment may follow a multi-line comment");
+        }
+      }
+    } else {
+      unget_char(lexer, next);
+      return '/';
+    }
+  }
+}
+
 // Scans the next token from the input.
 static token_t scan_token(lexer_t* lexer) {
   int line = 1;
   int column = 1;
   int c;
 
-  // Loop skipping whitespace characters (spaces, tabs, '\r')
-  while (true) {
-    line = lexer->line;
-    column = lexer->column + 1;
-    c = get_char(lexer);
-
-    if (c == ' ' || c == '\t' || c == '\r') {
-      continue;
-    }
-    break;
-  }
+  c = skip_whitespace_and_comments(lexer, &line, &column);
 
   // Identifiers and keywords start with a letter or underscore
   if (is_letter(c) || c == '_') {
