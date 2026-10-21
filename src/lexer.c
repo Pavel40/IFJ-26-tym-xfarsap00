@@ -19,16 +19,12 @@ static bool is_digit(int c) { return c >= '0' && c <= '9'; }
 
 static bool is_ident_char(int c) { return is_letter(c) || is_digit(c) || c == '_'; }
 
-/**
- * @brief Reports a lexical error and exits with error code ERR_LEX.
- */
+// Reports a lexical error and exits with error code ERR_LEX.
 static void lex_error(int line, int column, const char* message) {
   error_exit(ERR_LEX, "%d:%d: %s", line, column, message);
 }
 
-/**
- * @brief Creates and returns a token with given type and position.
- */
+// Creates and returns a token with given type and position.
 static token_t make_token(token_type_t type, int line, int column) {
   token_t token = {0};
   token.type = type;
@@ -37,10 +33,7 @@ static token_t make_token(token_type_t type, int line, int column) {
   return token;
 }
 
-/**
- * @brief Reads next char, first from lookahead, then from the file.
- * @return Read char or EOF.
- */
+// Reads next char, first from lookahead, then from the file.
 static int get_char(lexer_t* lexer) {
   int c;
 
@@ -63,9 +56,7 @@ static int get_char(lexer_t* lexer) {
   return c;
 }
 
-/**
- * @brief Puts char back to lookahead (max 2 chars).
- */
+// Puts char back to lookahead (max 2 chars).
 static void unget_char(lexer_t* lexer, int c) {
   if (lexer->lookahead_count >= 2) {
     error_exit(ERR_INTERNAL, "line %d: unget_char: lookahead is full", lexer->line);
@@ -90,17 +81,13 @@ void lexer_init(lexer_t* lexer, FILE* input) {
   lexer->lookahead_count = 0;
 }
 
-/**
- * @brief Structure for keyword mapping.
- */
+// Structure for keyword mapping.
 typedef struct {
   const char* keyword;
   token_type_t type;
 } keyword_t;
 
-/**
- * @brief Table of keywords, built-in types and reserved words for IFJ26.
- */
+// Table of keywords, built-in types and reserved words for IFJ26.
 static const keyword_t keywords[] = {
     {"Boolean", T_KW_BOOLEAN}, {"Double", T_KW_DOUBLE}, {"Int", T_KW_INT},   {"List", T_KW_LIST},
     {"String", T_KW_STRING},   {"Unit", T_KW_UNIT},     {"case", T_KW_CASE}, {"class", T_KW_CLASS},
@@ -109,9 +96,7 @@ static const keyword_t keywords[] = {
     {"match", T_KW_MATCH},     {"return", T_KW_RETURN}, {"then", T_KW_THEN}, {"true", T_KW_TRUE},
     {"type", T_KW_TYPE},       {"val", T_KW_VAL},       {"var", T_KW_VAR},   {"while", T_KW_WHILE}};
 
-/**
- * @brief Checks if the identifier string is a keyword or type.
- */
+// Checks if the identifier string is a keyword or type.
 static token_type_t get_keyword_type(const char* str) {
   size_t n = sizeof(keywords) / sizeof(keywords[0]);
   for (size_t i = 0; i < n; i++) {
@@ -122,65 +107,429 @@ static token_type_t get_keyword_type(const char* str) {
   return T_ID;
 }
 
-/**
- * @brief Scans an identifier or keyword using a dynamically growing buffer.
- */
-static token_t scan_identifier(lexer_t* lexer, int first_char, int line, int column) {
-  size_t capacity = 16;
-  size_t length = 0;
-  char* buf = malloc(capacity);
-  if (!buf) {
+typedef struct {
+  char* data;
+  size_t length;
+  size_t capacity;
+} buffer_t;
+
+static void buffer_init(buffer_t* buf) {
+  buf->capacity = 32;
+  buf->length = 0;
+  buf->data = malloc(buf->capacity);
+  if (!buf->data) {
     error_exit(ERR_INTERNAL, "Memory allocation failed in lexer");
   }
+  buf->data[0] = '\0';
+}
 
-  buf[length++] = (char)first_char;
+static void buffer_append(buffer_t* buf, int c) {
+  if (buf->length + 1 >= buf->capacity) {
+    size_t new_capacity = buf->capacity * 2;
+    char* new_data = realloc(buf->data, new_capacity);
+    if (!new_data) {
+      free(buf->data);
+      error_exit(ERR_INTERNAL, "Memory reallocation failed in lexer");
+    }
+    buf->data = new_data;
+    buf->capacity = new_capacity;
+  }
+  buf->data[buf->length++] = (char)c;
+  buf->data[buf->length] = '\0';
+}
+
+static char* buffer_take(buffer_t* buf) {
+  char* data = buf->data;
+  buf->data = NULL;
+  return data;
+}
+
+static void buffer_free(buffer_t* buf) {
+  free(buf->data);
+  buf->data = NULL;
+}
+
+static void buffer_error(buffer_t* buf, int line, int column, const char* message) {
+  buffer_free(buf);
+  lex_error(line, column, message);
+}
+
+// Scans an identifier or keyword using a dynamically growing buffer.
+static token_t scan_identifier(lexer_t* lexer, int first_char, int line, int column) {
+  buffer_t buf;
+  buffer_init(&buf);
+  buffer_append(&buf, first_char);
 
   while (true) {
     int next = get_char(lexer);
     if (is_ident_char(next)) {
-      if (length + 1 >= capacity) {
-        capacity *= 2;
-        char* new_buf = realloc(buf, capacity);
-        if (!new_buf) {
-          free(buf);
-          error_exit(ERR_INTERNAL, "Memory reallocation failed in lexer");
-        }
-        buf = new_buf;
-      }
-      buf[length++] = (char)next;
+      buffer_append(&buf, next);
     } else {
       unget_char(lexer, next);
       break;
     }
   }
-  buf[length] = '\0';
 
   // underscore alone is an error
-  if (strcmp(buf, "_") == 0) {
-    free(buf);
-    lex_error(line, column, "Standalone underscore '_' is not a valid identifier");
+  if (strcmp(buf.data, "_") == 0) {
+    buffer_error(&buf, line, column, "Standalone underscore '_' is not a valid identifier");
   }
 
-  token_type_t type = get_keyword_type(buf);
+  token_type_t type = get_keyword_type(buf.data);
   token_t token = make_token(type, line, column);
 
   // If it's a regular identifier, store string value into token
   if (type == T_ID) {
-    token.value.string_value = malloc(length + 1);
-    if (!token.value.string_value) {
-      free(buf);
-      error_exit(ERR_INTERNAL, "Memory allocation failed for token value");
-    }
-    memcpy(token.value.string_value, buf, length + 1);
+    token.value.string_value = buffer_take(&buf);
   }
 
-  free(buf);
+  buffer_free(&buf);
   return token;
 }
 
-/**
- * @brief Scans the next token from the input.
- */
+// States for the integer, fractional, and exponent parts of a numeric literal.
+typedef enum {
+  NUM_ZERO,
+  NUM_INT,
+  NUM_INT_SEP,
+  NUM_ZEROS,
+  NUM_ZEROS_SEP,
+  NUM_INT_DOT,
+  NUM_ZEROS_DOT,
+  NUM_FRAC,
+  NUM_FRAC_SEP,
+  NUM_EXP_E,
+  NUM_EXP_SIGN,
+  NUM_EXP_DIGITS,
+  NUM_EXP_SEP,
+  NUM_SUFFIX
+} num_state_t;
+
+static token_t finish_number(buffer_t* buf, bool is_double, int line, int column) {
+  token_t token = make_token(is_double ? T_DOUBLE_LIT : T_INT_LIT, line, column);
+  if (is_double) {
+    token.value.double_value = strtod(buf->data, NULL);
+  } else {
+    token.value.int_value = strtoll(buf->data, NULL, 10);
+  }
+  buffer_free(buf);
+  return token;
+}
+
+// Scans a numeric literal and returns an integer or double token.
+static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
+  buffer_t buf;
+  buffer_init(&buf);
+
+  num_state_t state;
+  if (first == '.') {
+    state = NUM_INT_DOT;
+  } else {
+    buffer_append(&buf, first);
+    state = (first == '0') ? NUM_ZERO : NUM_INT;
+  }
+
+  while (true) {
+    int c = get_char(lexer);
+
+    switch (state) {
+      case NUM_ZERO:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_ZEROS;
+        } else if (c == '_') {
+          state = NUM_ZEROS_SEP;
+        } else if (c == '.') {
+          state = NUM_INT_DOT;
+        } else if (c == 'e' || c == 'E') {
+          buffer_append(&buf, c);
+          state = NUM_EXP_E;
+        } else {
+          unget_char(lexer, c);
+          return finish_number(&buf, false, line, column);
+        }
+        break;
+
+      case NUM_INT:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+        } else if (c == '_') {
+          state = NUM_INT_SEP;
+        } else if (c == '.') {
+          state = NUM_INT_DOT;
+        } else if (c == 'e' || c == 'E') {
+          buffer_append(&buf, c);
+          state = NUM_EXP_E;
+        } else {
+          unget_char(lexer, c);
+          return finish_number(&buf, false, line, column);
+        }
+        break;
+
+      case NUM_INT_SEP:
+        if (c == '_') {
+          // another '_', stay in this state
+        } else if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_INT;
+        } else {
+          buffer_error(&buf, line, column, "Digit expected after '_' in a number");
+        }
+        break;
+
+      case NUM_ZEROS:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+        } else if (c == '_') {
+          state = NUM_ZEROS_SEP;
+        } else if (c == '.') {
+          state = NUM_ZEROS_DOT;
+        } else if (c == 'e' || c == 'E') {
+          buffer_append(&buf, c);
+          state = NUM_EXP_E;
+        } else {
+          buffer_error(&buf, line, column, "Integer literal can't have leading zeros");
+        }
+        break;
+
+      case NUM_ZEROS_SEP:
+        if (c == '_') {
+          // another '_', stay in this state
+        } else if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_ZEROS;
+        } else {
+          buffer_error(&buf, line, column, "Digit expected after '_' in a number");
+        }
+        break;
+
+      case NUM_INT_DOT:
+        if (is_digit(c)) {
+          buffer_append(&buf, '.');
+          buffer_append(&buf, c);
+          state = NUM_FRAC;
+        } else {
+          unget_char(lexer, c);
+          unget_char(lexer, '.');
+          return finish_number(&buf, false, line, column);
+        }
+        break;
+
+      case NUM_ZEROS_DOT:
+        if (!is_digit(c)) {
+          buffer_error(&buf, line, column, "Digit expected after '.' in a number");
+        }
+        buffer_append(&buf, '.');
+        buffer_append(&buf, c);
+        state = NUM_FRAC;
+        break;
+
+      case NUM_FRAC:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+        } else if (c == '_') {
+          state = NUM_FRAC_SEP;
+        } else if (c == 'e' || c == 'E') {
+          buffer_append(&buf, c);
+          state = NUM_EXP_E;
+        } else if (c == 'd' || c == 'D') {
+          state = NUM_SUFFIX;
+        } else {
+          unget_char(lexer, c);
+          return finish_number(&buf, true, line, column);
+        }
+        break;
+
+      case NUM_FRAC_SEP:
+        if (c == '_') {
+          // another '_', stay in this state
+        } else if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_FRAC;
+        } else {
+          buffer_error(&buf, line, column, "Digit expected after '_' in a number");
+        }
+        break;
+
+      case NUM_EXP_E:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_EXP_DIGITS;
+        } else if (c == '+' || c == '-') {
+          buffer_append(&buf, c);
+          state = NUM_EXP_SIGN;
+        } else {
+          buffer_error(&buf, line, column, "Exponent digits expected");
+        }
+        break;
+
+      case NUM_EXP_SIGN:
+        if (!is_digit(c)) {
+          buffer_error(&buf, line, column, "Exponent digits expected");
+        }
+        buffer_append(&buf, c);
+        state = NUM_EXP_DIGITS;
+        break;
+
+      case NUM_EXP_DIGITS:
+        if (is_digit(c)) {
+          buffer_append(&buf, c);
+        } else if (c == '_') {
+          state = NUM_EXP_SEP;
+        } else if (c == 'd' || c == 'D') {
+          state = NUM_SUFFIX;
+        } else {
+          unget_char(lexer, c);
+          return finish_number(&buf, true, line, column);
+        }
+        break;
+
+      case NUM_EXP_SEP:
+        if (c == '_') {
+          // if another '_' stay in this state.
+        } else if (is_digit(c)) {
+          buffer_append(&buf, c);
+          state = NUM_EXP_DIGITS;
+        } else {
+          buffer_error(&buf, line, column, "Digit expected after '_' in a number");
+        }
+        break;
+
+      case NUM_SUFFIX:
+        unget_char(lexer, c);
+        return finish_number(&buf, true, line, column);
+    }
+  }
+}
+
+// States for ordinary strings, escape sequences, and triple-quoted strings.
+typedef enum {
+  STR_OPEN,
+  STR_EMPTY,
+  STR_STR,
+  STR_ESCAPE,
+  STR_ML_BODY,
+  STR_ML_QUOTE,
+  STR_ML_QUOTES,
+  STR_ML_CLOSE
+} str_state_t;
+
+static token_t scan_string(lexer_t* lexer, int line, int column) {
+  buffer_t buf;
+  buffer_init(&buf);
+
+  str_state_t state = STR_OPEN;
+
+  while (true) {
+    int c = get_char(lexer);
+
+    switch (state) {
+      case STR_OPEN:
+        if (c == '"') {
+          state = STR_EMPTY;
+        } else if (c == '\\') {
+          state = STR_ESCAPE;
+        } else if (c == '\n' || c == EOF) {
+          buffer_error(&buf, line, column, "Unterminated string literal");
+        } else {
+          buffer_append(&buf, c);
+          state = STR_STR;
+        }
+        break;
+
+      case STR_EMPTY:
+        if (c == '"') {
+          state = STR_ML_BODY;
+        } else {
+          unget_char(lexer, c);
+          token_t token = make_token(T_STRING_LIT, line, column);
+          token.value.string_value = buffer_take(&buf);
+          buffer_free(&buf);
+          return token;
+        }
+        break;
+
+      case STR_STR:
+        if (c == '"') {
+          token_t token = make_token(T_STRING_LIT, line, column);
+          token.value.string_value = buffer_take(&buf);
+          buffer_free(&buf);
+          return token;
+        } else if (c == '\\') {
+          state = STR_ESCAPE;
+        } else if (c == '\n' || c == EOF) {
+          buffer_error(&buf, line, column, "Unterminated string literal");
+        } else {
+          buffer_append(&buf, c);
+        }
+        break;
+
+      case STR_ESCAPE:
+        if (c == '\\' || c == '"') {
+          buffer_append(&buf, c);
+        } else if (c == 'n') {
+          buffer_append(&buf, '\n');
+        } else if (c == 'r') {
+          buffer_append(&buf, '\r');
+        } else if (c == 't') {
+          buffer_append(&buf, '\t');
+        } else {
+          buffer_error(&buf, line, column, "Invalid escape sequence in string literal");
+        }
+        state = STR_STR;
+        break;
+
+      case STR_ML_BODY:
+        if (c == EOF) {
+          buffer_error(&buf, line, column, "Unterminated multi-line string literal");
+        } else if (c == '"') {
+          state = STR_ML_QUOTE;
+        } else {
+          buffer_append(&buf, c);
+        }
+        break;
+
+      case STR_ML_QUOTE:
+        if (c == EOF) {
+          buffer_error(&buf, line, column, "Unterminated multi-line string literal");
+        } else if (c == '"') {
+          state = STR_ML_QUOTES;
+        } else {
+          buffer_append(&buf, '"');
+          buffer_append(&buf, c);
+          state = STR_ML_BODY;
+        }
+        break;
+
+      case STR_ML_QUOTES:
+        if (c == EOF) {
+          buffer_error(&buf, line, column, "Unterminated multi-line string literal");
+        } else if (c == '"') {
+          state = STR_ML_CLOSE;
+        } else {
+          buffer_append(&buf, '"');
+          buffer_append(&buf, '"');
+          buffer_append(&buf, c);
+          state = STR_ML_BODY;
+        }
+        break;
+
+      case STR_ML_CLOSE:
+        if (c == '"') {
+          buffer_append(&buf, c);
+        } else {
+          unget_char(lexer, c);
+          token_t token = make_token(T_STRING_LIT, line, column);
+          token.value.string_value = buffer_take(&buf);
+          buffer_free(&buf);
+          return token;
+        }
+        break;
+    }
+  }
+}
+
+// Scans the next token from the input.
 static token_t scan_token(lexer_t* lexer) {
   int line = 1;
   int column = 1;
@@ -203,11 +552,18 @@ static token_t scan_token(lexer_t* lexer) {
     return scan_identifier(lexer, c, line, column);
   }
 
+  if (is_digit(c)) {
+    return scan_number(lexer, c, line, column);
+  }
+
   switch (c) {
     case EOF:
       return make_token(T_EOF, line, column);
     case '\n':
       return make_token(T_EOL, line, column);
+
+    case '"':
+      return scan_string(lexer, line, column);
 
     // Single-character operators and punctuation
     case '-':
@@ -230,8 +586,15 @@ static token_t scan_token(lexer_t* lexer) {
       return make_token(T_SEMICOLON, line, column);
     case ':':
       return make_token(T_COLON, line, column);
-    case '.':
+
+    case '.': {
+      int next = get_char(lexer);
+      unget_char(lexer, next);
+      if (is_digit(next)) {
+        return scan_number(lexer, '.', line, column);
+      }
       return make_token(T_DOT, line, column);
+    }
 
     // Operators with possible lookahead
     case '+': {
@@ -328,8 +691,5 @@ static token_t scan_token(lexer_t* lexer) {
   return make_token(T_EOF, line, column);
 }
 
-/**
- * @brief Returns the next token from the input.
- * @return Next token, T_EOF at the end.
- */
+// Returns the next token from the input.
 token_t get_next_token(lexer_t* lexer) { return scan_token(lexer); }
