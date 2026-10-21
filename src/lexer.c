@@ -79,6 +79,9 @@ void lexer_init(lexer_t* lexer, FILE* input) {
   lexer->column = 0;
   lexer->prev_column = 0;
   lexer->lookahead_count = 0;
+  lexer->bracket_depth = 0;
+  lexer->line_empty = true;
+  lexer->newline_pending = false;
 }
 
 // Structure for keyword mapping.
@@ -541,6 +544,8 @@ static void skip_line_comment(lexer_t* lexer) {
 }
 
 // Skips whitespace and comments and returns the next character.
+// NOTE: A multi-line comment acts as an end of line, so only whitespace or a line comment may follow it.
+// This also applies inside brackets, the specification does not cover this case.
 static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) {
   while (true) {
     *line = lexer->line;
@@ -766,5 +771,38 @@ static token_t scan_token(lexer_t* lexer) {
   return make_token(T_EOF, line, column);
 }
 
-// Returns the next token from the input.
-token_t get_next_token(lexer_t* lexer) { return scan_token(lexer); }
+// Handles newlines and brackets before returning the next token.
+token_t get_next_token(lexer_t* lexer) {
+  while (true) {
+    token_t token = scan_token(lexer);
+    if (token.type == T_EOL) {
+      if (lexer->bracket_depth > 0) {
+        lexer->newline_pending = true;
+        continue;
+      } else if (lexer->line_empty) {
+        continue;
+      } else {
+        lexer->line_empty = true;
+        return token;
+      }
+    } else if (token.type == T_EOF) {
+      if (!lexer->line_empty) {
+        lexer->line_empty = true;
+        token.type = T_EOL;
+        return token;
+      } else {
+        return token;
+      }
+    } else {
+      token.newline_before = lexer->newline_pending;
+      lexer->newline_pending = false;
+      lexer->line_empty = false;
+      if (token.type == T_LPAREN || token.type == T_LBRACKET) {
+        lexer->bracket_depth++;
+      } else if ((token.type == T_RPAREN || token.type == T_RBRACKET) && lexer->bracket_depth > 0) {
+        lexer->bracket_depth--;
+      }
+      return token;
+    }
+  }
+}
