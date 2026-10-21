@@ -145,7 +145,9 @@ static const char* get_token_name(token_type_t type) {
   }
 }
 
-/** @brief Prints the string in quotes, special chars as escapes. */
+/** 
+ * @brief Prints the string in quotes, special chars as escapes. 
+ */
 static void print_string_val(const char* s) {
   putchar('"');
   for (int i = 0; s[i] != '\0'; i++) {
@@ -176,6 +178,9 @@ int main(void) {
     token = get_next_token(&lexer);
 
     printf("%d:%d %s", token.line, token.column, get_token_name(token.type));
+    if (token.newline_before) {
+      printf("[nl]");
+    }
 
     switch (token.type) {
       case T_ID:
