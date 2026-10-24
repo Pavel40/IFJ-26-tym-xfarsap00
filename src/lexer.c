@@ -82,6 +82,27 @@ void lexer_init(lexer_t* lexer, FILE* input) {
   lexer->bracket_depth = 0;
   lexer->line_empty = true;
   lexer->newline_pending = false;
+  lexer->indent_capacity = INDENT_INITIAL_CAPACITY;
+  lexer->indent_stack = malloc((size_t)lexer->indent_capacity * sizeof(int));
+  if (!lexer->indent_stack) {
+    error_exit(ERR_INTERNAL, "Memory allocation failed in lexer");
+  }
+  lexer->indent_stack[0] = 0;
+  lexer->indent_top = 0;
+  lexer->pending_dedents = 0;
+  lexer->has_pending_token = false;
+  lexer->saw_tab = false;
+  lexer->line_indent = 0;
+}
+
+void lexer_free(lexer_t* lexer) {
+  free(lexer->indent_stack);
+  lexer->indent_stack = NULL;
+  if (lexer->has_pending_token && (lexer->pending_token.type == T_ID || lexer->pending_token.type == T_STRING_LIT)) {
+    free(lexer->pending_token.value.string_value);
+    lexer->pending_token.value.string_value = NULL;
+  }
+  lexer->has_pending_token = false;
 }
 
 // Structure for keyword mapping.
@@ -544,18 +565,36 @@ static void skip_line_comment(lexer_t* lexer) {
 }
 
 // Skips whitespace and comments and returns the next character.
+// If the token is the first one on its line, it also stores the number of leading spaces in lexer->line_indent.
+// A comment before the token is not counted as indentation.
 // NOTE: A multi-line comment acts as an end of line, so only whitespace or a line comment may follow it.
 // This also applies inside brackets, the specification does not cover this case.
 static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) {
+  // The column is 0 only before the first character of a physical line.
+  bool at_line_start = (lexer->column == 0);
+  bool only_spaces = at_line_start;
+  int spaces = 0;
+
   while (true) {
     *line = lexer->line;
     *column = lexer->column + 1;
     int c = get_char(lexer);
 
+    if (c == '\t' && lexer->line_empty) {
+      lexer->saw_tab = true;
+    }
+
     if (c == ' ' || c == '\t' || c == '\r') {
+      if (c == ' ' && only_spaces) {
+        spaces++;
+      }
       continue;
     }
+
+    only_spaces = false;
+
     if (c != '/') {
+      if (at_line_start) lexer->line_indent = spaces;
       return c;
     }
 
@@ -614,6 +653,7 @@ static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) 
       }
     } else {
       unget_char(lexer, next);
+      if (at_line_start) lexer->line_indent = spaces;
       return '/';
     }
   }
@@ -771,38 +811,104 @@ static token_t scan_token(lexer_t* lexer) {
   return make_token(T_EOF, line, column);
 }
 
-// Handles newlines and brackets before returning the next token.
+// Handles newlines, indentation and brackets before returning the next token.
 token_t get_next_token(lexer_t* lexer) {
+  if (lexer->pending_dedents > 0) {
+    lexer->pending_dedents--;
+    return make_token(T_DEDENT, lexer->pending_token.line, lexer->pending_token.column);
+  }
+
+  if (lexer->has_pending_token) {
+    lexer->has_pending_token = false;
+    return lexer->pending_token;
+  }
+
   while (true) {
     token_t token = scan_token(lexer);
+
     if (token.type == T_EOL) {
+      lexer->saw_tab = false;
       if (lexer->bracket_depth > 0) {
         lexer->newline_pending = true;
         continue;
-      } else if (lexer->line_empty) {
-        continue;
-      } else {
-        lexer->line_empty = true;
-        return token;
       }
-    } else if (token.type == T_EOF) {
+      if (lexer->line_empty) {
+        continue;
+      }
+      lexer->line_empty = true;
+      return token;
+    }
+
+    if (token.type == T_EOF) {
       if (!lexer->line_empty) {
         lexer->line_empty = true;
         token.type = T_EOL;
         return token;
-      } else {
-        return token;
       }
-    } else {
-      token.newline_before = lexer->newline_pending;
-      lexer->newline_pending = false;
-      lexer->line_empty = false;
-      if (token.type == T_LPAREN || token.type == T_LBRACKET) {
-        lexer->bracket_depth++;
-      } else if ((token.type == T_RPAREN || token.type == T_RBRACKET) && lexer->bracket_depth > 0) {
-        lexer->bracket_depth--;
+      // Return remaining DEDENTs before EOF.
+      if (lexer->indent_top > 0) {
+        lexer->pending_dedents = lexer->indent_top - 1;
+        lexer->indent_top = 0;
+        lexer->has_pending_token = true;
+        lexer->pending_token = make_token(T_EOF, token.line, token.column);
+        return make_token(T_DEDENT, token.line, token.column);
       }
       return token;
     }
+
+    token.newline_before = lexer->newline_pending;
+    lexer->newline_pending = false;
+    bool was_line_empty = lexer->line_empty;
+    lexer->line_empty = false;
+
+    if (token.type == T_LPAREN || token.type == T_LBRACKET) {
+      lexer->bracket_depth++;
+    } else if ((token.type == T_RPAREN || token.type == T_RBRACKET) && lexer->bracket_depth > 0) {
+      lexer->bracket_depth--;
+    }
+
+    // Check indentation only at the start of a line.
+    if (was_line_empty) {
+      if (lexer->saw_tab) {
+        lex_error(token.line, token.column, "Tabs are not allowed in indentation");
+      }
+
+      int indent = lexer->line_indent;
+      int current_indent = lexer->indent_stack[lexer->indent_top];
+
+      if (indent > current_indent) {
+        if (lexer->indent_top + 1 >= lexer->indent_capacity) {
+          int new_capacity = lexer->indent_capacity * 2;
+          int* new_stack = realloc(lexer->indent_stack, (size_t)new_capacity * sizeof(int));
+          if (!new_stack) {
+            free(lexer->indent_stack);
+            error_exit(ERR_INTERNAL, "Memory reallocation failed in lexer");
+          }
+          lexer->indent_stack = new_stack;
+          lexer->indent_capacity = new_capacity;
+        }
+        lexer->indent_stack[++lexer->indent_top] = indent;
+        lexer->has_pending_token = true;
+        lexer->pending_token = token;
+        return make_token(T_INDENT, token.line, token.column);
+      } else if (indent < current_indent) {
+        int count = 0;
+        int temp_top = lexer->indent_top;
+        while (temp_top > 0 && lexer->indent_stack[temp_top] > indent) {
+          temp_top--;
+          count++;
+        }
+        if (lexer->indent_stack[temp_top] != indent) {
+          lex_error(token.line, token.column, "Invalid indentation (does not match any outer level)");
+        }
+        lexer->indent_top = temp_top;
+        lexer->pending_dedents = count - 1;
+        lexer->has_pending_token = true;
+        lexer->pending_token = token;
+        return make_token(T_DEDENT, token.line, token.column);
+      }
+    }
+
+    return token;
   }
 }
