@@ -15,8 +15,8 @@ typedef enum {
   // T_INDENT starts a block, T_DEDENT ends it
   T_EOF,
   T_EOL,
-  T_INDENT,  ///< '{' Indentation increased, a block starts.
-  T_DEDENT,  ///< '}' Indentation decreased, a block ends.
+  T_INDENT,  ///< Indentation increased, a block starts.
+  T_DEDENT,  ///< Indentation decreased, a block ends.
 
   // Identifiers and literals
   T_ID,  ///< Text in string_value (name of a variable or a function).
@@ -90,18 +90,16 @@ typedef enum {
  * @brief Values stored in a token, which one is valid depends on the token type (only one).
  */
 typedef union {
-  long long int_value;
-  double double_value;
-  char* string_value;  ///< Only for T_ID and T_STRING_LIT, must be freed by the caller!
+  long long int_value;  ///< T_INT_LIT
+  double double_value;  ///< T_DOUBLE_LIT
+  char* string_value;   ///< Only for T_ID and T_STRING_LIT, must be freed by the caller!
 } token_val_t;
 
 typedef struct {
   token_type_t type;
   int line;
   int column;
-
   bool newline_before;  ///< Set if a newline was skipped inside brackets (needed for the trailing comma rule).
-
   token_val_t value;
 } token_t;
 
