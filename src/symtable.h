@@ -13,7 +13,7 @@
 #ifndef SYMTABLE_H
 #define SYMTABLE_H
 
-#include <hashtable.h>
+#include "hashtable.h"
 
 /**
  * Symbol table struct pointer.
@@ -27,7 +27,7 @@ typedef struct symtable_node symtable_node_t;
 
 struct symtable_node {
   symtable_node_t* parent;        //< parent symbol table node in the tree, `NULL` when this is the root node
-  symtable_node_t* children;      //< children symbol table nodes in the tree linked list, `NULL` when this is a leaf
+  symtable_node_t* children;      //< children symbol table nodes linked list, `NULL` when this is a leaf
   symtable_node_t* next_sibling;  //< if this is a child node, this ia pointer to the next sibling, `NULL` when this is
                                   // the last child
   symtable_t symtable;            //< symbol table pointer
@@ -36,7 +36,12 @@ struct symtable_node {
 /**
  * @brief Symbol type enum.
  */
-typedef enum { INT, DOUBLE, STRING, UNIT, UNKNOWN } symbol_type_t;
+typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT  } symbol_type_t;
+
+/**
+ * @brief Symbol kind enum.
+ */
+typedef enum { KIND_UNKNOWN, VARIABLE, FUNCTION, CONSTANT } symbol_kind_t;
 
 /**
  * @brief Function parameter linked list item. Can be the first item of the list.
@@ -52,13 +57,12 @@ struct param {
  * @brief Symbol structure.
  */
 typedef struct {
-  htab_key_t identifier;     //< symbol key
-  bool is_variable;          //< whether the symbol is a variable
-  bool is_function;          //< whether the symbol is a function
+  htab_key_t identifier;     //< symbol key copy
+  symbol_kind_t kind;        //< whether the symbol is a var, function, or a constant
   bool is_function_defined;  //< whether the function is defined if the symbol is a function
-  bool is_constant;          //< whether the symbol is a constant
+  bool is_mutable;           //< whether the variable is mutable
   symbol_type_t type;        //< the type of the variable/constant or the return type of the function
-  param_t* params;           //< params of the function if the symbol is a function
+  param_t* params;           //< linked list of params of the function if the symbol is a function
 } symbol_t;
 
 /**
@@ -94,7 +98,15 @@ symbol_t* symbol_find_traverse_parents(symtable_node_t* node, htab_key_t identif
 symbol_t* symbol_lookup_add(symtable_node_t* node, htab_key_t identifier);
 
 /**
- * Frees the symtable tree. Frees all descendant scopes.
+ * @brief Appends a paramater to a symbol's param list.
+ * @param symbol symbol to append the param to, has to be a function
+ * @param type type of the parameter
+ * @return pointer to the added parameter on success, `NULL` otherwise
+ */
+param_t* symbol_add_param(symbol_t* symbol, symbol_type_t type);
+
+/**
+ * Frees the symtable tree. Frees all descendant scopes. Only use with the root node.
  * @param root root symtable node
  */
 void symtable_tree_free(symtable_node_t* root);
