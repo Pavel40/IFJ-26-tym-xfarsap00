@@ -83,7 +83,10 @@ typedef enum {
   T_KW_CLASS,
   T_KW_EXTENSION,
   T_KW_MATCH,
-  T_KW_TYPE
+  T_KW_TYPE,
+
+  // Interpolated string
+  T_INTERP_STRING
 } token_type_t;
 
 /**
@@ -92,7 +95,7 @@ typedef enum {
 typedef union {
   long long int_value;  ///< T_INT_LIT
   double double_value;  ///< T_DOUBLE_LIT
-  char* string_value;   ///< Only for T_ID and T_STRING_LIT, must be freed by the caller!
+  char* string_value;   ///< Only for T_ID and T_STRING_LIT and T_INTERP_STRING, must be freed by the caller!
 } token_val_t;
 
 typedef struct {

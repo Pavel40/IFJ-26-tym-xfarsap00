@@ -29,7 +29,7 @@ typedef struct {
   int prev_column;
   int lookahead[2];        ///< Multi-character lookahead.
   int lookahead_count;     ///< Number of correct characters currently in the lookahead.
-  int bracket_depth;       ///< Number of open brackets ' (' ' ['. 
+  int bracket_depth;       ///< Number of open brackets ' (' ' ['.
   bool line_empty;         ///< True if the line has no tokens yet.
   bool newline_pending;    ///< True if a newline was skipped inside brackets.
   int* indent_stack;       ///< Dynamic array: spaces of each open block.

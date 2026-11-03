@@ -98,7 +98,8 @@ void lexer_init(lexer_t* lexer, FILE* input) {
 void lexer_free(lexer_t* lexer) {
   free(lexer->indent_stack);
   lexer->indent_stack = NULL;
-  if (lexer->has_pending_token && (lexer->pending_token.type == T_ID || lexer->pending_token.type == T_STRING_LIT)) {
+  if (lexer->has_pending_token && (lexer->pending_token.type == T_ID || lexer->pending_token.type == T_STRING_LIT ||
+                                   lexer->pending_token.type == T_INTERP_STRING)) {
     free(lexer->pending_token.value.string_value);
     lexer->pending_token.value.string_value = NULL;
   }
@@ -438,7 +439,7 @@ typedef enum {
   STR_ML_CLOSE
 } str_state_t;
 
-static token_t scan_string(lexer_t* lexer, int line, int column) {
+static token_t scan_string(lexer_t* lexer, int line, int column, token_type_t type) {
   buffer_t buf;
   buffer_init(&buf);
 
@@ -466,7 +467,7 @@ static token_t scan_string(lexer_t* lexer, int line, int column) {
           state = STR_ML_BODY;
         } else {
           unget_char(lexer, c);
-          token_t token = make_token(T_STRING_LIT, line, column);
+          token_t token = make_token(type, line, column);
           token.value.string_value = buffer_take(&buf);
           buffer_free(&buf);
           return token;
@@ -475,7 +476,7 @@ static token_t scan_string(lexer_t* lexer, int line, int column) {
 
       case STR_STR:
         if (c == '"') {
-          token_t token = make_token(T_STRING_LIT, line, column);
+          token_t token = make_token(type, line, column);
           token.value.string_value = buffer_take(&buf);
           buffer_free(&buf);
           return token;
@@ -543,7 +544,7 @@ static token_t scan_string(lexer_t* lexer, int line, int column) {
           buffer_append(&buf, c);
         } else {
           unget_char(lexer, c);
-          token_t token = make_token(T_STRING_LIT, line, column);
+          token_t token = make_token(type, line, column);
           token.value.string_value = buffer_take(&buf);
           buffer_free(&buf);
           return token;
@@ -669,6 +670,14 @@ static token_t scan_token(lexer_t* lexer) {
 
   // Identifiers and keywords start with a letter or underscore
   if (is_letter(c) || c == '_') {
+    // "s" directly followed by a quote starts an interpolated string
+    if (c == 's') {
+      int next = get_char(lexer);
+      if (next == '"') {
+        return scan_string(lexer, line, column, T_INTERP_STRING);
+      }
+      unget_char(lexer, next);
+    }
     return scan_identifier(lexer, c, line, column);
   }
 
@@ -683,7 +692,7 @@ static token_t scan_token(lexer_t* lexer) {
       return make_token(T_EOL, line, column);
 
     case '"':
-      return scan_string(lexer, line, column);
+      return scan_string(lexer, line, column, T_STRING_LIT);
 
     // Single-character operators and punctuation
     case '-':
