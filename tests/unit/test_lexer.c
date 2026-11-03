@@ -2245,4 +2245,4 @@ Test(lexer_newline_before, newline_after_parens_marks_nothing) {
   const bool expected[] = {false, false, false, false, false, false, false, false};
   check_newline_before("f(a)\nb", expected, sizeof(expected) / sizeof(expected[0]));
 }
-//AI-END 2
+// AI-END 2
