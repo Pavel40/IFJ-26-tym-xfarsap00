@@ -1,0 +1,102 @@
+// IFJ26 compiler
+/**
+ * @file symtable.h
+ * @brief Symbol table header.
+ * @author Pavel Farsa (xfarsap00)
+ *
+ * @details Hash table is used. To represent scopes, a tree of symtables should be used instead of a single
+ * table, use `symtable_node_t`. The root node in the tree is the top-level global symtable (functions only). Each
+ * block then gets its own symtable as a child node. Top-level functions set their parent to the root node, blocks in
+ * these functions set their parent to the functions, etc.
+ */
+
+#ifndef SYMTABLE_H
+#define SYMTABLE_H
+
+#include <hashtable.h>
+
+/**
+ * Symbol table struct pointer.
+ */
+typedef htab_t* symtable_t;
+
+/**
+ * Symbol table tree node.
+ */
+typedef struct symtable_node symtable_node_t;
+
+struct symtable_node {
+  symtable_node_t* parent;        //< parent symbol table node in the tree, `NULL` when this is the root node
+  symtable_node_t* children;      //< children symbol table nodes in the tree linked list, `NULL` when this is a leaf
+  symtable_node_t* next_sibling;  //< if this is a child node, this ia pointer to the next sibling, `NULL` when this is
+                                  // the last child
+  symtable_t symtable;            //< symbol table pointer
+};
+
+/**
+ * @brief Symbol type enum.
+ */
+typedef enum { INT, DOUBLE, STRING, UNIT, UNKNOWN } symbol_type_t;
+
+/**
+ * @brief Function parameter linked list item. Can be the first item of the list.
+ */
+typedef struct param param_t;
+
+struct param {
+  symbol_type_t type;  //< type of the parameter
+  param_t* next;       //< next param in the linked list, `NULL` when this is the last param
+};
+
+/**
+ * @brief Symbol structure.
+ */
+typedef struct {
+  htab_key_t identifier;     //< symbol key
+  bool is_variable;          //< whether the symbol is a variable
+  bool is_function;          //< whether the symbol is a function
+  bool is_function_defined;  //< whether the function is defined if the symbol is a function
+  bool is_constant;          //< whether the symbol is a constant
+  symbol_type_t type;        //< the type of the variable/constant or the return type of the function
+  param_t* params;           //< params of the function if the symbol is a function
+} symbol_t;
+
+/**
+ * @brief Initializes a symtable node. Adds the node to the children node list of the parent.
+ * @param parent parent node, `NULL` if this is a root node
+ * @return symtable node pointer on success, `NULL` otherwise
+ */
+symtable_node_t* symtable_node_init(symtable_node_t* parent);
+
+/**
+ * @brief Finds a symbol in a symtable node locally (no parent traversal).
+ * @param node symtable node to find the symbol in
+ * @param identifier symbol key
+ * @return symbol pointer on success, `NULL` otherwise
+ */
+symbol_t* symbol_find_local(symtable_node_t* node, htab_key_t identifier);
+
+/**
+ * @brief Finds a symbol in a symtable node and its parents.
+ * @param node symtable node to start the search in
+ * @param identifier symbol key
+ * @return symbol pointer on success, `NULL` otherwise
+ */
+symbol_t* symbol_find_traverse_parents(symtable_node_t* node, htab_key_t identifier);
+
+/**
+ * @brief Declares a symbol in the current node if it does not exist yet, returns an existing symbol if it exists.
+ * Call `symbol_find_local` first to check whether the symbol already exists.
+ * @param node symtable node to lookup add the symbol to
+ * @param identiefier key of the symbol
+ * @return symbol pointer on success, `NULL` on failure
+ */
+symbol_t* symbol_lookup_add(symtable_node_t* node, htab_key_t identifier);
+
+/**
+ * Frees the symtable tree. Frees all descendant scopes.
+ * @param root root symtable node
+ */
+void symtable_tree_free(symtable_node_t* root);
+
+#endif
