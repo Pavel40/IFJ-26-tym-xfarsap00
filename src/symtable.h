@@ -31,6 +31,7 @@ struct symtable_node {
   symtable_node_t* next_sibling;  //< if this is a child node, this ia pointer to the next sibling, `NULL` when this is
                                   // the last child
   symtable_t symtable;            //< symbol table pointer
+  unsigned long id;               //< unique symtable identifier
 };
 
 /**

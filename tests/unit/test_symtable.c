@@ -368,3 +368,59 @@ Test(SUITE_NAME, add_second_param) {
 
   symtable_tree_free(root);
 }
+
+// Prompt: "Generate the missing criterion test implementations in tests/unit/test_symtable.c for the node ID
+// functionality."
+// Model used: GPT-6.1-Sol medium, Codex agent
+
+// Creates a tree with a root, two children, one grandchild. Checks that there is no pair with the same ID.
+Test(SUITE_NAME, unique_node_ids) {
+  symtable_node_t* root = symtable_node_init(NULL);
+  cr_assert(root != NULL);
+  symtable_node_t* child1 = symtable_node_init(root);
+  symtable_node_t* child2 = symtable_node_init(root);
+  cr_assert(child1 != NULL);
+  cr_assert(child2 != NULL);
+  symtable_node_t* grandchild = symtable_node_init(child1);
+  cr_assert(grandchild != NULL);
+
+  symtable_node_t* nodes[] = {root, child1, child2, grandchild};
+  for (int i = 0; i < 4; i++) {
+    for (int j = i + 1; j < 4; j++) {
+      cr_assert(nodes[i]->id != nodes[j]->id);
+    }
+  }
+
+  symtable_tree_free(root);
+}
+
+// Creates two different trees with multiple nodes, and checks that there is no pair of nodes from both trees with the
+// same ID.
+Test(SUITE_NAME, unique_node_ids_across_trees) {
+  symtable_node_t* root1 = symtable_node_init(NULL);
+  cr_assert(root1 != NULL);
+  symtable_node_t* child1 = symtable_node_init(root1);
+  cr_assert(child1 != NULL);
+  symtable_node_t* root2 = symtable_node_init(NULL);
+  cr_assert(root2 != NULL);
+  symtable_node_t* child2 = symtable_node_init(root2);
+  cr_assert(child2 != NULL);
+  symtable_node_t* sibling1 = symtable_node_init(root1);
+  symtable_node_t* sibling2 = symtable_node_init(root2);
+  cr_assert(sibling1 != NULL);
+  cr_assert(sibling2 != NULL);
+  symtable_node_t* grandchild1 = symtable_node_init(child1);
+  symtable_node_t* grandchild2 = symtable_node_init(child2);
+  cr_assert(grandchild1 != NULL);
+  cr_assert(grandchild2 != NULL);
+
+  symtable_node_t* nodes[] = {root1, child1, sibling1, grandchild1, root2, child2, sibling2, grandchild2};
+  for (int i = 0; i < 8; i++) {
+    for (int j = i + 1; j < 8; j++) {
+      cr_assert(nodes[i]->id != nodes[j]->id);
+    }
+  }
+
+  symtable_tree_free(root1);
+  symtable_tree_free(root2);
+}

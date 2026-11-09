@@ -15,6 +15,9 @@
 // It is a prime number which is good for the chosen hash function.
 #define INITIAL_BUCKET_COUNT 17
 
+// Global unique symtable id counter, private to this module.
+static unsigned long symtable_id_counter = 0;
+
 static void htab_clear_callback_symtable(void* value) {
   if (value == NULL) return;
 
@@ -44,6 +47,7 @@ symtable_node_t* symtable_node_init(symtable_node_t* parent) {
   node->children = NULL;
   node->next_sibling = NULL;
   node->symtable = table;
+  node->id = ++symtable_id_counter;
 
   // Add the node to the children list of its parent.
   if (parent != NULL) {
