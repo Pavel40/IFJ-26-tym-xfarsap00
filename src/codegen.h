@@ -11,6 +11,6 @@
 /**
  * @brief Prints the introductory line.
  */
-void intro(void);
+void cg_intro(void);
 
 #endif

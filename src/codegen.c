@@ -9,4 +9,4 @@
 
 #include <stdio.h>
 
-void intro(void) { printf(".IFJcode26\n\n"); }
+void cg_intro(void) { printf(".IFJcode26\n\n"); }
