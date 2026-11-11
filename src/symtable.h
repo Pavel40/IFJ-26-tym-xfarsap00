@@ -37,7 +37,7 @@ struct symtable_node {
 /**
  * @brief Symbol type enum.
  */
-typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT } symbol_type_t;
+typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT, ANY, BOOL } symbol_type_t;
 
 /**
  * @brief Symbol kind enum.
