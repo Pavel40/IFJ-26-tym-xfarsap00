@@ -49,15 +49,18 @@ typedef enum { KIND_UNKNOWN, VARIABLE, FUNCTION, CONSTANT } symbol_kind_t;
  */
 typedef struct param param_t;
 
-struct param {
-  symbol_type_t type;  //< type of the parameter
-  param_t* next;       //< next param in the linked list, `NULL` when this is the last param
-};
-
 /**
  * @brief Symbol structure.
  */
-typedef struct {
+typedef struct symbol symbol_t;
+
+struct param {
+  symbol_type_t type;  //< type of the parameter
+  param_t* next;       //< next param in the linked list, `NULL` when this is the last param
+  symbol_t* symbol;    //< param symbol pointer, `NULL` at first, parser fills it
+};
+
+struct symbol {
   htab_key_t identifier;           //< symbol key copy
   symbol_kind_t kind;              //< whether the symbol is a var, function, or a constant
   bool is_function_defined;        //< whether the function is defined if the symbol is a function
@@ -65,7 +68,7 @@ typedef struct {
   symbol_type_t type;              //< the type of the variable/constant or the return type of the function
   param_t* params;                 //< linked list of params of the function if the symbol is a function
   symtable_node_t* symtable_node;  //< the table containing this symbol
-} symbol_t;
+};
 
 /**
  * @brief Initializes a symtable node. Adds the node to the children node list of the parent.

@@ -140,6 +140,7 @@ param_t* symbol_add_param(symbol_t* symbol, symbol_type_t type) {
   if (new_param == NULL) return NULL;
   new_param->type = type;
   new_param->next = NULL;
+  new_param->symbol = NULL;
 
   param_t* last_param = symbol->params;
   while (last_param != NULL && last_param->next != NULL) {
