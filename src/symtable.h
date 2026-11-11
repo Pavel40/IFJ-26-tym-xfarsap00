@@ -45,6 +45,24 @@ typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT, ANY, BOOL } symbol_type_
 typedef enum { KIND_UNKNOWN, VARIABLE, FUNCTION, CONSTANT } symbol_kind_t;
 
 /**
+ * @brief Built-in function enum.
+ */
+typedef enum {
+  BUILTIN_NONE,
+  BUILTIN_PRINT,
+  BUILTIN_READLINE,
+  BUILTIN_READINT,
+  BUILTIN_READDOUBLE,
+  BUILTIN_READBOOLEAN,
+  BUILTIN_TOSTR,
+  BUILTIN_TOINT,
+  BUILTIN_STRLENGTH,
+  BUILTIN_SUBSTR,
+  BUILTIN_ORD,
+  BUILTIN_CHR
+} builtin_function_t;
+
+/**
  * @brief Function parameter linked list item. Can be the first item of the list.
  */
 typedef struct param param_t;
@@ -61,14 +79,15 @@ struct param {
 };
 
 struct symbol {
-  htab_key_t identifier;           //< symbol key copy
-  symbol_kind_t kind;              //< whether the symbol is a var, function, or a constant
-  bool is_function_defined;        //< whether the function is defined if the symbol is a function
-  bool is_mutable;                 //< whether the variable is mutable
-  symbol_type_t type;              //< the type of the variable/constant or the return type of the function
-  param_t* params;                 //< linked list of params of the function if the symbol is a function
-  symtable_node_t* symtable_node;  //< the table containing this symbol
-  bool is_main_function;           //< whether this is the main function
+  htab_key_t identifier;                  //< symbol key copy
+  symbol_kind_t kind;                     //< whether the symbol is a var, function, or a constant
+  bool is_function_defined;               //< whether the function is defined if the symbol is a function
+  bool is_mutable;                        //< whether the variable is mutable
+  symbol_type_t type;                     //< the type of the variable/constant or the return type of the function
+  param_t* params;                        //< linked list of params of the function if the symbol is a function
+  symtable_node_t* symtable_node;         //< the table containing this symbol
+  bool is_main_function;                  //< whether this is the main function
+  builtin_function_t builtin_function;  //< which built-in function this is, `BUILTIN_NONE` when it is not
 };
 
 /**
