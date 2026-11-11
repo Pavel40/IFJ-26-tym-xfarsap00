@@ -42,17 +42,11 @@ Test(SUITE_NAME, var_negative_scope) {
   cr_assert_stdout_eq_str("TF@neg$-1");
 }
 
-Test(SUITE_NAME, var_null, .exit_code = ERR_INTERNAL) {
-  cg_var(FRAME_G, NULL, 0);
-}
+Test(SUITE_NAME, var_null, .exit_code = ERR_INTERNAL) { cg_var(FRAME_G, NULL, 0); }
 
-Test(SUITE_NAME, var_empty, .exit_code = ERR_INTERNAL) {
-  cg_var(FRAME_G, "", 0);
-}
+Test(SUITE_NAME, var_empty, .exit_code = ERR_INTERNAL) { cg_var(FRAME_G, "", 0); }
 
-Test(SUITE_NAME, var_wrong_enum_val, .exit_code = ERR_INTERNAL) {
-  cg_var(420, "wat_is_enum", 0);
-}
+Test(SUITE_NAME, var_wrong_enum_val, .exit_code = ERR_INTERNAL) { cg_var(420, "wat_is_enum", 0); }
 
 // ---------
 // CONSTANTS
@@ -142,15 +136,15 @@ Test(SUITE_NAME, const_string_spec_example) {
 // Code 0 cannot be tested, it ends a C string
 Test(SUITE_NAME, const_string_all_escapes) {
   cg_const_string(
-    "\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10"
-    "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f"
-    " #\\");
+      "\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10"
+      "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f"
+      " #\\");
   cr_assert_stdout_eq_str(
-    "string@"
-    "\\001\\002\\003\\004\\005\\006\\007\\008\\009\\010"
-    "\\011\\012\\013\\014\\015\\016\\017\\018\\019\\020"
-    "\\021\\022\\023\\024\\025\\026\\027\\028\\029\\030"
-    "\\031\\032\\035\\092");
+      "string@"
+      "\\001\\002\\003\\004\\005\\006\\007\\008\\009\\010"
+      "\\011\\012\\013\\014\\015\\016\\017\\018\\019\\020"
+      "\\021\\022\\023\\024\\025\\026\\027\\028\\029\\030"
+      "\\031\\032\\035\\092");
 }
 
 // [AI generated] same prompt as `const_string_all_escapes`
@@ -164,9 +158,7 @@ Test(SUITE_NAME, const_string_empty) {
   cr_assert_stdout_eq_str("string@");
 }
 
-Test(SUITE_NAME, const_string_null, .exit_code = ERR_INTERNAL) {
-  cg_const_string(NULL);
-}
+Test(SUITE_NAME, const_string_null, .exit_code = ERR_INTERNAL) { cg_const_string(NULL); }
 
 // [FN]cg_const_unit
 
@@ -174,4 +166,3 @@ Test(SUITE_NAME, const_unit) {
   cg_const_unit();
   cr_assert_stdout_eq_str("nil@nil");
 }
-

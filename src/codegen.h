@@ -14,9 +14,9 @@
  * @brief Frame types.
  */
 typedef enum {
-  FRAME_G,   ///< Global frame value.
-  FRAME_T,   ///< Temporary frame value.
-  FRAME_L    ///< Local frame value.
+  FRAME_G,  ///< Global frame value.
+  FRAME_T,  ///< Temporary frame value.
+  FRAME_L   ///< Local frame value.
 } frame_type;
 
 /**
