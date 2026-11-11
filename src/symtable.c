@@ -120,6 +120,7 @@ symbol_t* symbol_lookup_add(symtable_node_t* node, htab_key_t identifier) {
   symbol->type = TYPE_UNKNOWN;
   symbol->params = NULL;
   symbol->symtable_node = node;
+  symbol->is_main_function = false;
 
   // Create a new key-value pair.
   htab_pair_t* pair = htab_lookup_add(node->symtable, identifier);

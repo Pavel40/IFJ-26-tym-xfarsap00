@@ -131,6 +131,8 @@ Test(SUITE_NAME, lookup_add) {
   cr_assert(symbol->type == TYPE_UNKNOWN);
   cr_assert(symbol->is_function_defined == false);
   cr_assert(symbol->is_mutable == false);
+  cr_assert(symbol->is_main_function == false);
+  cr_assert(symbol->symtable_node == root);
   cr_assert(symbol->params == NULL);
   cr_assert(htab_size(root->symtable) == 1);
 

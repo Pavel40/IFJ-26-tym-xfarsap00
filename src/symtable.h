@@ -68,6 +68,7 @@ struct symbol {
   symbol_type_t type;              //< the type of the variable/constant or the return type of the function
   param_t* params;                 //< linked list of params of the function if the symbol is a function
   symtable_node_t* symtable_node;  //< the table containing this symbol
+  bool is_main_function;           //< whether this is the main function
 };
 
 /**
