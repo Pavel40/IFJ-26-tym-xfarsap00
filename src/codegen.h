@@ -11,9 +11,26 @@
 #include <stdbool.h>
 
 /**
+ * @brief Frame types.
+ */
+typedef enum {
+  FRAME_G = 0,   ///< Global frame value.
+  FRAME_T = 1,   ///< Temporary frame value.
+  FRAME_L = 2    ///< Local frame value.
+} frame_type;
+
+/**
  * @brief Prints the introductory line.
  */
 void cg_intro(void);
+
+/**
+ * @brief Prints variable as `FRAME@name$scope`.
+ * @param frame frame type of the variable
+ * @param var_name variable name, cannot be NULL or empty
+ * @param scope scope of the variable
+ */
+void cg_var(frame_type frame, const char* var_name, int scope);
 
 /**
  * @brief Prints boolean constant as `bool@bool_value`.

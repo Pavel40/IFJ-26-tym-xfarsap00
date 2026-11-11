@@ -10,8 +10,34 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
 void cg_intro(void) { printf(".IFJcode26\n\n"); }
+
+void cg_var(frame_type frame, const char* var_name, int scope) {
+  // Exit with error if var_name is NULL or empty
+  if(var_name == NULL || !strcmp(var_name, "")) {
+    error_exit(ERR_INTERNAL, "cg_var: var_name cannot be NULL or empty.");
+  }
+
+  switch(frame) {
+    case FRAME_G:
+      printf("GF");
+      break;
+    case FRAME_T:
+      printf("TF");
+      break;
+    case FRAME_L:
+      printf("LF");
+      break;
+    // Exit with error in case of wrong enum value
+    default:
+      error_exit(ERR_INTERNAL, "cg_var: invalid enum value for frame argument.");
+      break;
+  }
+
+  printf("@%s$%d", var_name, scope);
+}
 
 void cg_const_bool(bool value) {
   if(value) {
@@ -32,7 +58,7 @@ void cg_const_int(long long value) {
 void cg_const_string(const char* string) {
   // Exit with error if string is NULL
   if(string == NULL) {
-    error_exit(ERR_INTERNAL, "cg_const_string: argument must not be NULL.");
+    error_exit(ERR_INTERNAL, "cg_const_string: argument cannot be NULL.");
   }
 
   printf("string@");

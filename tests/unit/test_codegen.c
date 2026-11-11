@@ -17,6 +17,44 @@ TestSuite(SUITE_NAME, .init = cr_redirect_stdout);
 // }
 
 // ---------
+// VARIABLES
+// ---------
+
+// [FN]cg_var
+
+Test(SUITE_NAME, var_gf) {
+  cg_var(FRAME_G, "globf", 0);
+  cr_assert_stdout_eq_str("GF@globf$0");
+}
+
+Test(SUITE_NAME, var_tf) {
+  cg_var(FRAME_T, "tempf", 1);
+  cr_assert_stdout_eq_str("TF@tempf$1");
+}
+
+Test(SUITE_NAME, var_lf) {
+  cg_var(FRAME_L, "locf", 2);
+  cr_assert_stdout_eq_str("LF@locf$2");
+}
+
+Test(SUITE_NAME, var_negative_scope) {
+  cg_var(FRAME_T, "neg", -1);
+  cr_assert_stdout_eq_str("TF@neg$-1");
+}
+
+Test(SUITE_NAME, var_null, .exit_code = ERR_INTERNAL) {
+  cg_var(FRAME_G, NULL, 0);
+}
+
+Test(SUITE_NAME, var_empty, .exit_code = ERR_INTERNAL) {
+  cg_var(FRAME_G, "", 0);
+}
+
+Test(SUITE_NAME, var_wrong_enum_val, .exit_code = ERR_INTERNAL) {
+  cg_var(420, "wat_is_enum", 0);
+}
+
+// ---------
 // CONSTANTS
 // ---------
 
