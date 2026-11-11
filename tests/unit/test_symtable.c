@@ -424,3 +424,48 @@ Test(SUITE_NAME, unique_node_ids_across_trees) {
   symtable_tree_free(root1);
   symtable_tree_free(root2);
 }
+
+// Prompt: "Generate the missing criterion test implementations in tests/unit/test_symtable.c."
+// Model used: GPT-6.1-Sol medium, Codex agent
+
+// Creates a tree of symtables with multiple symbols and verifies each symbol contains a pointer to its symtable
+Test(SUITE_NAME, symbol_symtable_node) {
+  symtable_node_t* root = symtable_node_init(NULL);
+  cr_assert(root != NULL);
+  symtable_node_t* child1 = symtable_node_init(root);
+  symtable_node_t* child2 = symtable_node_init(root);
+  cr_assert(child1 != NULL);
+  cr_assert(child2 != NULL);
+  symtable_node_t* grandchild = symtable_node_init(child1);
+  cr_assert(grandchild != NULL);
+
+  symtable_node_t* nodes[] = {root, child1, child2, grandchild};
+  char* identifiers[] = {"foo", "bar", "baz"};
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 3; j++) {
+      symbol_t* symbol = symbol_lookup_add(nodes[i], identifiers[j]);
+      cr_assert(symbol != NULL);
+      cr_assert(symbol->symtable_node == nodes[i]);
+    }
+  }
+
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 3; j++) {
+      symbol_t* found = symbol_find_local(nodes[i], identifiers[j]);
+      cr_assert(found != NULL);
+      cr_assert(found->symtable_node == nodes[i]);
+
+      symbol_t* added_again = symbol_lookup_add(nodes[i], identifiers[j]);
+      cr_assert(added_again == found);
+      cr_assert(added_again->symtable_node == nodes[i]);
+    }
+  }
+
+  symbol_t* parent_symbol = symbol_lookup_add(root, "parent_only");
+  cr_assert(parent_symbol != NULL);
+  symbol_t* found = symbol_find_traverse_parents(grandchild, "parent_only");
+  cr_assert(found == parent_symbol);
+  cr_assert(found->symtable_node == root);
+
+  symtable_tree_free(root);
+}
