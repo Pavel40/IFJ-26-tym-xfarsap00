@@ -117,7 +117,7 @@ symbol_t* symbol_find_traverse_parents(symtable_node_t* node, htab_key_t identif
  * @brief Declares a symbol in the current node if it does not exist yet, returns an existing symbol if it exists.
  * Call `symbol_find_local` first to check whether the symbol already exists.
  * @param node symtable node to lookup add the symbol to
- * @param identiefier key of the symbol
+ * @param identifier key of the symbol
  * @return symbol pointer on success, `NULL` on failure
  */
 symbol_t* symbol_lookup_add(symtable_node_t* node, htab_key_t identifier);
