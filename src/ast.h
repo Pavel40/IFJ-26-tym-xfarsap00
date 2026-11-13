@@ -52,11 +52,11 @@ typedef enum {
   AST_OP_MUL,
   AST_OP_DIV,
   AST_OP_LT,
-  AST_OP_LTEQ,  ///< Less than or equal to
+  AST_OP_LTE,  ///< Less than or equal to
   AST_OP_GT,
-  AST_OP_GTEQ,  ///< Greater than or equal to
+  AST_OP_GTE,  ///< Greater than or equal to
   AST_OP_EQ,
-  AST_OP_NONEQ,  ///< Not equal
+  AST_OP_NEQ,    ///< Not equal
   AST_OP_U_NEG,  ///< Unary minus
   AST_OP_U_NOT,  ///< Logical negation
   AST_OP_AND,
@@ -71,10 +71,10 @@ typedef enum { AST_MEMBER_TO_STR, AST_MEMBER_TO_INT, AST_MEMBER_FLOOR, AST_MEMBE
 typedef struct ast_node ast_node_t;
 
 /**
- *  Structure for block and also program node
+ *  Block or program node, items form a linked list via pointer next
  */
 typedef struct {
-  ast_node_t* first;
+  ast_node_t* first;       ///< First item of the list, NULL if empty
   ast_node_t* last;        ///< Last node pointer, enabling append to be O(1)
   symtable_node_t* scope;  ///< Pointer to symtable
 } block_t;
@@ -108,8 +108,8 @@ typedef struct {
  */
 typedef struct {
   ast_node_t* cond;
-  ast_node_t* then_branch;
-  ast_node_t* else_branch;  ///< Can be NULL
+  ast_node_t* then_branch;  ///< Needs to be a block, single line bodies are wrapped by parser
+  ast_node_t* else_branch;  ///< Can be block, another IF Statement node (else if) or NULL
 } if_stmt_t;
 
 /**
@@ -117,7 +117,7 @@ typedef struct {
  */
 typedef struct {
   ast_node_t* cond;
-  ast_node_t* body;
+  ast_node_t* body;  ///< Needs to be a block, single line bodies are wrapped by parser
 } while_stmt_t;
 
 /**
@@ -145,15 +145,13 @@ typedef struct {
 } unary_op_t;
 
 /**
- *  Struct for different types of literal nodes
+ *  Union for different types of literal nodes
  */
-typedef struct {
-  union {
-    long long int_val;
-    double double_val;
-    char* str_val;  ///< Owned copy of string literal, freed together with node
-    bool bool_val;
-  } value_type;
+typedef union {
+  int32_t int_val;
+  double double_val;
+  char* str_val;  ///< Owned copy of string literal, freed together with node
+  bool bool_val;
 } lit_t;
 
 /**
@@ -211,7 +209,7 @@ typedef struct {
 typedef struct {
   symbol_t* symbol;    ///< Loop control variable
   ast_node_t* source;  ///< Source of values, either AST_RANGE node or a list expression
-  ast_node_t* guard;   ///< Multiple guards merged with &&, if none then pointer is NULL
+  ast_node_t* guard;   ///< Multiple guards are combined using binary AST_OP_AND nodes, if none then pointer is NULL
   ast_node_t* body;    ///< Must be a block node, single line bodies are wrapped by parser
   symtable_node_t*
       scope;  ///< Header scope containing the control variable in case control variable is shadowed in the body
