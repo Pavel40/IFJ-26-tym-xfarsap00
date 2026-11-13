@@ -28,9 +28,9 @@ void cg_intro(void);
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty
- * @param scope scope of the variable
+ * @param scope unique scope ID of the variable
  */
-void cg_var(frame_type frame, const char* var_name, int scope);
+void cg_var(frame_type frame, const char* var_name, unsigned long scope);
 
 /**
  * @brief Prints boolean constant as `bool@bool_value`.

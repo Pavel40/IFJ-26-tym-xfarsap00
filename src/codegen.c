@@ -15,7 +15,7 @@
 
 void cg_intro(void) { printf(".IFJcode26\n\n"); }
 
-void cg_var(frame_type frame, const char* var_name, int scope) {
+void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
   // Exit with error if var_name is NULL or empty
   if (var_name == NULL || !strcmp(var_name, "")) {
     error_exit(ERR_INTERNAL, "cg_var: var_name cannot be NULL or empty.");
@@ -37,7 +37,7 @@ void cg_var(frame_type frame, const char* var_name, int scope) {
       break;
   }
 
-  printf("@%s$%d", var_name, scope);
+  printf("@%s$%lu", var_name, scope);
 }
 
 void cg_const_bool(bool value) {

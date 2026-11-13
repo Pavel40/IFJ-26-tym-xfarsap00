@@ -37,11 +37,6 @@ Test(SUITE_NAME, var_lf) {
   cr_assert_stdout_eq_str("LF@locf$2");
 }
 
-Test(SUITE_NAME, var_negative_scope) {
-  cg_var(FRAME_T, "neg", -1);
-  cr_assert_stdout_eq_str("TF@neg$-1");
-}
-
 Test(SUITE_NAME, var_null, .exit_code = ERR_INTERNAL) { cg_var(FRAME_G, NULL, 0); }
 
 Test(SUITE_NAME, var_empty, .exit_code = ERR_INTERNAL) { cg_var(FRAME_G, "", 0); }
