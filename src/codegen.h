@@ -43,6 +43,18 @@ void cg_func(ast_node_t* func_node);
 void cg_func_defvars(ast_node_t* node);
 
 /**
+ * @brief Generates code for entire statement block.
+ * @param block_node AST node of the statement block, can be NULL
+ */
+void cg_block(ast_node_t* block_node);
+
+/**
+ * @brief Generates code for a single statement.
+ * @param statement_node AST node of the statement, can be NULL
+ */
+void cg_statement(ast_node_t* statement_node);
+
+/**
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty

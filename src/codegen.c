@@ -61,9 +61,10 @@ void cg_func(ast_node_t* func_node) {
   printf("# Return variable\n");
   printf("DEFVAR LF@%%ret\n");
   printf("# Local variables\n");
-  // TODO DEFVAR
-  cg_func_defvars(func_node->data.func.body);
-  // TODO call for block generation
+  cg_func_defvars(func_node->data.func.body);  // Print every local variable definition
+  printf("# Statement block of the function\n");
+  cg_block(func_node->data.func.body);  // Print entire function statement block
+  // TODO %ret
   printf("POPFRAME\n");
   printf("RETURN\n");
   printf("\n");
@@ -105,6 +106,31 @@ void cg_func_defvars(ast_node_t* node) {
       break;
     // TODO other AST_*
     default:
+      return;
+      break;
+  }
+}
+
+void cg_block(ast_node_t* block_node) {
+  if (block_node == NULL) {
+    return;
+  }
+
+  ast_node_t* current = block_node->data.block.first;
+  while (current != NULL) {
+    cg_statement(current);
+    current = current->next;
+  }
+}
+
+void cg_statement(ast_node_t* statement_node) {
+  if (statement_node == NULL) {
+    return;
+  }
+
+  switch (statement_node->node_type) {
+    default:
+      fprintf(stderr, "UNSUPPORTED STATEMENT!");
       return;
       break;
   }
