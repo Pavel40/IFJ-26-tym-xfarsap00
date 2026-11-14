@@ -37,6 +37,12 @@ void cg_start(ast_node_t* root);
 void cg_func(ast_node_t* func_node);
 
 /**
+ * @brief Prints all variable definitions of the subtree of the node.
+ * @param node node to start finding variables from, can be NULL
+ */
+void cg_func_defvars(ast_node_t* node);
+
+/**
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty

@@ -62,10 +62,52 @@ void cg_func(ast_node_t* func_node) {
   printf("DEFVAR LF@%%ret\n");
   printf("# Local variables\n");
   // TODO DEFVAR
+  cg_func_defvars(func_node->data.func.body);
   // TODO call for block generation
   printf("POPFRAME\n");
   printf("RETURN\n");
   printf("\n");
+}
+
+void cg_func_defvars(ast_node_t* node) {
+  if (node == NULL) {
+    return;
+  }
+
+  // Decide what to do for different types of nodes
+  switch (node->node_type) {
+    case AST_BLOCK: {
+      ast_node_t* current = node->data.block.first;
+      while (current != NULL) {
+        cg_func_defvars(current);
+        current = current->next;
+      }
+      break;
+    }
+    case AST_DEF_VAR: {
+      // Print normal variable definition
+      const char* var_name = node->data.def.symbol->identifier;
+      unsigned long scope = node->data.def.symbol->symtable_node->id;
+      printf("DEFVAR ");
+      cg_var(FRAME_L, var_name, scope);
+      printf("\n");
+      cg_func_defvars(node->data.def.init);
+      break;
+    }
+    case AST_IF:
+      cg_func_defvars(node->data.if_stmt.cond);
+      cg_func_defvars(node->data.if_stmt.then_branch);
+      cg_func_defvars(node->data.if_stmt.else_branch);
+      break;
+    case AST_WHILE:
+      cg_func_defvars(node->data.while_stmt.cond);
+      cg_func_defvars(node->data.while_stmt.body);
+      break;
+    // TODO other AST_*
+    default:
+      return;
+      break;
+  }
 }
 
 void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
