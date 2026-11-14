@@ -31,6 +31,12 @@ typedef enum {
 void cg_start(ast_node_t* root);
 
 /**
+ * @brief Prints the function code.
+ * @param func_node AST_FUNC node of the function
+ */
+void cg_func(ast_node_t* func_node);
+
+/**
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty

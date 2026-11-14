@@ -19,13 +19,14 @@ void cg_start(ast_node_t* root) {
     error_exit(ERR_INTERNAL, "cg_start: root is NULL.");
   }
 
+  ast_node_t* current = root->data.program.first;
+
   // CODEGEN START
   printf(".IFJcode26\n");
   printf("\n");
 
   // Get MAIN function name
   const char* main_name = NULL;
-  ast_node_t* current = root->data.program.first;
   while (current != NULL) {
     if (current->data.func.symbol->is_main_function) {
       main_name = current->data.func.symbol->identifier;
@@ -44,6 +45,27 @@ void cg_start(ast_node_t* root) {
   printf("# [BUILT-IN FUNCTIONS]\n");
 
   printf("# [PROGRAM FUNCTIONS]\n");
+  // Generate every function of the program
+  current = root->data.program.first;
+  while (current != NULL) {
+    cg_func(current);
+    current = current->next;
+  }
+}
+
+void cg_func(ast_node_t* func_node) {
+  const char* func_name = func_node->data.func.symbol->identifier;
+  printf("# [FUNCTION %s]\n", func_name);
+  printf("LABEL %s\n", func_name);
+  printf("PUSHFRAME\n");
+  printf("# Return variable\n");
+  printf("DEFVAR LF@%%ret\n");
+  printf("# Local variables\n");
+  // TODO DEFVAR
+  // TODO call for block generation
+  printf("POPFRAME\n");
+  printf("RETURN\n");
+  printf("\n");
 }
 
 void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
