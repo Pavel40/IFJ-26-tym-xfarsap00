@@ -11,9 +11,40 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ast.h"
 #include "error.h"
 
-void cg_intro(void) { printf(".IFJcode26\n\n"); }
+void cg_start(ast_node_t* root) {
+  if (root == NULL) {
+    error_exit(ERR_INTERNAL, "cg_start: root is NULL.");
+  }
+
+  // CODEGEN START
+  printf(".IFJcode26\n");
+  printf("\n");
+
+  // Get MAIN function name
+  const char* main_name = NULL;
+  ast_node_t* current = root->data.program.first;
+  while (current != NULL) {
+    if (current->data.func.symbol->is_main_function) {
+      main_name = current->data.func.symbol->identifier;
+      break;
+    }
+    current = current->next;
+  }
+
+  printf("# [MAIN ENTRY]\n");
+  printf("CREATEFRAME\n");
+  printf("CALL %s\n", main_name);
+  printf("EXIT ");
+  cg_const_int(0);
+  printf("\n\n");
+
+  printf("# [BUILT-IN FUNCTIONS]\n");
+
+  printf("# [PROGRAM FUNCTIONS]\n");
+}
 
 void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
   // Exit with error if var_name is NULL or empty
@@ -53,7 +84,6 @@ void cg_const_double(double value) { printf("float@%a", value); }
 void cg_const_int(long long value) { printf("int@%lld", value); }
 
 void cg_const_string(const char* string) {
-  // Exit with error if string is NULL
   if (string == NULL) {
     error_exit(ERR_INTERNAL, "cg_const_string: argument cannot be NULL.");
   }

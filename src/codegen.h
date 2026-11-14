@@ -10,6 +10,8 @@
 
 #include <stdbool.h>
 
+#include "ast.h"
+
 /**
  * @brief Frame types.
  */
@@ -20,9 +22,13 @@ typedef enum {
 } frame_type;
 
 /**
- * @brief Prints the introductory line.
+ * @brief Entry point for code generation of the program.
+ *
+ * Generates the entire IFJcode26 program from the provided AST and prints it to `stdout`.
+ * Calls other functions that take care of different parts of the code generation.
+ * @param root root of the AST for the program to be generated, cannot be NULL
  */
-void cg_intro(void);
+void cg_start(ast_node_t* root);
 
 /**
  * @brief Prints variable as `FRAME@name$scope`.
