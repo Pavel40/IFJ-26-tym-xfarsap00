@@ -136,6 +136,68 @@ void cg_statement(ast_node_t* statement_node) {
   }
 }
 
+void cg_expression(ast_node_t* expr_node) {
+  if (expr_node == NULL) {
+    return;
+  }
+
+  switch (expr_node->node_type) {
+    case AST_LIT:
+      printf("PUSHS ");
+      cg_lit(expr_node);
+      printf("\n");
+      break;
+    case AST_VAR: {
+      printf("PUSHS ");
+      const char* var_name = expr_node->data.var.symbol->identifier;
+      unsigned long scope = expr_node->data.var.symbol->symtable_node->id;
+      cg_var(FRAME_L, var_name, scope);
+      printf("\n");
+      break;
+    }
+    case AST_BIN_OP:
+      cg_bin_op(expr_node);
+      // TODO other AST_*
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
+      return;
+      break;
+  }
+}
+
+void cg_bin_op(ast_node_t* bop_node) {
+  if (bop_node == NULL) {
+    return;
+  }
+
+  // Evaluate left and right
+  cg_expression(bop_node->data.bin_op.left_operand);
+  cg_expression(bop_node->data.bin_op.right_operand);
+
+  // Apply the operation for both left and right
+  switch (bop_node->data.bin_op.op) {
+    case AST_OP_ADD:
+      printf("ADDS\n");
+      break;
+    case AST_OP_SUB:
+      printf("SUBS\n");
+      break;
+    case AST_OP_MUL:
+      printf("MULS\n");
+      break;
+    case AST_OP_DIV:
+      printf("DIVS\n");
+      // TODO IDIVS for INT operands
+      break;
+    // TODO other AST_OP_*
+    default:
+      error_exit(ERR_INTERNAL, "cg_bin_op: unsupported operation.");
+      return;
+      break;
+  }
+}
+
 void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
   // Exit with error if var_name is NULL or empty
   if (var_name == NULL || !strcmp(var_name, "")) {
@@ -159,6 +221,31 @@ void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
   }
 
   printf("@%s$%lu", var_name, scope);
+}
+
+void cg_lit(ast_node_t* lit_node) {
+  // `data_type` decides which member of the union is valid
+  switch (lit_node->data_type) {
+    case BOOL:
+      cg_const_bool(lit_node->data.lit.bool_val);
+      break;
+    case DOUBLE:
+      cg_const_double(lit_node->data.lit.double_val);
+      break;
+    case INT:
+      cg_const_int(lit_node->data.lit.int_val);
+      break;
+    case STRING:
+      cg_const_string(lit_node->data.lit.str_val);
+      break;
+    case UNIT:
+      cg_const_unit();
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_lit: unsupported literal/constant.");
+      return;
+      break;
+  }
 }
 
 void cg_const_bool(bool value) {

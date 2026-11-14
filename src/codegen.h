@@ -55,12 +55,35 @@ void cg_block(ast_node_t* block_node);
 void cg_statement(ast_node_t* statement_node);
 
 /**
+ * @brief Entry point for expression code generation.
+ *
+ * The result is left on top of the data stack.
+ * @param expr_node AST node of the expression, can be NULL
+ */
+void cg_expression(ast_node_t* expr_node);
+
+/**
+ * @brief Generates code for a binary operation.
+ * @param bop_node AST binary operation node, can be NULL
+ */
+void cg_bin_op(ast_node_t* bop_node);
+
+/**
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty
  * @param scope unique scope ID of the variable
  */
 void cg_var(frame_type frame, const char* var_name, unsigned long scope);
+
+/**
+ * @brief Prints constant/literal.
+ *
+ * Decides what kind of constant is provided.
+ * Calls cg_const_* functions based on its decision.
+ * @param lit_node AST_LIT node
+ */
+void cg_lit(ast_node_t* lit_node);
 
 /**
  * @brief Prints boolean constant as `bool@bool_value`.
