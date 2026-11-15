@@ -153,8 +153,39 @@ void cg_statement(ast_node_t* statement_node) {
   }
 
   switch (statement_node->node_type) {
+    case AST_DEF_VAR: {
+      const char* var_name = statement_node->data.def.symbol->identifier;
+      unsigned long scope = statement_node->data.def.symbol->symtable_node->id;
+      // Evaluate defined expression
+      cg_expression(statement_node->data.def.init);
+      // Pop the result into a variable
+      printf("POPS ");
+      cg_var(FRAME_L, var_name, scope);
+      printf("\n");
+      break;
+    }
+    case AST_ASSIGN: {
+      const char* var_name = statement_node->data.assign.symbol->identifier;
+      unsigned long scope = statement_node->data.assign.symbol->symtable_node->id;
+      // Evaluate assigned expression
+      cg_expression(statement_node->data.assign.expr);
+      printf("POPS ");
+      cg_var(FRAME_L, var_name, scope);
+      printf("\n");
+      break;
+    }
+    case AST_IF:
+      // TODO
+    case AST_WHILE:
+      // TODO
+    case AST_RETURN:
+      // TODO
+    case AST_EXPR_STMT:
+      // TODO
+    case AST_FOR:
+      // TODO
     default:
-      fprintf(stderr, "UNSUPPORTED STATEMENT!");
+      error_exit(ERR_INTERNAL, "cg_statement: unsupported statement type.");
       return;
       break;
   }
