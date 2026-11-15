@@ -69,6 +69,12 @@ void cg_expression(ast_node_t* expr_node);
 void cg_bin_op(ast_node_t* bop_node);
 
 /**
+ * @brief Generates code for a unary operation.
+ * @param uop_node AST unary operation node, can be NULL
+ */
+void cg_unar_op(ast_node_t* uop_node);
+
+/**
  * @brief Prints variable as `FRAME@name$scope`.
  * @param frame frame type of the variable
  * @param var_name variable name, cannot be NULL or empty

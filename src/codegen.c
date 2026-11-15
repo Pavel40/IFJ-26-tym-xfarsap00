@@ -14,6 +14,16 @@
 #include "ast.h"
 #include "error.h"
 
+// SPECIAL VARIABLES
+// These are not printed with the cg_var function
+// because they are special variables with no scope.
+#define VAR_NAME_RET "%ret"
+// TMP are for immediate use only.
+// There shouldn't be any other operation happening
+// that could rewrite these values for a different operation.
+#define GV_TMP1 "GF@%tmp1"
+#define GV_TMP2 "GF@%tmp2"
+
 void cg_start(ast_node_t* root) {
   if (root == NULL) {
     error_exit(ERR_INTERNAL, "cg_start: root is NULL.");
@@ -23,6 +33,11 @@ void cg_start(ast_node_t* root) {
 
   // CODEGEN START
   printf(".IFJcode26\n");
+  printf("\n");
+
+  printf("# [GLOBAL VARIABLES]\n");
+  printf("DEFVAR %s\n", GV_TMP1);
+  printf("DEFVAR %s\n", GV_TMP2);
   printf("\n");
 
   // Get MAIN function name
@@ -59,7 +74,7 @@ void cg_func(ast_node_t* func_node) {
   printf("LABEL %s\n", func_name);
   printf("PUSHFRAME\n");
   printf("# Return variable\n");
-  printf("DEFVAR LF@%%ret\n");
+  printf("DEFVAR LF@%s\n", VAR_NAME_RET);
   printf("# Local variables\n");
   cg_func_defvars(func_node->data.func.body);  // Print every local variable definition
   printf("# Statement block of the function\n");
@@ -157,11 +172,13 @@ void cg_expression(ast_node_t* expr_node) {
     }
     case AST_BIN_OP:
       cg_bin_op(expr_node);
-      // TODO other AST_*
       break;
+    case AST_UNARY_OP:
+      cg_unar_op(expr_node);
+      break;
+    // TODO other AST_*
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
-      return;
       break;
   }
 }
@@ -171,15 +188,27 @@ void cg_bin_op(ast_node_t* bop_node) {
     return;
   }
 
+  ast_node_t* left = bop_node->data.bin_op.left_operand;
+  ast_node_t* right = bop_node->data.bin_op.right_operand;
+
   // Evaluate left and right
-  cg_expression(bop_node->data.bin_op.left_operand);
-  cg_expression(bop_node->data.bin_op.right_operand);
+  cg_expression(left);
+  cg_expression(right);
 
   // Apply the operation for both left and right
   switch (bop_node->data.bin_op.op) {
     case AST_OP_ADD:
-      printf("ADDS\n");
+      // Decide if it is an arithmetical ADD or CONCATENATION
+      if (left->data_type == STRING && right->data_type == STRING) {
+        printf("POPS %s\n", GV_TMP2);
+        printf("POPS %s\n", GV_TMP1);
+        printf("CONCAT %s %s %s\n", GV_TMP1, GV_TMP1, GV_TMP2);
+        printf("PUSHS %s\n", GV_TMP1);
+      } else {
+        printf("ADDS\n");
+      }
       break;
+    // ARITHMETICAL
     case AST_OP_SUB:
       printf("SUBS\n");
       break;
@@ -187,13 +216,75 @@ void cg_bin_op(ast_node_t* bop_node) {
       printf("MULS\n");
       break;
     case AST_OP_DIV:
-      printf("DIVS\n");
-      // TODO IDIVS for INT operands
+      if (left->data_type == INT && right->data_type == INT) {
+        printf("IDIVS\n");
+      } else {
+        printf("DIVS\n");
+      }
       break;
+    // RELATIONAL
+    case AST_OP_LT:
+      printf("LTS\n");
+      break;
+    case AST_OP_LTE:
+      // (x <= y) = !(x > y)
+      printf("GTS\n");
+      printf("NOTS\n");
+      break;
+    case AST_OP_GT:
+      printf("GTS\n");
+      break;
+    case AST_OP_GTE:
+      // (x >= y) = !(x < y)
+      printf("LTS\n");
+      printf("NOTS\n");
+      break;
+    case AST_OP_EQ:
+      printf("EQS\n");
+      break;
+    case AST_OP_NEQ:
+      printf("EQS\n");
+      printf("NOTS\n");
+      break;
+    // TODO LOGICAL
+    // case AST_OP_AND:
+    //   break;
+    // case AST_OP_OR:
+    //   break;
     // TODO other AST_OP_*
     default:
-      error_exit(ERR_INTERNAL, "cg_bin_op: unsupported operation.");
-      return;
+      error_exit(ERR_INTERNAL, "cg_bin_op: unsupported binary operation.");
+      break;
+  }
+}
+
+void cg_unar_op(ast_node_t* uop_node) {
+  if (uop_node == NULL) {
+    return;
+  }
+
+  // Evaluate the operand first
+  cg_expression(uop_node->data.unary_op.operand);
+
+  // Apply the unary operation
+  switch (uop_node->data.unary_op.op) {
+    // Arithmetical negation
+    case AST_OP_U_NEG:
+      printf("PUSHS ");
+      if (uop_node->data_type == DOUBLE) {
+        cg_const_double(-1.0);
+      } else {
+        cg_const_int(-1);
+      }
+      printf("\n");
+      printf("MULS\n");
+      break;
+    // Logical negation
+    case AST_OP_U_NOT:
+      printf("NOTS\n");
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_unar_op: unsupported unary operation.");
       break;
   }
 }
