@@ -165,6 +165,7 @@ void cg_expression(ast_node_t* expr_node) {
     return;
   }
 
+  // Every branch must leave exactly one value on the data stack
   switch (expr_node->node_type) {
     case AST_LIT:
       printf("PUSHS ");
@@ -180,6 +181,7 @@ void cg_expression(ast_node_t* expr_node) {
       break;
     }
     case AST_BIN_OP: {
+      // Decide which kind of binary operation is this and call a function according to it
       ast_operator_t bin_op_type = expr_node->data.bin_op.op;
       if (bin_op_type == AST_OP_AND || bin_op_type == AST_OP_OR) {
         cg_bin_logic_op(expr_node);
@@ -190,6 +192,11 @@ void cg_expression(ast_node_t* expr_node) {
     }
     case AST_UNARY_OP:
       cg_unar_op(expr_node);
+      break;
+    case AST_CONVERSION:
+      // Evaluate the operand all the way to the bottom
+      cg_expression(expr_node->data.conversion.operand);
+      printf("INT2FLOATS\n");
       break;
     // TODO other AST_*
     default:
