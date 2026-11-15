@@ -43,6 +43,41 @@ Test(SUITE_NAME, var_empty, .exit_code = ERR_INTERNAL) { cg_var(FRAME_G, "", 0);
 
 Test(SUITE_NAME, var_wrong_enum_val, .exit_code = ERR_INTERNAL) { cg_var(420, "wat_is_enum", 0); }
 
+// ---------------
+// INTERNAL LABELS
+// ---------------
+
+// [FN]cg_def_internal_label
+
+Test(SUITE_NAME, def_internal_label_format) {
+  cg_def_internal_label(LABEL_OR_END, 32);
+  cr_assert_stdout_eq_str("LABEL or_end$32\n");
+}
+
+// [FN]cg_internal_label
+
+Test(SUITE_NAME, internal_label_or_end) {
+  cg_internal_label(LABEL_OR_END, 0);
+  cr_assert_stdout_eq_str("or_end$0");
+}
+
+Test(SUITE_NAME, internal_label_or_true) {
+  cg_internal_label(LABEL_OR_TRUE, 1);
+  cr_assert_stdout_eq_str("or_true$1");
+}
+
+Test(SUITE_NAME, internal_label_and_end) {
+  cg_internal_label(LABEL_AND_END, 2);
+  cr_assert_stdout_eq_str("and_end$2");
+}
+
+Test(SUITE_NAME, internal_label_and_false) {
+  cg_internal_label(LABEL_AND_FALSE, 3);
+  cr_assert_stdout_eq_str("and_false$3");
+}
+
+Test(SUITE_NAME, internal_label_wrong_enum, .exit_code = ERR_INTERNAL) { cg_internal_label(420, 24); }
+
 // ---------
 // CONSTANTS
 // ---------

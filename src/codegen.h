@@ -19,7 +19,18 @@ typedef enum {
   FRAME_G,  ///< Global frame value.
   FRAME_T,  ///< Temporary frame value.
   FRAME_L   ///< Local frame value.
-} frame_type;
+} frame_t;
+
+/**
+ * @brief Internal label types.
+ */
+typedef enum {
+  LABEL_AND_FALSE,  ///< Label for logical AND being false
+  LABEL_AND_END,    ///< Label for logical AND end
+  LABEL_OR_TRUE,    ///< Label for logical OR being true
+  LABEL_OR_END      ///< Label for logical OR end
+  // TODO Other Label Enums
+} internal_label_t;
 
 /**
  * @brief Entry point for code generation of the program.
@@ -63,6 +74,12 @@ void cg_statement(ast_node_t* statement_node);
 void cg_expression(ast_node_t* expr_node);
 
 /**
+ * @brief Generates code for a logical operation.
+ * @param blop_node AST node of the logical operation, can be NULL
+ */
+void cg_bin_logic_op(ast_node_t* blop_node);
+
+/**
  * @brief Generates code for a binary operation.
  * @param bop_node AST binary operation node, can be NULL
  */
@@ -76,11 +93,25 @@ void cg_unar_op(ast_node_t* uop_node);
 
 /**
  * @brief Prints variable as `FRAME@name$scope`.
- * @param frame frame type of the variable
+ * @param frame_type frame type of the variable
  * @param var_name variable name, cannot be NULL or empty
  * @param scope unique scope ID of the variable
  */
-void cg_var(frame_type frame, const char* var_name, unsigned long scope);
+void cg_var(frame_t frame_type, const char* var_name, unsigned long scope);
+
+/**
+ * @brief Prints internal label definition.
+ * @param internal_label_type type of the internal label
+ * @param id unique internal label id
+ */
+void cg_def_internal_label(internal_label_t internal_label_type, unsigned long id);
+
+/**
+ * @brief Decides the type of internal label and prints it.
+ * @param internal_label_type type of internal label
+ * @param id unique internal label id
+ */
+void cg_internal_label(internal_label_t internal_label_type, unsigned long id);
 
 /**
  * @brief Prints constant/literal.

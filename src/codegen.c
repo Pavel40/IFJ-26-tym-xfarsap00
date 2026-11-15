@@ -24,6 +24,15 @@
 #define GV_TMP1 "GF@%tmp1"
 #define GV_TMP2 "GF@%tmp2"
 
+/**
+ * @brief Generates unique ID.
+ * @return Newly generated ID.
+ */
+static unsigned long new_id(void) {
+  static unsigned long id = 0;
+  return id++;
+}
+
 void cg_start(ast_node_t* root) {
   if (root == NULL) {
     error_exit(ERR_INTERNAL, "cg_start: root is NULL.");
@@ -170,15 +179,87 @@ void cg_expression(ast_node_t* expr_node) {
       printf("\n");
       break;
     }
-    case AST_BIN_OP:
-      cg_bin_op(expr_node);
+    case AST_BIN_OP: {
+      ast_operator_t bin_op_type = expr_node->data.bin_op.op;
+      if (bin_op_type == AST_OP_AND || bin_op_type == AST_OP_OR) {
+        cg_bin_logic_op(expr_node);
+      } else {
+        cg_bin_op(expr_node);
+      }
       break;
+    }
     case AST_UNARY_OP:
       cg_unar_op(expr_node);
       break;
     // TODO other AST_*
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
+      break;
+  }
+}
+
+void cg_bin_logic_op(ast_node_t* blop_node) {
+  if (blop_node == NULL) {
+    return;
+  }
+
+  switch (blop_node->data.bin_op.op) {
+    case AST_OP_AND: {
+      // Evaluate left expression
+      cg_expression(blop_node->data.bin_op.left_operand);
+      unsigned long id = new_id();
+      printf("POPS %s\n", GV_TMP1);
+      // If the left expression is FALSE, the whole expression is too.
+      // Skip other checks and evaluate the expression to FALSE immediately.
+      printf("JUMPIFNEQ ");
+      cg_internal_label(LABEL_AND_FALSE, id);
+      printf(" %s ", GV_TMP1);
+      cg_const_bool(true);
+      printf("\n");
+      // Otherwise evaluate right expression
+      cg_expression(blop_node->data.bin_op.right_operand);
+      // Skip the enforcement of FALSE evaluation if everything was evaluated
+      printf("JUMP ");
+      cg_internal_label(LABEL_AND_END, id);
+      printf("\n");
+      // Evaluation to FALSE
+      cg_def_internal_label(LABEL_AND_FALSE, id);
+      printf("PUSHS ");
+      cg_const_bool(false);
+      printf("\n");
+      // End of evaluation
+      cg_def_internal_label(LABEL_AND_END, id);
+      break;
+    }
+    case AST_OP_OR: {
+      // Evaluate left expression
+      cg_expression(blop_node->data.bin_op.left_operand);
+      unsigned long id = new_id();
+      printf("POPS %s\n", GV_TMP1);
+      // If the left expression is TRUE, the whole expression is too.
+      // Skip other checks and evaluate the expression to TRUE immediately.
+      printf("JUMPIFEQ ");
+      cg_internal_label(LABEL_OR_TRUE, id);
+      printf(" %s ", GV_TMP1);
+      cg_const_bool(true);
+      printf("\n");
+      // Otherwise evaluate right expression
+      cg_expression(blop_node->data.bin_op.right_operand);
+      // Skip the enforcement of TRUE evaluation if everything was evaluated
+      printf("JUMP ");
+      cg_internal_label(LABEL_OR_END, id);
+      printf("\n");
+      // Evaluation to TRUE
+      cg_def_internal_label(LABEL_OR_TRUE, id);
+      printf("PUSHS ");
+      cg_const_bool(true);
+      printf("\n");
+      // End of evaluation
+      cg_def_internal_label(LABEL_OR_END, id);
+      break;
+    }
+    default:
+      error_exit(ERR_INTERNAL, "cg_bin_logic_op: unsupported logical operation type.");
       break;
   }
 }
@@ -246,12 +327,6 @@ void cg_bin_op(ast_node_t* bop_node) {
       printf("EQS\n");
       printf("NOTS\n");
       break;
-    // TODO LOGICAL
-    // case AST_OP_AND:
-    //   break;
-    // case AST_OP_OR:
-    //   break;
-    // TODO other AST_OP_*
     default:
       error_exit(ERR_INTERNAL, "cg_bin_op: unsupported binary operation.");
       break;
@@ -289,13 +364,13 @@ void cg_unar_op(ast_node_t* uop_node) {
   }
 }
 
-void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
+void cg_var(frame_t frame_type, const char* var_name, unsigned long scope) {
   // Exit with error if var_name is NULL or empty
   if (var_name == NULL || !strcmp(var_name, "")) {
     error_exit(ERR_INTERNAL, "cg_var: var_name cannot be NULL or empty.");
   }
 
-  switch (frame) {
+  switch (frame_type) {
     case FRAME_G:
       printf("GF");
       break;
@@ -312,6 +387,32 @@ void cg_var(frame_type frame, const char* var_name, unsigned long scope) {
   }
 
   printf("@%s$%lu", var_name, scope);
+}
+
+void cg_def_internal_label(internal_label_t internal_label_type, unsigned long id) {
+  printf("LABEL ");
+  cg_internal_label(internal_label_type, id);
+  printf("\n");
+}
+
+void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
+  switch (internal_label_type) {
+    case LABEL_AND_FALSE:
+      printf("and_false$%lu", id);
+      break;
+    case LABEL_AND_END:
+      printf("and_end$%lu", id);
+      break;
+    case LABEL_OR_TRUE:
+      printf("or_true$%lu", id);
+      break;
+    case LABEL_OR_END:
+      printf("or_end$%lu", id);
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_internal_label: unsupported internal_label_type.");
+      break;
+  }
 }
 
 void cg_lit(ast_node_t* lit_node) {
