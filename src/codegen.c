@@ -100,7 +100,6 @@ void cg_func(ast_node_t* func_node) {
 
   printf("# Statement block of the function\n");
   cg_block(current_func.body);  // Print entire function statement block
-  // TODO %ret
   if (is_func_unit) {
     printf("MOVE LF@%s ", VAR_NAME_RET);
     cg_const_unit();
@@ -224,7 +223,10 @@ void cg_statement(ast_node_t* statement_node) {
       break;
     }
     case AST_EXPR_STMT:
-      // TODO
+      cg_expression(statement_node->data.expr_stmt.expr);
+      // Saving it to ret for a case when this expression statement is last statement.
+      printf("POPS LF@%s\n", VAR_NAME_RET);
+      break;
     case AST_FOR:
       // TODO
     default:
