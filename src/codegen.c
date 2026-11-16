@@ -24,6 +24,9 @@
 #define GV_TMP1 "GF@%tmp1"
 #define GV_TMP2 "GF@%tmp2"
 
+// GLOBAL VARIABLES
+static bool is_func_unit = false;
+
 /**
  * @brief Generates unique ID.
  * @return Newly generated ID.
@@ -78,20 +81,35 @@ void cg_start(ast_node_t* root) {
 }
 
 void cg_func(ast_node_t* func_node) {
-  const char* func_name = func_node->data.func.symbol->identifier;
-  printf("# [FUNCTION %s]\n", func_name);
-  printf("LABEL %s\n", func_name);
-  printf("PUSHFRAME\n");
-  printf("# Return variable\n");
-  printf("DEFVAR LF@%s\n", VAR_NAME_RET);
-  printf("# Local variables\n");
-  cg_func_defvars(func_node->data.func.body);  // Print every local variable definition
+  func_t current_func = func_node->data.func;
+  is_func_unit = (current_func.symbol->type == UNIT);
+  const char* func_name = current_func.symbol->identifier;
+
+  printf(
+      "# [FUNCTION %s]\n"
+      "LABEL %s\n"
+      "PUSHFRAME\n",
+      func_name, func_name);
+
+  printf(
+      "# Return variable\n"
+      "DEFVAR LF@%s\n"
+      "# Local variables\n",
+      VAR_NAME_RET);
+  cg_func_defvars(current_func.body);  // Print every local variable definition
+
   printf("# Statement block of the function\n");
-  cg_block(func_node->data.func.body);  // Print entire function statement block
+  cg_block(current_func.body);  // Print entire function statement block
   // TODO %ret
-  printf("POPFRAME\n");
-  printf("RETURN\n");
-  printf("\n");
+  if (is_func_unit) {
+    printf("MOVE LF@%s ", VAR_NAME_RET);
+    cg_const_unit();
+    printf("\n");
+  }
+  printf(
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n");
 }
 
 void cg_func_defvars(ast_node_t* node) {
@@ -184,8 +202,27 @@ void cg_statement(ast_node_t* statement_node) {
     case AST_WHILE:
       cg_while(statement_node);
       break;
-    case AST_RETURN:
-      // TODO
+    case AST_RETURN: {
+      ast_node_t* ret_val = statement_node->data.return_stmt.value;
+
+      // If there is a returning value
+      if (ret_val != NULL) {
+        cg_expression(ret_val);
+        printf("POPS LF@%s\n", VAR_NAME_RET);
+      }
+      // If the function is type Unit.
+      // Unit function should always return nil@nil
+      if (is_func_unit) {
+        printf("MOVE LF@%s ", VAR_NAME_RET);
+        cg_const_unit();
+        printf("\n");
+      }
+
+      // Pop the frame and return
+      printf("POPFRAME\n");
+      printf("RETURN\n");
+      break;
+    }
     case AST_EXPR_STMT:
       // TODO
     case AST_FOR:
