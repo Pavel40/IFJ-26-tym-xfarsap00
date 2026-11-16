@@ -25,12 +25,14 @@ typedef enum {
  * @brief Internal label types.
  */
 typedef enum {
-  LABEL_IF_ELSE,    ///< Label for ELSE branch
-  LABEL_IF_END,     ///< Label for end of an IF construct
-  LABEL_AND_FALSE,  ///< Label for logical AND being false
-  LABEL_AND_END,    ///< Label for logical AND end
-  LABEL_OR_TRUE,    ///< Label for logical OR being true
-  LABEL_OR_END      ///< Label for logical OR end
+  LABEL_IF_ELSE,      ///< Label for ELSE branch
+  LABEL_IF_END,       ///< Label for end of an IF construct
+  LABEL_WHILE_START,  ///< Label for WHILE start
+  LABEL_WHILE_END,    ///< Label for WHILE end
+  LABEL_AND_FALSE,    ///< Label for logical AND being false
+  LABEL_AND_END,      ///< Label for logical AND end
+  LABEL_OR_TRUE,      ///< Label for logical OR being true
+  LABEL_OR_END        ///< Label for logical OR end
   // TODO Other Label Enums
 } internal_label_t;
 
@@ -72,6 +74,12 @@ void cg_statement(ast_node_t* statement_node);
  * @param if_node AST node with an if statement
  */
 void cg_if(ast_node_t* if_node);
+
+/**
+ * @brief Generates code for while construct.
+ * @param while_node AST node with a while construct
+ */
+void cg_while(ast_node_t* while_node);
 
 /**
  * @brief Entry point for expression code generation.

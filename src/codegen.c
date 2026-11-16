@@ -182,7 +182,8 @@ void cg_statement(ast_node_t* statement_node) {
       cg_if(statement_node);
       break;
     case AST_WHILE:
-      // TODO
+      cg_while(statement_node);
+      break;
     case AST_RETURN:
       // TODO
     case AST_EXPR_STMT:
@@ -198,15 +199,15 @@ void cg_statement(ast_node_t* statement_node) {
 
 void cg_if(ast_node_t* if_node) {
   const unsigned long id = new_id();
-  if_stmt_t current_if_stmt = if_node->data.if_stmt;
+  if_stmt_t current_if = if_node->data.if_stmt;
 
-  // IF expression evaluation
-  cg_expression(current_if_stmt.cond);
+  // IF CONDITION EVALUATION
+  cg_expression(current_if.cond);
   printf("POPS %s\n", GV_TMP1);
   // Decide which branch to go to
   printf("JUMPIFNEQ ");
   // Decide the JUMP based on existence of other branches
-  if (current_if_stmt.else_branch == NULL) {
+  if (current_if.else_branch == NULL) {
     cg_internal_label(LABEL_IF_END, id);
   } else {
     cg_internal_label(LABEL_IF_ELSE, id);
@@ -215,26 +216,54 @@ void cg_if(ast_node_t* if_node) {
   cg_const_bool(true);
   printf("\n");
 
-  // IF block
-  cg_block(current_if_stmt.then_branch);
+  // IF BLOCK
+  cg_block(current_if.then_branch);
 
+  // ELSE BLOCK
   // Generate ELSE block only IF it exists
-  if (current_if_stmt.else_branch != NULL) {
+  if (current_if.else_branch != NULL) {
     printf("JUMP ");
     cg_internal_label(LABEL_IF_END, id);
     printf("\n");
-    // ELSE block
     cg_def_internal_label(LABEL_IF_ELSE, id);
     // Decide if ELSE branch is another if or just ELSE
-    if (current_if_stmt.else_branch->node_type == AST_IF) {
-      cg_if(current_if_stmt.else_branch);
+    if (current_if.else_branch->node_type == AST_IF) {
+      cg_if(current_if.else_branch);
     } else {
-      cg_block(current_if_stmt.else_branch);
+      cg_block(current_if.else_branch);
     }
   }
 
-  // End of the IF construct
+  // END OF IF
   cg_def_internal_label(LABEL_IF_END, id);
+}
+
+void cg_while(ast_node_t* while_node) {
+  const unsigned long id = new_id();
+  while_stmt_t current_while = while_node->data.while_stmt;
+
+  // TOP
+  cg_def_internal_label(LABEL_WHILE_START, id);
+
+  // WHILE CONDITION EVALUATION
+  cg_expression(current_while.cond);
+  // Skip the body if the condition isn't true
+  printf("POPS %s\n", GV_TMP1);
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_WHILE_END, id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // BODY
+  cg_block(current_while.body);
+
+  // BOTTOM
+  // Jump back to the beginning
+  printf("JUMP ");
+  cg_internal_label(LABEL_WHILE_START, id);
+  printf("\n");
+  cg_def_internal_label(LABEL_WHILE_END, id);
 }
 
 void cg_expression(ast_node_t* expr_node) {
@@ -486,6 +515,12 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
       break;
     case LABEL_IF_END:
       printf("if_end$%lu", id);
+      break;
+    case LABEL_WHILE_START:
+      printf("while_start$%lu", id);
+      break;
+    case LABEL_WHILE_END:
+      printf("while_end$%lu", id);
       break;
     case LABEL_AND_FALSE:
       printf("and_false$%lu", id);

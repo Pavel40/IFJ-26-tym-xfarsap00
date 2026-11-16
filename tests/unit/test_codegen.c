@@ -66,6 +66,16 @@ Test(SUITE_NAME, internal_label_if_end) {
   cr_assert_stdout_eq_str("if_end$5");
 }
 
+Test(SUITE_NAME, internal_label_while_start) {
+  cg_internal_label(LABEL_WHILE_START, 6);
+  cr_assert_stdout_eq_str("while_start$6");
+}
+
+Test(SUITE_NAME, internal_label_while_end) {
+  cg_internal_label(LABEL_WHILE_END, 7);
+  cr_assert_stdout_eq_str("while_end$7");
+}
+
 Test(SUITE_NAME, internal_label_or_end) {
   cg_internal_label(LABEL_OR_END, 0);
   cr_assert_stdout_eq_str("or_end$0");
