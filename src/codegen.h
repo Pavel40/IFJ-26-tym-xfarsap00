@@ -25,6 +25,8 @@ typedef enum {
  * @brief Internal label types.
  */
 typedef enum {
+  LABEL_IF_ELSE,    ///< Label for ELSE branch
+  LABEL_IF_END,     ///< Label for end of an IF construct
   LABEL_AND_FALSE,  ///< Label for logical AND being false
   LABEL_AND_END,    ///< Label for logical AND end
   LABEL_OR_TRUE,    ///< Label for logical OR being true
@@ -64,6 +66,12 @@ void cg_block(ast_node_t* block_node);
  * @param statement_node AST node of the statement, can be NULL
  */
 void cg_statement(ast_node_t* statement_node);
+
+/**
+ * @brief Generates code for an if statement.
+ * @param if_node AST node with an if statement
+ */
+void cg_if(ast_node_t* if_node);
 
 /**
  * @brief Entry point for expression code generation.

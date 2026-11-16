@@ -156,8 +156,10 @@ void cg_statement(ast_node_t* statement_node) {
     case AST_DEF_VAR: {
       const char* var_name = statement_node->data.def.symbol->identifier;
       unsigned long scope = statement_node->data.def.symbol->symtable_node->id;
+
       // Evaluate defined expression
       cg_expression(statement_node->data.def.init);
+
       // Pop the result into a variable
       printf("POPS ");
       cg_var(FRAME_L, var_name, scope);
@@ -167,15 +169,18 @@ void cg_statement(ast_node_t* statement_node) {
     case AST_ASSIGN: {
       const char* var_name = statement_node->data.assign.symbol->identifier;
       unsigned long scope = statement_node->data.assign.symbol->symtable_node->id;
+
       // Evaluate assigned expression
       cg_expression(statement_node->data.assign.expr);
+
       printf("POPS ");
       cg_var(FRAME_L, var_name, scope);
       printf("\n");
       break;
     }
     case AST_IF:
-      // TODO
+      cg_if(statement_node);
+      break;
     case AST_WHILE:
       // TODO
     case AST_RETURN:
@@ -189,6 +194,47 @@ void cg_statement(ast_node_t* statement_node) {
       return;
       break;
   }
+}
+
+void cg_if(ast_node_t* if_node) {
+  const unsigned long id = new_id();
+  if_stmt_t current_if_stmt = if_node->data.if_stmt;
+
+  // IF expression evaluation
+  cg_expression(current_if_stmt.cond);
+  printf("POPS %s\n", GV_TMP1);
+  // Decide which branch to go to
+  printf("JUMPIFNEQ ");
+  // Decide the JUMP based on existence of other branches
+  if (current_if_stmt.else_branch == NULL) {
+    cg_internal_label(LABEL_IF_END, id);
+  } else {
+    cg_internal_label(LABEL_IF_ELSE, id);
+  }
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // IF block
+  cg_block(current_if_stmt.then_branch);
+
+  // Generate ELSE block only IF it exists
+  if (current_if_stmt.else_branch != NULL) {
+    printf("JUMP ");
+    cg_internal_label(LABEL_IF_END, id);
+    printf("\n");
+    // ELSE block
+    cg_def_internal_label(LABEL_IF_ELSE, id);
+    // Decide if ELSE branch is another if or just ELSE
+    if (current_if_stmt.else_branch->node_type == AST_IF) {
+      cg_if(current_if_stmt.else_branch);
+    } else {
+      cg_block(current_if_stmt.else_branch);
+    }
+  }
+
+  // End of the IF construct
+  cg_def_internal_label(LABEL_IF_END, id);
 }
 
 void cg_expression(ast_node_t* expr_node) {
@@ -435,6 +481,12 @@ void cg_def_internal_label(internal_label_t internal_label_type, unsigned long i
 
 void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
   switch (internal_label_type) {
+    case LABEL_IF_ELSE:
+      printf("if_else$%lu", id);
+      break;
+    case LABEL_IF_END:
+      printf("if_end$%lu", id);
+      break;
     case LABEL_AND_FALSE:
       printf("and_false$%lu", id);
       break;
