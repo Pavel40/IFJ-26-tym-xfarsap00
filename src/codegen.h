@@ -32,7 +32,11 @@ typedef enum {
   LABEL_AND_FALSE,    ///< Label for logical AND being false
   LABEL_AND_END,      ///< Label for logical AND end
   LABEL_OR_TRUE,      ///< Label for logical OR being true
-  LABEL_OR_END        ///< Label for logical OR end
+  LABEL_OR_END,       ///< Label for logical OR end
+  // Built-in functions
+  LABEL_READNUM_OK,  ///< Label for built-in function readInt and readDouble
+  LABEL_TOSTR_END,   ///< Label for built-in function toStr bool case end
+  LABEL_TOSTR_TRUE   ///< Label for built-in function toStr bool case
   // TODO Other Label Enums
 } internal_label_t;
 
@@ -96,6 +100,14 @@ void cg_expression(ast_node_t* expr_node);
  * @param call_node AST node with a function call
  */
 void cg_call(ast_node_t* call_node);
+
+/**
+ * @brief Generates code for built-in function call.
+ *
+ * Arguments must already be on the data stack.
+ * @param call_node AST node of the built-in function
+ */
+void cg_builtin_call(ast_node_t* call_node);
 
 /**
  * @brief Generates code for a logical operation.
@@ -180,5 +192,31 @@ void cg_const_string(const char* string);
  * @brief Prints unit constant as `nil@nil`.
  */
 void cg_const_unit(void);
+
+// ------------------
+// BUILT-IN FUNCTIONS
+// ------------------
+
+/**
+ * @brief Generates code for built-in functions for reading numbers.
+ *
+ * Based on the `read_type` either prints code for readInt or readDouble.
+ * Leaves the result at the top of the data stack.
+ * @param read_type data type to read
+ */
+void cg_builtin_readNum(symbol_type_t read_type);
+
+/**
+ * @brief Generates code for built-in function toStr.
+ *
+ * Prints different conversion types based on the provided `conversion_type`.
+ * Takes value from the top of the data stack and leaves result there.
+ * @param conversion_type data type to convert from
+ */
+void cg_builtin_toStr(symbol_type_t conversion_type);
+
+void cg_builtin_subStr(void);
+
+void cg_builtin_ord(void);
 
 #endif

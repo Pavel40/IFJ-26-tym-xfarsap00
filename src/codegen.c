@@ -368,9 +368,7 @@ void cg_expression(ast_node_t* expr_node) {
       printf("INT2FLOATS\n");
       break;
     case AST_CALL:
-      // Program functions
       cg_call(expr_node);
-      // TODO Built-in functions
       break;
     // TODO other AST_*
     default:
@@ -380,11 +378,17 @@ void cg_expression(ast_node_t* expr_node) {
 }
 
 void cg_call(ast_node_t* call_node) {
-  // Push every function argument
   ast_node_t* current_arg = call_node->data.call.first_arg;
+  // Push every function argument
   while (current_arg != NULL) {
     cg_expression(current_arg);
     current_arg = current_arg->next;
+  }
+
+  // If the called function is a built-in function
+  if (call_node->data.call.symbol->builtin_function != BUILTIN_NONE) {
+    cg_builtin_call(call_node);
+    return;
   }
 
   printf("CREATEFRAME\n");
@@ -396,6 +400,69 @@ void cg_call(ast_node_t* call_node) {
       "CALL %s\n"
       "PUSHS TF@%s\n",
       call_node->data.call.symbol->identifier, VAR_NAME_RET);
+}
+
+void cg_builtin_call(ast_node_t* call_node) {
+  call_t call = call_node->data.call;
+
+  switch (call.symbol->builtin_function) {
+    case BUILTIN_PRINT:
+      printf("POPS %s\n", GV_TMP1);
+      if (call.first_arg->data_type == UNIT) {
+        // UNIT should print "()"
+        printf("WRITE ");
+        cg_const_string("()");
+        printf("\n");
+      } else {
+        // Otherwise print normally
+        printf("WRITE %s\n", GV_TMP1);
+      }
+      printf("PUSHS ");
+      cg_const_unit();
+      printf("\n");
+      break;
+    case BUILTIN_READLINE:
+      printf(
+          "READ %s string\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1);
+      break;
+    case BUILTIN_READINT:
+      cg_builtin_readNum(INT);
+      break;
+    case BUILTIN_READDOUBLE:
+      cg_builtin_readNum(DOUBLE);
+      break;
+    case BUILTIN_READBOOLEAN:
+      printf(
+          "READ %s bool\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1);
+      break;
+    case BUILTIN_TOSTR:
+      cg_builtin_toStr(call.first_arg->data_type);
+      break;
+    case BUILTIN_TOINT:
+      printf("FLOAT2INTS\n");
+      break;
+    case BUILTIN_STRLENGTH:
+      printf(
+          "POPS %s\n"
+          "STRLEN %s %s\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
+      break;
+    case BUILTIN_CHR:
+      printf("INT2CHARS\n");
+      break;
+    case BUILTIN_SUBSTR:
+      // TODO (should be above BUILTIN_CHR with BUILTIN_ORD, move later)
+    case BUILTIN_ORD:
+      // TODO
+    default:
+      error_exit(ERR_INTERNAL, "cg_builtin_call: unsupported built-in function.");
+      break;
+  }
 }
 
 void cg_bin_logic_op(ast_node_t* blop_node) {
@@ -621,6 +688,16 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
     case LABEL_OR_END:
       printf("or_end$%lu", id);
       break;
+    // Built-in
+    case LABEL_READNUM_OK:
+      printf("readnum_ok$%lu", id);
+      break;
+    case LABEL_TOSTR_END:
+      printf("tostr_end$%lu", id);
+      break;
+    case LABEL_TOSTR_TRUE:
+      printf("tostr_true$%lu", id);
+      break;
     default:
       error_exit(ERR_INTERNAL, "cg_internal_label: unsupported internal_label_type.");
       break;
@@ -685,3 +762,100 @@ void cg_const_string(const char* string) {
 }
 
 void cg_const_unit(void) { printf("nil@nil"); }
+
+// ------------------
+// BUILT-IN FUNCTIONS
+// ------------------
+
+void cg_builtin_readNum(symbol_type_t read_type) {
+  const unsigned long id = new_id();
+
+  switch (read_type) {
+    case DOUBLE:
+      printf(
+          "READ %s float\n"
+          "JUMPIFNEQ ",
+          GV_TMP1);
+      cg_internal_label(LABEL_READNUM_OK, id);
+      printf(" %s ", GV_TMP1);
+      cg_const_unit();
+      printf("\nMOVE %s ", GV_TMP1);
+      cg_const_double(0.0);
+      printf("\n");
+      cg_def_internal_label(LABEL_READNUM_OK, id);
+      printf("PUSHS %s\n", GV_TMP1);
+      break;
+    case INT:
+      printf(
+          "READ %s int\n"
+          "JUMPIFNEQ ",
+          GV_TMP1);
+      cg_internal_label(LABEL_READNUM_OK, id);
+      printf(" %s ", GV_TMP1);
+      cg_const_unit();
+      printf("\nMOVE %s ", GV_TMP1);
+      cg_const_int(0);
+      printf("\n");
+      cg_def_internal_label(LABEL_READNUM_OK, id);
+      printf("PUSHS %s\n", GV_TMP1);
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_builtin_readNum: unknown data type.");
+      break;
+  }
+}
+
+void cg_builtin_toStr(symbol_type_t conversion_type) {
+  switch (conversion_type) {
+    case INT:
+      printf("INT2STRS\n");
+      break;
+    case DOUBLE:
+      printf("FLOAT2STRS\n");
+      break;
+    case STRING:
+      // Nothing to do
+      break;
+    case UNIT:
+      // Throw the value away and push "()"
+      printf(
+          "POPS %s\n"
+          "PUSHS ",
+          GV_TMP1);
+      cg_const_string("()");
+      printf("\n");
+      break;
+    case BOOL: {
+      const unsigned long id = new_id();
+      printf(
+          "POPS %s\n"
+          "JUMPIFEQ ",
+          GV_TMP1);
+      cg_internal_label(LABEL_TOSTR_TRUE, id);
+      printf(" %s ", GV_TMP1);
+      cg_const_bool(true);
+      printf("\nPUSHS ");
+      cg_const_string("false");
+      printf("\nJUMP ");
+      cg_internal_label(LABEL_TOSTR_END, id);
+      printf("\n");
+      cg_def_internal_label(LABEL_TOSTR_TRUE, id);
+      printf("PUSHS ");
+      cg_const_string("true");
+      printf("\n");
+      cg_def_internal_label(LABEL_TOSTR_END, id);
+      break;
+    }
+    default:
+      error_exit(ERR_INTERNAL, "cg_builtin_toStr: unknown data type for toStr built-in function.");
+      break;
+  }
+}
+
+void cg_builtin_subStr(void) {
+  // TODO
+}
+
+void cg_builtin_ord(void) {
+  // TODO
+}

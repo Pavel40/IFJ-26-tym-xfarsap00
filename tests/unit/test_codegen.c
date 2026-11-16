@@ -96,6 +96,21 @@ Test(SUITE_NAME, internal_label_and_false) {
   cr_assert_stdout_eq_str("and_false$3");
 }
 
+Test(SUITE_NAME, internal_label_readnum_ok) {
+  cg_internal_label(LABEL_READNUM_OK, 8);
+  cr_assert_stdout_eq_str("readnum_ok$8");
+}
+
+Test(SUITE_NAME, internal_label_tostr_end) {
+  cg_internal_label(LABEL_TOSTR_END, 9);
+  cr_assert_stdout_eq_str("tostr_end$9");
+}
+
+Test(SUITE_NAME, internal_label_tostr_true) {
+  cg_internal_label(LABEL_TOSTR_TRUE, 10);
+  cr_assert_stdout_eq_str("tostr_true$10");
+}
+
 Test(SUITE_NAME, internal_label_wrong_enum, .exit_code = ERR_INTERNAL) { cg_internal_label(420, 24); }
 
 // ---------
@@ -216,3 +231,31 @@ Test(SUITE_NAME, const_unit) {
   cg_const_unit();
   cr_assert_stdout_eq_str("nil@nil");
 }
+
+// ------------------
+// BUILT-IN FUNCTIONS
+// ------------------
+
+// [FN]cg_builtin_toStr
+
+Test(SUITE_NAME, builtin_tostr_int) {
+  cg_builtin_toStr(INT);
+  cr_assert_stdout_eq_str("INT2STRS\n");
+}
+
+Test(SUITE_NAME, builtin_tostr_double) {
+  cg_builtin_toStr(DOUBLE);
+  cr_assert_stdout_eq_str("FLOAT2STRS\n");
+}
+
+Test(SUITE_NAME, builtin_tostr_string) {
+  cg_builtin_toStr(STRING);
+  cr_assert_stdout_eq_str("");
+}
+
+Test(SUITE_NAME, builtin_tostr_unit) {
+  cg_builtin_toStr(UNIT);
+  cr_assert_stdout_eq_str("POPS GF@%tmp1\nPUSHS string@()\n");
+}
+
+Test(SUITE_NAME, builtin_tostr_wrong_type, .exit_code = ERR_INTERNAL) { cg_builtin_toStr(TYPE_UNKNOWN); }
