@@ -90,6 +90,14 @@ void cg_while(ast_node_t* while_node);
 void cg_expression(ast_node_t* expr_node);
 
 /**
+ * @brief Generates code for function call.
+ *
+ * The result of the function is left on top of the data stack.
+ * @param call_node AST node with a function call
+ */
+void cg_call(ast_node_t* call_node);
+
+/**
  * @brief Generates code for a logical operation.
  * @param blop_node AST node of the logical operation, can be NULL
  */

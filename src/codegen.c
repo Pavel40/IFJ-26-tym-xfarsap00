@@ -36,6 +36,30 @@ static unsigned long new_id(void) {
   return id++;
 }
 
+/**
+ * @brief Pops function arguments.
+ *
+ * Reverses the order of the arguments they were pushed onto the stack.
+ * @param param current function parameter
+ */
+static void pop_params(param_t* param) {
+  if (param == NULL) {
+    return;
+  }
+
+  const char* var_name = param->symbol->identifier;
+  const unsigned long scope = param->symbol->symtable_node->id;
+
+  pop_params(param->next);
+
+  printf("DEFVAR ");
+  cg_var(FRAME_T, var_name, scope);
+  printf("\n");
+  printf("POPS ");
+  cg_var(FRAME_T, var_name, scope);
+  printf("\n");
+}
+
 void cg_start(ast_node_t* root) {
   if (root == NULL) {
     error_exit(ERR_INTERNAL, "cg_start: root is NULL.");
@@ -343,11 +367,35 @@ void cg_expression(ast_node_t* expr_node) {
       cg_expression(expr_node->data.conversion.operand);
       printf("INT2FLOATS\n");
       break;
+    case AST_CALL:
+      // Program functions
+      cg_call(expr_node);
+      // TODO Built-in functions
+      break;
     // TODO other AST_*
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
       break;
   }
+}
+
+void cg_call(ast_node_t* call_node) {
+  // Push every function argument
+  ast_node_t* current_arg = call_node->data.call.first_arg;
+  while (current_arg != NULL) {
+    cg_expression(current_arg);
+    current_arg = current_arg->next;
+  }
+
+  printf("CREATEFRAME\n");
+
+  // Pop all parameters in reverse order
+  pop_params(call_node->data.call.symbol->params);
+
+  printf(
+      "CALL %s\n"
+      "PUSHS TF@%s\n",
+      call_node->data.call.symbol->identifier, VAR_NAME_RET);
 }
 
 void cg_bin_logic_op(ast_node_t* blop_node) {
