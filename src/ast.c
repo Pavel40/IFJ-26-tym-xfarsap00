@@ -396,6 +396,40 @@ bool ast_program_append_fn(ast_node_t* program, ast_node_t* function) {
   return true;
 }
 
+ast_node_t* ast_list(void) {
+  ast_node_t* node = node_builder(AST_LIST);
+  if (node == NULL) {
+    return NULL;
+  }
+
+  node->data_type = LIST;
+  node->list_type.depth = 1;
+  node->list_type.type = TYPE_UNKNOWN;
+
+  return node;
+}
+
+bool ast_list_append_item(ast_node_t* list, ast_node_t* item) {
+  if (list == NULL || item == NULL || list->node_type != AST_LIST) {
+    return false;
+  }
+
+  list_t* linked_list = &list->data.list;
+  item->next = NULL;
+
+  linked_list->item_count++;
+  if (linked_list->first == NULL) {
+    linked_list->first = item;
+    linked_list->last = item;
+    return true;
+  }
+
+  linked_list->last->next = item;
+  linked_list->last = item;
+
+  return true;
+}
+
 void ast_free(ast_node_t* node) {
   if (node == NULL) {
     return;
@@ -480,6 +514,10 @@ void ast_free(ast_node_t* node) {
     }
     case AST_PROGRAM: {
       free_list_members(node->data.program.first);
+      break;
+    }
+    case AST_LIST: {
+      free_list_members(node->data.list.first);
       break;
     }
   }
