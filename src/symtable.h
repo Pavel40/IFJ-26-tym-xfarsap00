@@ -68,6 +68,14 @@ typedef enum {
 typedef struct param param_t;
 
 /**
+ * @brief List type structure.
+ */
+typedef struct {
+  symbol_type_t type;  ///< type of the elements in the deepest list, can not be LIST
+  unsigned depth;      ///< depth/dimension of the list, at least 1
+} list_type_t;
+
+/**
  * @brief Symbol structure.
  */
 typedef struct symbol symbol_t;
@@ -78,14 +86,6 @@ struct param {
   param_t* next;          ///< next param in the linked list, `NULL` when this is the last param
   symbol_t* symbol;       ///< param symbol pointer, `NULL` at first, parser fills it
 };
-
-/**
- * @brief List type structure.
- */
-typedef struct {
-  symbol_type_t type;  ///< type of the elements in the deepest list, can not be LIST
-  unsigned depth;      ///< depth/dimension of the list, at least 1
-} list_type_t;
 
 struct symbol {
   htab_key_t identifier;                ///< symbol key copy
