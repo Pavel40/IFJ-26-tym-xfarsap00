@@ -37,7 +37,7 @@ struct symtable_node {
 /**
  * @brief Symbol type enum.
  */
-typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT, ANY, BOOL } symbol_type_t;
+typedef enum { TYPE_UNKNOWN, INT, DOUBLE, STRING, UNIT, ANY, BOOL, LIST } symbol_type_t;
 
 /**
  * @brief Symbol kind enum.
@@ -73,10 +73,19 @@ typedef struct param param_t;
 typedef struct symbol symbol_t;
 
 struct param {
-  symbol_type_t type;  ///< type of the parameter
-  param_t* next;       ///< next param in the linked list, `NULL` when this is the last param
-  symbol_t* symbol;    ///< param symbol pointer, `NULL` at first, parser fills it
+  symbol_type_t type;     ///< type of the parameter
+  list_type_t list_type;  ///< type of the elements and depth of the list, if the param is of type LIST
+  param_t* next;          ///< next param in the linked list, `NULL` when this is the last param
+  symbol_t* symbol;       ///< param symbol pointer, `NULL` at first, parser fills it
 };
+
+/**
+ * @brief List type structure.
+ */
+typedef struct {
+  symbol_type_t type;  ///< type of the elements in the deepest list, can not be LIST
+  unsigned depth;      ///< depth/dimension of the list, at least 1
+} list_type_t;
 
 struct symbol {
   htab_key_t identifier;                ///< symbol key copy
@@ -88,6 +97,7 @@ struct symbol {
   symtable_node_t* symtable_node;       ///< the table containing this symbol
   bool is_main_function;                ///< whether this is the main function
   builtin_function_t builtin_function;  ///< which built-in function this is, `BUILTIN_NONE` when it is not
+  list_type_t list_type;  ///< type of the elements and depth of the list, if the symbol is of type/return type LIST
 };
 
 /**
