@@ -3,16 +3,17 @@
  * @file ast.h
  * @brief Header file for abstract syntax tree
  * @author Dominik Vattai (xvattad00)
+ * @author Pavel Farsa (xfarsap00)
  * @details Includes all types of nodes and their attributes. Structure is created using constructors.
  * If constructor fails, it returns NULL and passed subtrees remain owned by the caller, who must free them.
  * Same applies to append functions returning false.
  * Symbols and scopes are not owned by this structure, their memory is managed by symtable.
  */
-// TODO LISTS extesion
 #ifndef AST_H
 #define AST_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "symtable.h"
@@ -38,7 +39,8 @@ typedef enum {
   AST_CONVERSION,  ///< Implicit conversion Int->Double
   AST_MEMBER,      ///< Member access introduced in VALMEM
   AST_RANGE,       ///< Range of for loop
-  AST_FOR
+  AST_FOR,
+  AST_LIST
 
 } ast_node_type_t;
 
@@ -216,12 +218,22 @@ typedef struct {
 } for_stmt_t;
 
 /**
+ * List node. Items are stored in a linked list.
+ */
+typedef struct {
+  ast_node_t* first;  ///< First list item in the linked list
+  ast_node_t* last;   ///< Last list item in the linked list
+  size_t item_count;  ///< Number of items in the linked list
+} list_t;
+
+/**
  *  Generic AST node structure
  */
 struct ast_node {
   ast_node_type_t node_type;  ///< Node kind, determines which member of data is valid
   ast_node_t* next;           ///< Next node in a list, NULL if last or not in a list
   symbol_type_t data_type;    ///< data type of result, TYPE_UNKNOWN until later filled in by semantic analysis
+  list_type_t list_type;      ///< When data_type is LIST, this is the type of the items and depth of the list
 
   union {
     block_t program;
@@ -242,6 +254,7 @@ struct ast_node {
     member_t member;
     range_t range;
     for_stmt_t for_stmt;
+    list_t list;
   } data;  ///< Only member matching node_type is valid
 };
 
@@ -437,6 +450,20 @@ ast_node_t* ast_program(symtable_node_t* global_scope);
  * @return true on success, false when any of the parameters is NULL or program parameter is not AST_PROGRAM
  */
 bool ast_program_append_fn(ast_node_t* program, ast_node_t* function);
+
+/**
+ * @brief Constructs a list node
+ * @return new list node, NULL on allocation failure
+ */
+ast_node_t* ast_list(void);
+
+/**
+ * @brief Appends a list item to a list node
+ * @param list pointer to a list node
+ * @param item pointer to an item node
+ * @return true on success, false when any of the parameters is NULL or the list parameter is not AST_LIST
+ */
+bool ast_list_append_item(ast_node_t* list, ast_node_t* item);
 
 /**
  * @brief Frees abstract syntax tree. Only use with node not connected to any parent
