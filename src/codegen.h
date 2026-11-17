@@ -36,7 +36,9 @@ typedef enum {
   // Built-in functions
   LABEL_READNUM_OK,  ///< Label for built-in function readInt and readDouble
   LABEL_TOSTR_END,   ///< Label for built-in function toStr bool case end
-  LABEL_TOSTR_TRUE   ///< Label for built-in function toStr bool case
+  LABEL_TOSTR_TRUE,  ///< Label for built-in function toStr bool case
+  // Member functions
+  LABEL_FLOOR_END  ///< Label for member function floor end
   // TODO Other Label Enums
 } internal_label_t;
 
@@ -92,6 +94,14 @@ void cg_while(ast_node_t* while_node);
  * @param expr_node AST node of the expression, can be NULL
  */
 void cg_expression(ast_node_t* expr_node);
+
+/**
+ * @brief Generates code for VALMEM dot notation function calling.
+ *
+ * The result is left on top of the data stack.
+ * @param member_node AST node of the member
+ */
+void cg_member(ast_node_t* member_node);
 
 /**
  * @brief Generates code for function call.

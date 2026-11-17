@@ -372,9 +372,58 @@ void cg_expression(ast_node_t* expr_node) {
     case AST_CALL:
       cg_call(expr_node);
       break;
+    case AST_MEMBER:
+      cg_member(expr_node);
+      break;
     // TODO other AST_*
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
+      break;
+  }
+}
+
+void cg_member(ast_node_t* member_node) {
+  member_t current_member = member_node->data.member;
+
+  cg_expression(current_member.expr);
+
+  switch (current_member.member) {
+    case AST_MEMBER_TO_STR:
+      cg_builtin_toStr(current_member.expr->data_type);
+      break;
+    case AST_MEMBER_TO_INT:
+      printf("FLOAT2INTS\n");
+      break;
+    case AST_MEMBER_FLOOR: {
+      const unsigned long id = new_id();
+      printf(
+          "POPS %s\n"
+          "FLOAT2INT %s %s\n"
+          "INT2FLOAT %s %s\n"
+          "PUSHS %s\n"
+          "PUSHS %s\n"
+          "LTS\n"
+          "PUSHS ",
+          GV_TMP1, GV_TMP2, GV_TMP1, GV_TMP2, GV_TMP2, GV_TMP1, GV_TMP2);
+      cg_const_bool(true);
+      printf("\nJUMPIFNEQS ");
+      cg_internal_label(LABEL_FLOOR_END, id);
+      printf("\nSUB %s %s ", GV_TMP2, GV_TMP2);
+      cg_const_double(1.0);
+      printf("\nLABEL ");
+      cg_internal_label(LABEL_FLOOR_END, id);
+      printf("\nPUSHS %s\n", GV_TMP2);
+      break;
+    }
+    case AST_MEMBER_LENGTH:
+      printf(
+          "POPS %s\n"
+          "STRLEN %s %s\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
       break;
   }
 }
@@ -705,6 +754,10 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
       break;
     case LABEL_TOSTR_TRUE:
       printf("tostr_true$%lu", id);
+      break;
+    // Member
+    case LABEL_FLOOR_END:
+      printf("floor_end$%lu", id);
       break;
     default:
       error_exit(ERR_INTERNAL, "cg_internal_label: unsupported internal_label_type.");

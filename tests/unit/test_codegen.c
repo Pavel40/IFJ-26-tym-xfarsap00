@@ -111,6 +111,11 @@ Test(SUITE_NAME, internal_label_tostr_true) {
   cr_assert_stdout_eq_str("tostr_true$10");
 }
 
+Test(SUITE_NAME, internal_label_floor_end) {
+  cg_internal_label(LABEL_FLOOR_END, 11);
+  cr_assert_stdout_eq_str("floor_end$11");
+}
+
 Test(SUITE_NAME, internal_label_wrong_enum, .exit_code = ERR_INTERNAL) { cg_internal_label(420, 24); }
 
 // ---------
