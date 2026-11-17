@@ -26,12 +26,12 @@ typedef htab_t* symtable_t;
 typedef struct symtable_node symtable_node_t;
 
 struct symtable_node {
-  symtable_node_t* parent;        //< parent symbol table node in the tree, `NULL` when this is the root node
-  symtable_node_t* children;      //< children symbol table nodes linked list, `NULL` when this is a leaf
-  symtable_node_t* next_sibling;  //< if this is a child node, this ia pointer to the next sibling, `NULL` when this is
+  symtable_node_t* parent;        ///< parent symbol table node in the tree, `NULL` when this is the root node
+  symtable_node_t* children;      ///< children symbol table nodes linked list, `NULL` when this is a leaf
+  symtable_node_t* next_sibling;  ///< if this is a child node, this ia pointer to the next sibling, `NULL` when this is
                                   // the last child
-  symtable_t symtable;            //< symbol table pointer
-  unsigned long id;               //< unique symtable identifier
+  symtable_t symtable;            ///< symbol table pointer
+  unsigned long id;               ///< unique symtable identifier
 };
 
 /**
@@ -73,21 +73,21 @@ typedef struct param param_t;
 typedef struct symbol symbol_t;
 
 struct param {
-  symbol_type_t type;  //< type of the parameter
-  param_t* next;       //< next param in the linked list, `NULL` when this is the last param
-  symbol_t* symbol;    //< param symbol pointer, `NULL` at first, parser fills it
+  symbol_type_t type;  ///< type of the parameter
+  param_t* next;       ///< next param in the linked list, `NULL` when this is the last param
+  symbol_t* symbol;    ///< param symbol pointer, `NULL` at first, parser fills it
 };
 
 struct symbol {
-  htab_key_t identifier;                //< symbol key copy
-  symbol_kind_t kind;                   //< whether the symbol is a var or a function
-  bool is_function_defined;             //< whether the function is defined if the symbol is a function
-  bool is_mutable;                      //< whether the variable is mutable
-  symbol_type_t type;                   //< the type of the variable or the return type of the function
-  param_t* params;                      //< linked list of params of the function if the symbol is a function
-  symtable_node_t* symtable_node;       //< the table containing this symbol
-  bool is_main_function;                //< whether this is the main function
-  builtin_function_t builtin_function;  //< which built-in function this is, `BUILTIN_NONE` when it is not
+  htab_key_t identifier;                ///< symbol key copy
+  symbol_kind_t kind;                   ///< whether the symbol is a var or a function
+  bool is_function_defined;             ///< whether the function is defined if the symbol is a function
+  bool is_mutable;                      ///< whether the variable is mutable
+  symbol_type_t type;                   ///< the type of the variable or the return type of the function
+  param_t* params;                      ///< linked list of params of the function if the symbol is a function
+  symtable_node_t* symtable_node;       ///< the table containing this symbol
+  bool is_main_function;                ///< whether this is the main function
+  builtin_function_t builtin_function;  ///< which built-in function this is, `BUILTIN_NONE` when it is not
 };
 
 /**
