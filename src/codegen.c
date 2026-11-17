@@ -152,6 +152,9 @@ void cg_func_defvars(ast_node_t* node) {
       }
       break;
     }
+    case AST_ASSIGN:
+      cg_func_defvars(node->data.assign.expr);
+      break;
     case AST_DEF_VAR: {
       // Print normal variable definition
       const char* var_name = node->data.def.symbol->identifier;
@@ -171,7 +174,35 @@ void cg_func_defvars(ast_node_t* node) {
       cg_func_defvars(node->data.while_stmt.cond);
       cg_func_defvars(node->data.while_stmt.body);
       break;
-    // TODO other AST_*
+    case AST_RETURN:
+      cg_func_defvars(node->data.return_stmt.value);
+      break;
+    case AST_BIN_OP:
+      cg_func_defvars(node->data.bin_op.left_operand);
+      cg_func_defvars(node->data.bin_op.right_operand);
+      break;
+    case AST_UNARY_OP:
+      cg_func_defvars(node->data.unary_op.operand);
+      break;
+    case AST_CALL: {
+      ast_node_t* current_arg = node->data.call.first_arg;
+      while (current_arg != NULL) {
+        cg_func_defvars(current_arg);
+        current_arg = current_arg->next;
+      }
+      break;
+    }
+    case AST_EXPR_STMT:
+      cg_func_defvars(node->data.expr_stmt.expr);
+      break;
+    case AST_CONVERSION:
+      cg_func_defvars(node->data.conversion.operand);
+      break;
+    case AST_MEMBER:
+      cg_func_defvars(node->data.member.expr);
+      break;
+    case AST_FOR:
+      // TODO
     default:
       return;
       break;
@@ -285,7 +316,7 @@ void cg_if(ast_node_t* if_node) {
   cg_block(current_if.then_branch);
 
   // ELSE BLOCK
-  // Generate ELSE block only IF it exists
+  // Generate ELSE block only if it exists
   if (current_if.else_branch != NULL) {
     printf("JUMP ");
     cg_internal_label(LABEL_IF_END, id);
@@ -301,6 +332,64 @@ void cg_if(ast_node_t* if_node) {
 
   // END OF IF
   cg_def_internal_label(LABEL_IF_END, id);
+}
+
+void cg_if_expr(ast_node_t* if_expr_node) {
+  const unsigned long id = new_id();
+  if_stmt_t current_if_expr = if_expr_node->data.if_stmt;
+
+  // IF CONDITION EVALUATION
+  cg_expression(current_if_expr.cond);
+  printf("POPS %s\n", GV_TMP1);
+  // Decide which branch to go to
+  printf("JUMPIFNEQ ");
+  // Else branch is mandatory in IF expressions
+  cg_internal_label(LABEL_IF_ELSE, id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // IF BLOCK
+  cg_if_expr_branch(current_if_expr.then_branch);
+
+  // ELSE BLOCK (should always exist if it is an expression)
+  printf("JUMP ");
+  cg_internal_label(LABEL_IF_END, id);
+  printf("\n");
+  cg_def_internal_label(LABEL_IF_ELSE, id);
+  cg_if_expr_branch(current_if_expr.else_branch);
+
+  // END OF IF
+  cg_def_internal_label(LABEL_IF_END, id);
+}
+
+void cg_if_expr_branch(ast_node_t* branch_node) {
+  if (branch_node->node_type != AST_BLOCK) {
+    // If the block contains solo expression
+    cg_expression(branch_node);
+    return;
+  } else {
+    // Otherwise evaluate each expression in the block
+    // and push the last value.
+    ast_node_t* current_stmt = branch_node->data.block.first;
+    while (current_stmt != NULL) {
+      // Treat every node as a statement except the last one
+      if (current_stmt->next != NULL) {
+        cg_statement(current_stmt);
+      } else {
+        // If the last one isn't an expression the return value is ()
+        if (current_stmt->node_type == AST_EXPR_STMT) {
+          cg_expression(current_stmt->data.expr_stmt.expr);
+        } else {
+          cg_statement(current_stmt);
+          printf("PUSHS ");
+          cg_const_unit();
+          printf("\n");
+        }
+      }
+      current_stmt = current_stmt->next;
+    }
+  }
 }
 
 void cg_while(ast_node_t* while_node) {
@@ -351,6 +440,9 @@ void cg_expression(ast_node_t* expr_node) {
       printf("\n");
       break;
     }
+    case AST_IF:
+      cg_if_expr(expr_node);
+      break;
     case AST_BIN_OP: {
       // Decide which kind of binary operation is this and call a function according to it
       ast_operator_t bin_op_type = expr_node->data.bin_op.op;

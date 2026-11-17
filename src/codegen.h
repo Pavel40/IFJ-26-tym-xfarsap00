@@ -82,6 +82,22 @@ void cg_statement(ast_node_t* statement_node);
 void cg_if(ast_node_t* if_node);
 
 /**
+ * @brief Generates code for an if statement as an expression.
+ *
+ * The result is left on top of the data stack.
+ * @param if_expr_node AST node with an if expression
+ */
+void cg_if_expr(ast_node_t* if_expr_node);
+
+/**
+ * @brief Generates code for a branch of an if expression.
+ *
+ * The value of the branch is left on top of the data stack.
+ * @param branch_node AST node with a branch
+ */
+void cg_if_expr_branch(ast_node_t* branch_node);
+
+/**
  * @brief Generates code for while construct.
  * @param while_node AST node with a while construct
  */
