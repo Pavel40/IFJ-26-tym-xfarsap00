@@ -94,6 +94,8 @@ void cg_start(ast_node_t* root) {
   printf("\n\n");
 
   printf("# [BUILT-IN FUNCTIONS]\n");
+  cg_def_builtin_ord();
+  cg_def_builtin_subStr();
 
   printf("# [PROGRAM FUNCTIONS]\n");
   // Generate every function of the program
@@ -110,7 +112,7 @@ void cg_func(ast_node_t* func_node) {
   const char* func_name = current_func.symbol->identifier;
 
   printf(
-      "# [FUNCTION %s]\n"
+      "## [FUNCTION %s]\n"
       "LABEL %s\n"
       "PUSHFRAME\n",
       func_name, func_name);
@@ -452,13 +454,19 @@ void cg_builtin_call(ast_node_t* call_node) {
           "PUSHS %s\n",
           GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
       break;
+    case BUILTIN_SUBSTR:
+      printf(
+          "CREATEFRAME\n"
+          "CALL $subStr\n");
+      break;
+    case BUILTIN_ORD:
+      printf(
+          "CREATEFRAME\n"
+          "CALL $ord\n");
+      break;
     case BUILTIN_CHR:
       printf("INT2CHARS\n");
       break;
-    case BUILTIN_SUBSTR:
-      // TODO (should be above BUILTIN_CHR with BUILTIN_ORD, move later)
-    case BUILTIN_ORD:
-      // TODO
     default:
       error_exit(ERR_INTERNAL, "cg_builtin_call: unsupported built-in function.");
       break;
@@ -852,10 +860,123 @@ void cg_builtin_toStr(symbol_type_t conversion_type) {
   }
 }
 
-void cg_builtin_subStr(void) {
-  // TODO
+void cg_def_builtin_subStr(void) {
+  printf(
+      "## [BUILT-IN FUNCTION $subStr]\n"
+      "LABEL $subStr\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR LF@subStr_end\n"
+      "POPS LF@subStr_end\n"
+      "DEFVAR LF@subStr_start\n"
+      "POPS LF@subStr_start\n"
+      "DEFVAR LF@subStr_value\n"
+      "POPS LF@subStr_value\n"
+      "DEFVAR LF@subStr_bool\n"
+      "DEFVAR LF@subStr_len\n"
+      "DEFVAR LF@subStr_i\n"
+      "MOVE LF@subStr_i LF@subStr_start\n"
+      "DEFVAR LF@subStr_cat_char\n"
+      "DEFVAR LF@subStr_result\n"
+      "MOVE LF@subStr_result ");
+  cg_const_string("");  // Default value is empty string
+  // VALIDATE
+  printf(
+      "\n\n# Check if values are correct\n"
+      // 1. Check (start < 0)
+      "LT LF@subStr_bool LF@subStr_start ");
+  cg_const_int(0);
+  printf("\nJUMPIFEQ $subStr$err LF@subStr_bool ");
+  cg_const_bool(true);
+  // 2. Check (end < 0)
+  printf("\nLT LF@subStr_bool LF@subStr_end ");
+  cg_const_int(0);
+  printf("\nJUMPIFEQ $subStr$err LF@subStr_bool ");
+  cg_const_bool(true);
+  // 3. Check (start > end)
+  printf(
+      "\nGT LF@subStr_bool LF@subStr_start LF@subStr_end\n"
+      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+  cg_const_bool(true);
+  // 4. Check (start >= strLength(value))
+  printf(
+      "\nSTRLEN LF@subStr_len LF@subStr_value\n"
+      "LT LF@subStr_bool LF@subStr_start LF@subStr_len\n"
+      "NOT LF@subStr_bool LF@subStr_bool\n"
+      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+  cg_const_bool(true);
+  // 5. Check (end > strLength(value))
+  printf(
+      "\nGT LF@subStr_bool LF@subStr_end LF@subStr_len\n"
+      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+  cg_const_bool(true);
+  printf("\nJUMP $subStr$check_end\n");
+  printf(
+      "LABEL $subStr$err\n"
+      "EXIT ");
+  cg_const_int(40);
+  printf(
+      "\nLABEL $subStr$check_end\n"
+      "\n"
+      // OPERATION
+      "LABEL $subStr$op_cycle_start\n"
+      "JUMPIFEQ $subStr$op_cycle_end LF@subStr_i LF@subStr_end\n"
+      "GETCHAR LF@subStr_cat_char LF@subStr_value LF@subStr_i\n"
+      "CONCAT LF@subStr_result LF@subStr_result LF@subStr_cat_char\n"
+      "ADD LF@subStr_i LF@subStr_i ");
+  cg_const_int(1);
+  printf(
+      "\nJUMP $subStr$op_cycle_start\n"
+      // END
+      "LABEL $subStr$op_cycle_end\n"
+      "\n"
+      "PUSHS LF@subStr_result\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n");
 }
 
-void cg_builtin_ord(void) {
-  // TODO
+void cg_def_builtin_ord(void) {
+  printf(
+      "## [BUILT-IN FUNCTION $ord]\n"
+      "LABEL $ord\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR LF@ord_index\n"
+      "POPS LF@ord_index\n"
+      "DEFVAR LF@ord_value\n"
+      "POPS LF@ord_value\n"
+      "DEFVAR LF@ord_len\n"
+      "STRLEN LF@ord_len LF@ord_value\n"
+      "DEFVAR LF@ord_bool\n"
+      "DEFVAR LF@ord_result\n"
+      "MOVE LF@ord_result ");
+  cg_const_int(-1);
+  printf("\n\n");
+  // FALLBACK
+  // 1. Check (empty string)
+  printf(
+      "# Check fallback\n"
+      "JUMPIFEQ $ord$end LF@ord_len ");
+  cg_const_int(0);
+  // 2. Check (index out of array)
+  // 2.1 ord_index must be greater or equal 0 (or it cannot be less than 0)
+  printf("\nLT LF@ord_bool LF@ord_index ");
+  cg_const_int(0);
+  printf("\nJUMPIFEQ $ord$end LF@ord_bool ");
+  cg_const_bool(true);
+  // 2.2 ord_index < ord_len
+  printf(
+      "\nLT LF@ord_bool LF@ord_index LF@ord_len\n"
+      "JUMPIFEQ $ord$end LF@ord_bool ");
+  cg_const_bool(false);
+  // OPERATION
+  printf(
+      "\nSTRI2INT LF@ord_result LF@ord_value LF@ord_index\n"
+      "\n"
+      "LABEL $ord$end\n"
+      "PUSHS LF@ord_result\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n");
 }

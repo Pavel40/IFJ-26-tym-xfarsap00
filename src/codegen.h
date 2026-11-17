@@ -215,8 +215,18 @@ void cg_builtin_readNum(symbol_type_t read_type);
  */
 void cg_builtin_toStr(symbol_type_t conversion_type);
 
-void cg_builtin_subStr(void);
+/**
+ * @brief Generates definition of a built-in subStr function.
+ *
+ * Arguments are taken from the data stack and the result is left there.
+ */
+void cg_def_builtin_subStr(void);
 
-void cg_builtin_ord(void);
+/**
+ * @brief Generates definition of a built-in ord function.
+ *
+ * Arguments are taken from the data stack and the result is left there.
+ */
+void cg_def_builtin_ord(void);
 
 #endif
