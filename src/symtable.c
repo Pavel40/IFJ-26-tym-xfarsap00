@@ -145,6 +145,8 @@ param_t* symbol_add_param(symbol_t* symbol, symbol_type_t type) {
   new_param->type = type;
   new_param->next = NULL;
   new_param->symbol = NULL;
+  new_param->list_type.depth = 1;
+  new_param->list_type.type = TYPE_UNKNOWN;
 
   param_t* last_param = symbol->params;
   while (last_param != NULL && last_param->next != NULL) {
