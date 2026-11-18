@@ -38,10 +38,10 @@ typedef enum {
   AST_EXPR_STMT,   ///< Expression posing as statement
   AST_CONVERSION,  ///< Implicit conversion Int->Double
   AST_MEMBER,      ///< Member access introduced in VALMEM
-  AST_RANGE,       ///< Range of for loop
+  AST_RANGE,       ///< Range of for loop or list
   AST_FOR,
-  AST_LIST
-
+  AST_LIST,
+  AST_LIST_INDEX  ///< List member access using an index
 } ast_node_type_t;
 
 /**
@@ -62,13 +62,25 @@ typedef enum {
   AST_OP_U_NEG,  ///< Unary minus
   AST_OP_U_NOT,  ///< Logical negation
   AST_OP_AND,
-  AST_OP_OR
+  AST_OP_OR,
+  AST_OP_LIST_CONCAT
 } ast_operator_t;
 
 /**
- *  Member type enum, usable with dot notation (VALMEM)
+ *  Member type enum, usable with dot notation (VALMEM, LISTS)
  */
-typedef enum { AST_MEMBER_TO_STR, AST_MEMBER_TO_INT, AST_MEMBER_FLOOR, AST_MEMBER_LENGTH } ast_member_type_t;
+typedef enum {
+  AST_MEMBER_TO_STR,
+  AST_MEMBER_TO_INT,
+  AST_MEMBER_FLOOR,
+  AST_MEMBER_LENGTH,
+  AST_MEMBER_HEAD,
+  AST_MEMBER_TAIL,
+  AST_MEMBER_TO_LIST,
+  AST_MEMBER_SLICE,
+  AST_MEMBER_DROP,
+  AST_MEMBER_TAKE
+} ast_member_type_t;
 
 typedef struct ast_node ast_node_t;
 
@@ -188,15 +200,22 @@ typedef struct {
 } conversion_t;
 
 /**
- *  Member access node expr.member (VALMEM)
+ *  Member access node expr.member (VALMEM, LISTS)
+ *
+ * AST_MEMBER_TO_LIST:
+ * - expr must be AST_RANGE, arguments must be NULL
+ * - resulting list items are integers
+ * - for both range.toList and List.range(...)
+ * - List.range(...) uses include_end==false, step==NULL means step 1
  */
 typedef struct {
   ast_node_t* expr;          ///< Expression being accessed
   ast_member_type_t member;  ///< Member as described in ast_member_type_t
+  ast_node_t* arguments;     ///< First argument in a linked list of arguments
 } member_t;
 
 /**
- *  Range description of for loop
+ *  Range description of for loop or list
  */
 typedef struct {
   ast_node_t* from;  ///< Range start expression
@@ -227,6 +246,14 @@ typedef struct {
 } list_t;
 
 /**
+ * List index item access node.
+ */
+typedef struct {
+  ast_node_t* list;
+  ast_node_t* index;
+} list_index_t;
+
+/**
  *  Generic AST node structure
  */
 struct ast_node {
@@ -255,6 +282,7 @@ struct ast_node {
     range_t range;
     for_stmt_t for_stmt;
     list_t list;
+    list_index_t list_index;
   } data;  ///< Only member matching node_type is valid
 };
 
@@ -420,6 +448,14 @@ ast_node_t* ast_def_func(symbol_t* symbol, ast_node_t* body);
 ast_node_t* ast_member(ast_node_t* expr, ast_member_type_t member);
 
 /**
+ * @brief Appends an argument to a list of arguments in a member node
+ * @param member pointer to a member node
+ * @param argument pointer to an argument node
+ * @return true on success, false when any of the parameters is NULL or the member parameter is not AST_MEMBER
+ */
+bool ast_member_append_arg(ast_node_t* member, ast_node_t* argument);
+
+/**
  * @brief Creates range node (from to/until to [by step]), used as for loop source
  * @param from start of the range
  * @param to end of the range
@@ -464,6 +500,13 @@ ast_node_t* ast_list(void);
  * @return true on success, false when any of the parameters is NULL or the list parameter is not AST_LIST
  */
 bool ast_list_append_item(ast_node_t* list, ast_node_t* item);
+
+/**
+ * @brief Constructs a list index item access node
+ * @param list pointer to an expression that results in a list
+ * @param index index of the item to access
+ */
+ast_node_t* ast_list_index(ast_node_t* list, ast_node_t* index);
 
 /**
  * @brief Frees abstract syntax tree. Only use with node not connected to any parent
