@@ -122,6 +122,8 @@ symbol_t* symbol_lookup_add(symtable_node_t* node, htab_key_t identifier) {
   symbol->symtable_node = node;
   symbol->is_main_function = false;
   symbol->builtin_function = BUILTIN_NONE;
+  symbol->list_type.type = TYPE_UNKNOWN;
+  symbol->list_type.depth = 1;
 
   // Create a new key-value pair.
   htab_pair_t* pair = htab_lookup_add(node->symtable, identifier);
@@ -143,6 +145,8 @@ param_t* symbol_add_param(symbol_t* symbol, symbol_type_t type) {
   new_param->type = type;
   new_param->next = NULL;
   new_param->symbol = NULL;
+  new_param->list_type.depth = 1;
+  new_param->list_type.type = TYPE_UNKNOWN;
 
   param_t* last_param = symbol->params;
   while (last_param != NULL && last_param->next != NULL) {
