@@ -335,7 +335,33 @@ ast_node_t* ast_member(ast_node_t* expr, ast_member_type_t member) {
 
   node->data.member.expr = expr;
   node->data.member.member = member;
+  node->data.member.arguments = NULL;
+  node->data.member.last_argument = NULL;
+  node->data.member.argument_count = 0;
   return node;
+}
+
+bool ast_member_append_arg(ast_node_t* member, ast_node_t* argument) {
+  if (member == NULL || argument == NULL || member->node_type != AST_MEMBER) {
+    return false;
+  }
+
+  ast_node_t** first = &member->data.member.arguments;
+  ast_node_t** last = &member->data.member.last_argument;
+  argument->next = NULL;
+
+  member->data.member.argument_count++;
+
+  if (*first == NULL) {
+    *first = argument;
+    *last = argument;
+    return true;
+  }
+
+  (*last)->next = argument;
+  member->data.member.last_argument = argument;
+
+  return true;
 }
 
 ast_node_t* ast_range(ast_node_t* from, ast_node_t* to, ast_node_t* step, bool include_end) {
@@ -430,6 +456,21 @@ bool ast_list_append_item(ast_node_t* list, ast_node_t* item) {
   return true;
 }
 
+ast_node_t* ast_list_index(ast_node_t* list, ast_node_t* index) {
+  null_ptr_arg_check(list, __func__, "list");
+  null_ptr_arg_check(index, __func__, "index");
+
+  ast_node_t* node = node_builder(AST_LIST_INDEX);
+  if (node == NULL) {
+    return NULL;
+  }
+
+  node->data.list_index.list = list;
+  node->data.list_index.index = index;
+
+  return node;
+}
+
 void ast_free(ast_node_t* node) {
   if (node == NULL) {
     return;
@@ -498,6 +539,7 @@ void ast_free(ast_node_t* node) {
     }
     case AST_MEMBER: {
       ast_free(node->data.member.expr);
+      free_list_members(node->data.member.arguments);
       break;
     }
     case AST_RANGE: {
@@ -518,6 +560,11 @@ void ast_free(ast_node_t* node) {
     }
     case AST_LIST: {
       free_list_members(node->data.list.first);
+      break;
+    }
+    case AST_LIST_INDEX: {
+      ast_free(node->data.list_index.index);
+      ast_free(node->data.list_index.list);
       break;
     }
   }

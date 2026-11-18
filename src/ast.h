@@ -209,9 +209,11 @@ typedef struct {
  * - List.range(...) uses include_end==false, step==NULL means step 1
  */
 typedef struct {
-  ast_node_t* expr;          ///< Expression being accessed
-  ast_member_type_t member;  ///< Member as described in ast_member_type_t
-  ast_node_t* arguments;     ///< First argument in a linked list of arguments
+  ast_node_t* expr;           ///< Expression being accessed
+  ast_member_type_t member;   ///< Member as described in ast_member_type_t
+  ast_node_t* arguments;      ///< First argument in a linked list of arguments
+  ast_node_t* last_argument;  ///< Pointer to the last argument in a linked list of arguments
+  size_t argument_count;      ///< Number of arguments in the linked list
 } member_t;
 
 /**
