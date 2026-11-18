@@ -76,6 +76,7 @@ size_t stack_item_count(const stack_t* stack) {
 }
 
 void stack_free(stack_t* stack) {
+  if (stack == NULL) error_exit(ERR_INTERNAL, "Null provided as the stack argument.");
   stack_item_t* curr_item = stack->top;
 
   while (curr_item != NULL) {
