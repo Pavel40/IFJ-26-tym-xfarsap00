@@ -3,6 +3,7 @@
  * @file ast.c
  * @brief Implementation of abstract syntax tree
  * @author Dominik Vattai (xvattad00)
+ * @author Pavel Farsa (xfarsap00)
  * @details If a constructor receives NULL for a mandatory argument, the program ends with error_exit, error 99.
  * Append functions return false instead.
  */
