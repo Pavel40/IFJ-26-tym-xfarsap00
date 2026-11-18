@@ -76,6 +76,16 @@ Test(SUITE_NAME, internal_label_while_end) {
   cr_assert_stdout_eq_str("while_end$7");
 }
 
+Test(SUITE_NAME, internal_label_and_end) {
+  cg_internal_label(LABEL_AND_END, 2);
+  cr_assert_stdout_eq_str("and_end$2");
+}
+
+Test(SUITE_NAME, internal_label_and_false) {
+  cg_internal_label(LABEL_AND_FALSE, 3);
+  cr_assert_stdout_eq_str("and_false$3");
+}
+
 Test(SUITE_NAME, internal_label_or_end) {
   cg_internal_label(LABEL_OR_END, 0);
   cr_assert_stdout_eq_str("or_end$0");
@@ -86,14 +96,29 @@ Test(SUITE_NAME, internal_label_or_true) {
   cr_assert_stdout_eq_str("or_true$1");
 }
 
-Test(SUITE_NAME, internal_label_and_end) {
-  cg_internal_label(LABEL_AND_END, 2);
-  cr_assert_stdout_eq_str("and_end$2");
+Test(SUITE_NAME, internal_label_for_step_check) {
+  cg_internal_label(LABEL_FOR_STEP_CHECK, 12);
+  cr_assert_stdout_eq_str("for_step_check$12");
 }
 
-Test(SUITE_NAME, internal_label_and_false) {
-  cg_internal_label(LABEL_AND_FALSE, 3);
-  cr_assert_stdout_eq_str("and_false$3");
+Test(SUITE_NAME, internal_label_for_neg_step_check) {
+  cg_internal_label(LABEL_FOR_NEG_STEP_CHECK, 13);
+  cr_assert_stdout_eq_str("for_neg_step_check$13");
+}
+
+Test(SUITE_NAME, internal_label_for_check_done) {
+  cg_internal_label(LABEL_FOR_CHECK_DONE, 14);
+  cr_assert_stdout_eq_str("for_check_done$14");
+}
+
+Test(SUITE_NAME, internal_label_for_next) {
+  cg_internal_label(LABEL_FOR_NEXT, 15);
+  cr_assert_stdout_eq_str("for_next$15");
+}
+
+Test(SUITE_NAME, internal_label_for_end) {
+  cg_internal_label(LABEL_FOR_END, 16);
+  cr_assert_stdout_eq_str("for_end$16");
 }
 
 Test(SUITE_NAME, internal_label_readnum_ok) {

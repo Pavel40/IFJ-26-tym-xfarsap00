@@ -25,17 +25,19 @@ typedef enum {
  * @brief Internal label types.
  */
 typedef enum {
-  LABEL_IF_ELSE,         ///< Label for ELSE branch
-  LABEL_IF_END,          ///< Label for end of an IF construct
-  LABEL_WHILE_START,     ///< Label for WHILE start
-  LABEL_WHILE_END,       ///< Label for WHILE end
-  LABEL_AND_FALSE,       ///< Label for logical AND being false
-  LABEL_AND_END,         ///< Label for logical AND end
-  LABEL_OR_TRUE,         ///< Label for logical OR being true
-  LABEL_OR_END,          ///< Label for logical OR end
-  LABEL_FOR_STEP_CHECK,  ///< Label for FOR step and check
-  LABEL_FOR_NEXT,        ///< Label for skiping false iterations in FOR
-  LABEL_FOR_END,         ///< Label for FOR end
+  LABEL_IF_ELSE,             ///< Label for ELSE branch
+  LABEL_IF_END,              ///< Label for end of an IF construct
+  LABEL_WHILE_START,         ///< Label for WHILE start
+  LABEL_WHILE_END,           ///< Label for WHILE end
+  LABEL_AND_FALSE,           ///< Label for logical AND being false
+  LABEL_AND_END,             ///< Label for logical AND end
+  LABEL_OR_TRUE,             ///< Label for logical OR being true
+  LABEL_OR_END,              ///< Label for logical OR end
+  LABEL_FOR_STEP_CHECK,      ///< Label for FOR step and check
+  LABEL_FOR_NEG_STEP_CHECK,  ///< Label for negative FOR step
+  LABEL_FOR_CHECK_DONE,      ///< Label for completed FOR check
+  LABEL_FOR_NEXT,            ///< Label for skiping false iterations in FOR
+  LABEL_FOR_END,             ///< Label for FOR end
   // Built-in functions
   LABEL_READNUM_OK,  ///< Label for built-in function readInt and readDouble
   LABEL_TOSTR_END,   ///< Label for built-in function toStr bool case end

@@ -446,34 +446,37 @@ void cg_while(ast_node_t* while_node) {
 }
 
 void cg_for(ast_node_t* for_node) {
-  // TODO
-  const unsigned long var_id = for_node->data.for_stmt.scope->id;
-  const unsigned long label_id = new_id();
-  for_stmt_t for_stmt = for_node->data.for_stmt;
-  ast_node_t* for_source = for_stmt.source;
+  for_stmt_t for_stmt = for_node->data.for_stmt;  // Var with this FOR statement
+  ast_node_t* for_source = for_stmt.source;       // FOR variables from/to/step
+
+  const unsigned long control_var_scope = for_stmt.symbol->symtable_node->id;  // scope of the control variable
+  const unsigned long scope_id = for_stmt.scope->id;                           // scope of the FOR statement variables
+  const unsigned long label_id = new_id();                                     // scope of the FOR LABELS
+
+  const char* control_var_name = for_stmt.symbol->identifier;
 
   // TOP
   // Get FOR variables
   cg_expression(for_source->data.range.from);
   // From (control value)
   printf("POPS ");
-  cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+  cg_var(FRAME_L, control_var_name, control_var_scope);
   printf("\n");
   // To
   cg_expression(for_source->data.range.to);
   printf("POPS ");
-  cg_var(FRAME_L, VAR_NAME_FOR_END, var_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
   printf("\n");
   // Step
   if (for_source->data.range.step != NULL) {
     cg_expression(for_source->data.range.step);
     printf("POPS ");
-    cg_var(FRAME_L, VAR_NAME_FOR_STEP, var_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
     printf("\n");
   } else {
     // If the step wasn't specified it's automatically 1
     printf("MOVE ");
-    cg_var(FRAME_L, VAR_NAME_FOR_STEP, var_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
     printf(" ");
     cg_const_int(1);
     printf("\n");
@@ -482,34 +485,66 @@ void cg_for(ast_node_t* for_node) {
   printf("JUMPIFNEQ ");
   cg_internal_label(LABEL_FOR_STEP_CHECK, label_id);
   printf(" ");
-  cg_var(FRAME_L, VAR_NAME_FOR_STEP, var_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
   printf(" ");
   cg_const_int(0);
   printf("\nEXIT ");
   cg_const_int(40);
   printf("\n");
-  // Cycle start
+  // CYCLE START
   cg_def_internal_label(LABEL_FOR_STEP_CHECK, label_id);
   // CONDITIONS CHECK
-  // Range check
+  // STEP > 0 -> (i < end) or (i <= end)
+  printf("LT %s ", GV_TMP1);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+  printf(" ");
+  cg_const_int(0);
+  // If STEP < 0 (negative)
+  printf(
+      "\n"
+      "JUMPIFEQ ");
+  cg_internal_label(LABEL_FOR_NEG_STEP_CHECK, label_id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
   if (for_source->data.range.include_end) {
     printf("GT %s ", GV_TMP1);
-    cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
     printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, var_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
     printf("\nNOT %s %s\n", GV_TMP1, GV_TMP1);
   } else {
     printf("LT %s ", GV_TMP1);
-    cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
     printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, var_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
     printf("\n");
   }
+  printf("JUMP ");
+  cg_internal_label(LABEL_FOR_CHECK_DONE, label_id);
+  printf("\n");
+  // STEP < 0 -> (end < i) or (end <= i) (negative step)
+  cg_def_internal_label(LABEL_FOR_NEG_STEP_CHECK, label_id);
+  if (for_source->data.range.include_end) {
+    printf("LT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
+    printf("\nNOT %s %s\n", GV_TMP1, GV_TMP1);
+  } else {
+    printf("GT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
+    printf("\n");
+  }
+  cg_def_internal_label(LABEL_FOR_CHECK_DONE, label_id);
   printf("JUMPIFNEQ ");
   cg_internal_label(LABEL_FOR_END, label_id);
   printf(" %s ", GV_TMP1);
   cg_const_bool(true);
   printf("\n");
+
   // Guard is one big expression concatenated with ANDs
   if (for_stmt.guard != NULL) {
     cg_expression(for_stmt.guard);
@@ -525,16 +560,16 @@ void cg_for(ast_node_t* for_node) {
   }
 
   // BODY
-  cg_block(for_node->data.for_stmt.body);
+  cg_block(for_stmt.body);
 
   // STEP
   cg_def_internal_label(LABEL_FOR_NEXT, label_id);
   printf("ADD ");
-  cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+  cg_var(FRAME_L, control_var_name, control_var_scope);
   printf(" ");
-  cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+  cg_var(FRAME_L, control_var_name, control_var_scope);
   printf(" ");
-  cg_var(FRAME_L, VAR_NAME_FOR_STEP, var_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
   printf("\n");
 
   // BOTTOM
@@ -961,14 +996,20 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
     case LABEL_OR_END:
       printf("or_end$%lu", id);
       break;
-    case LABEL_FOR_END:
-      printf("for_end$%lu", id);
+    case LABEL_FOR_STEP_CHECK:
+      printf("for_step_check$%lu", id);
+      break;
+    case LABEL_FOR_NEG_STEP_CHECK:
+      printf("for_neg_step_check$%lu", id);
+      break;
+    case LABEL_FOR_CHECK_DONE:
+      printf("for_check_done$%lu", id);
       break;
     case LABEL_FOR_NEXT:
       printf("for_next$%lu", id);
       break;
-    case LABEL_FOR_STEP_CHECK:
-      printf("for_step_check$%lu", id);
+    case LABEL_FOR_END:
+      printf("for_end$%lu", id);
       break;
     // Built-in
     case LABEL_READNUM_OK:
