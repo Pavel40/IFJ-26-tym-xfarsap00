@@ -22,6 +22,7 @@ EXE_FILE = compiler
 DOC_FILE = dokumentace.pdf
 DOC_CONF = build.yaml
 ZIP_FILE = ifj26-project.zip
+ZIP_FILES = $(wildcard $(SRC_DIR)/*.c $(SRC_DIR)/*.h) Makefile $(DOC_FILE) rozdeleni rozsireni
 
 # Object files
 OBJ_FILES = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(wildcard $(SRC_DIR)/*.c))
@@ -49,11 +50,11 @@ $(DOC_FILE): $(DOCS_DIR)/$(DOC_CONF) $(DOCS_DIR)/metadata.yaml $(wildcard $(DOCS
 	cd $(DOCS_DIR) && pandoc -d $(DOC_CONF)
 	mv $(DOCS_DIR)/$(DOC_FILE) .
 
-# TODO Point distro and tests dir?
-# Archive: source files, Makefile, generated documentation, point distribution and tests
-zip: doc
-	zip -r $(ZIP_FILE) $(SRC_DIR) Makefile $(DOC_FILE)
-	
+zip: doc $(ZIP_FILES)
+	rm -f $(ZIP_FILE)
+	# -9 = maximum compression
+	zip -9 $(ZIP_FILE) $(ZIP_FILES)
+
 # Format all source code files
 format:
 	find src tests -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
