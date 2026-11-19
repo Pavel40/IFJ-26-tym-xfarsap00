@@ -21,7 +21,7 @@ SRC_DIR = src
 EXE_FILE = compiler
 DOC_FILE = dokumentace.pdf
 DOC_CONF = build.yaml
-ZIP_FILE = ifj26-project.zip
+ZIP_FILE = xfarsap00.zip
 ZIP_FILES = $(wildcard $(SRC_DIR)/*.c $(SRC_DIR)/*.h) Makefile $(DOC_FILE) rozdeleni rozsireni
 
 # Object files
