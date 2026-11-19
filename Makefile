@@ -6,7 +6,7 @@
 
 # Compiler options
 CC = gcc
-CFLAGS = -Wall -Wextra 
+CFLAGS = -Wall -Wextra -std=c17
 
 ifdef DEBUG
 CFLAGS += -g -fsanitize=address
@@ -32,7 +32,7 @@ TARGETS = $(EXE_FILE) $(DOC_FILE) $(ZIP_FILE) $(BUILD_DIR)
 .PHONY: build doc zip clean format
 
 # Default target that ONLY compiles the program from the source code
-build: format $(EXE_FILE)
+build: $(EXE_FILE)
 
 # Program compilation
 $(EXE_FILE): $(OBJ_FILES)
