@@ -7,9 +7,11 @@
 
 #include "parser.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "error.h"
+#include "stack.h"
 
 typedef struct {
   lexer_t* lexer;
@@ -17,6 +19,7 @@ typedef struct {
   ast_node_t* ast;
   token_t token;
   bool is_at_line_start;
+  stack_t* read_tokens;
 } parser_t;
 
 static parser_t parser;
@@ -49,9 +52,9 @@ static bool line_in_block(void);
 static bool after_statement_in_block(void);
 static bool statement(void);
 static bool return_expression(void);
-static bool after_statement_id(void);
+static bool after_statement_id(token_t id_token);
 static bool after_statement_line(void);
-static bool fn_call(void);
+static bool fn_call(token_t id_token, token_t lparen_token);
 static bool assign_existing(void);
 static bool control_statement(void);
 static bool if_then(void);
@@ -66,8 +69,37 @@ static bool for_guard(void);
 
 static void next_token() {
   // TODO: free string
+
   parser.is_at_line_start = CURR_TYPE == T_EOL || CURR_TYPE == T_INDENT || CURR_TYPE == T_DEDENT;
-  parser.token = get_next_token(parser.lexer);
+
+  if (stack_item_count(parser.read_tokens) > 0) {
+    token_t* token = stack_pop(parser.read_tokens);
+    parser.token = *token;
+    free(token);
+  } else {
+    parser.token = get_next_token(parser.lexer);
+  }
+}
+
+static void push_read_token(token_t token) {
+  token_t* token_copy = malloc(sizeof(token_t));
+  if (token_copy == NULL) error_exit(ERR_INTERNAL, "Token copy allocation failed.");
+  *token_copy = token;
+  if (!stack_push(parser.read_tokens, token_copy)) {
+    free(token_copy);
+    error_exit(ERR_INTERNAL, "Stack push failed.");
+  }
+}
+
+typedef bool (*is_valid_end_token_callback_t)(token_t);
+
+ast_node_t* parse_expression(is_valid_end_token_callback_t is_valid_end_token_callback) {
+  // TODO: tady zavolam precedencni analyzu vyrazu
+  // predam ji parser.lexer, parser.symtable, parser.read_tokens
+  // v read_tokens budou uz prectene tokeny z lexeru, ktere ale jsou soucasti vyrazu. analyza je zpracuje drive, nez
+  // zacne cist z lexeru.
+  // precedencni analyza vrati koncovy token, ktery preda zpet zase pres predany parser.read_tokens.
+  return ast_lit_bool(true);
 }
 
 static bool is_statement_start() {
@@ -91,12 +123,25 @@ static bool is_control_statement_start() {
   return false;
 }
 
+void free_token(void* pointer) {
+  if (pointer == NULL) return;
+  token_t* token = (token_t*)pointer;
+  if (token->type == T_STRING_LIT || token->type == T_ID || token->type == T_INTERP_STRING) {
+    free(token->value.string_value);
+  }
+  free(token);
+}
+
 void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   parser.lexer = lexer;
   parser.symtable = symtable_tree;
   parser.ast = ast;
   parser.is_at_line_start = true;
   parser.token = get_next_token(parser.lexer);
+
+  stack_t* read_tokens = stack_init(free_token);
+  if (read_tokens == NULL) error_exit(ERR_INTERNAL, "Stack allocation failed.");
+  parser.read_tokens = read_tokens;
 
   // TODO: on lexical error, lexer exits. symtable and ast does not get freed.
 
@@ -169,6 +214,8 @@ static bool function() {
   return true;
 }
 
+bool expr_end_at_eol(token_t token) { return token.type == T_EOL; }
+
 static bool after_function_definition() {
   // 5. <after function definition> -> T_EOL <block>
   if (CURR_TYPE == T_EOL) {
@@ -177,7 +224,10 @@ static bool after_function_definition() {
   }
 
   // 6. <after function definition> -> <expression> T_EOL
-  // TODO: predani rizeni analyzatoru vyrazu
+  push_read_token(parser.token);
+  ast_node_t* expression = parse_expression(expr_end_at_eol);
+  next_token();
+
   if (CURR_TYPE != T_EOL) return false;
   next_token();
 
@@ -500,6 +550,10 @@ static bool after_statement_in_block() {
   return false;
 }
 
+bool expr_end_at_statement(token_t token) {
+  return token.type == T_SEMICOLON || token.type == T_EOL || token.type == T_KW_ELSE;
+}
+
 static bool statement() {
   // 42. <statement> -> T_KW_RETURN <return expression>
   if (CURR_TYPE == T_KW_RETURN) {
@@ -514,14 +568,18 @@ static bool statement() {
   if (CURR_TYPE == T_INT_LIT || CURR_TYPE == T_DOUBLE_LIT || CURR_TYPE == T_STRING_LIT || CURR_TYPE == T_LPAREN ||
       CURR_TYPE == T_KW_TRUE || CURR_TYPE == T_KW_FALSE || CURR_TYPE == T_KW_LIST || CURR_TYPE == T_INTERP_STRING ||
       (!parser.is_at_line_start && (CURR_TYPE == T_PLUS || CURR_TYPE == T_MINUS || CURR_TYPE == T_NOT))) {
-    // TODO: předání řízení analyzátoru výrazů
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    next_token();
+
     return true;
   }
 
   // 46. <statement> -> T_ID <after statement id>
   if (CURR_TYPE == T_ID) {
+    token_t id_token = parser.token;
     next_token();
-    return after_statement_id();
+    return after_statement_id(id_token);
   }
 
   // 54. <statement> -> T_KW_VAR T_ID <optional data type> T_ASSIGN <expression>
@@ -537,7 +595,10 @@ static bool statement() {
     if (CURR_TYPE != T_ASSIGN) return false;
     next_token();
 
-    // TODO: předání řízení analyzátoru výrazů
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    next_token();
+
     return true;
   }
 
@@ -553,7 +614,10 @@ static bool statement() {
 
     if (CURR_TYPE != T_ASSIGN) return false;
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    next_token();
 
     return true;
   }
@@ -562,21 +626,31 @@ static bool statement() {
 }
 
 static bool return_expression() {
-  // 44. <return expression> -> <expression>
-  // TODO: předání řízení analyzátoru výrazů
-
   // 43. <return expression> -> ε
+  if (expr_end_at_statement(parser.token)) {
+    return true;
+  }
+
+  // 44. <return expression> -> <expression>
+  push_read_token(parser.token);
+  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  next_token();
+
   return true;
 }
 
-static bool after_statement_id() {
+static bool after_statement_id(token_t id_token) {
   // 47. <after statement id> -> [PŘEDÁNÍ ANALYZÁTORU VÝRAZŮ]
   // podmínka: aktuální token je jeden z (T_PLUS, T_MINUS, T_MUL, T_DIV, T_EQ, T_NEQ, T_LT, T_LTE, T_GT, T_GTE, T_AND,
   // T_OR, T_DOT, T_PLUS_PLUS) Předání včetně úvodního T_ID ze <statement>
   if (CURR_TYPE == T_PLUS || CURR_TYPE == T_MINUS || CURR_TYPE == T_MUL || CURR_TYPE == T_DIV || CURR_TYPE == T_EQ ||
       CURR_TYPE == T_NEQ || CURR_TYPE == T_LT || CURR_TYPE == T_LTE || CURR_TYPE == T_GT || CURR_TYPE == T_GTE ||
       CURR_TYPE == T_AND || CURR_TYPE == T_OR || CURR_TYPE == T_DOT || CURR_TYPE == T_PLUS_PLUS) {
-    // TODO: předání řízení analyzátoru výrazů
+    push_read_token(parser.token);
+    push_read_token(id_token);
+    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    next_token();
+
     return true;
   }
 
@@ -584,7 +658,7 @@ static bool after_statement_id() {
   // podmínka: aktuální token je T_LPAREN
   // Analyzátoru výrazů je předán celý výraz včetně T_ID a závorek.
   if (CURR_TYPE == T_LPAREN) {
-    return fn_call();
+    return fn_call(id_token, parser.token);
   }
 
   // 49. <after statement id> -> <assign existing>
@@ -597,8 +671,10 @@ static bool after_statement_id() {
   // podmínka: aktuální token je T_EOL, T_SEMICOLON, nebo T_KW_ELSE
   // Analyzátoru výrazů je předáno T_ID
   if (CURR_TYPE == T_EOL || CURR_TYPE == T_SEMICOLON || CURR_TYPE == T_KW_ELSE) {
-    // TODO: předání řízení analyzátoru výrazů
-
+    push_read_token(parser.token);
+    push_read_token(id_token);
+    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    next_token();
     return true;
   }
 
@@ -618,10 +694,13 @@ static bool after_statement_line() {
   return false;
 }
 
-static bool fn_call() {
+static bool fn_call(token_t id_token, token_t lparen_token) {
   // 53. <fn call> -> [PŘEDÁNÍ ANALYZÁTORU VÝRAZŮ]
   // Předání včetně T_ID a otevírací T_LPAREN.
-  // TODO: předání řízení analyzátoru výrazů
+  push_read_token(lparen_token);
+  push_read_token(id_token);
+  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  next_token();
   return true;
 }
 
@@ -629,15 +708,26 @@ static bool assign_existing() {
   // 56. <assign existing> -> T_ASSIGN <expression>
   if (CURR_TYPE != T_ASSIGN) return false;
   next_token();
-  // TODO: předání řízení analyzátoru výrazů
+
+  push_read_token(parser.token);
+  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  next_token();
+
   return true;
 }
+
+bool expr_end_at_do(token_t token) { return token.type == T_KW_DO; }
+bool expr_end_at_then(token_t token) { return token.type == T_KW_THEN; }
 
 static bool control_statement() {
   // 57. <control statement> -> T_KW_WHILE <expression> T_KW_DO T_EOL <block>
   if (CURR_TYPE == T_KW_WHILE) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_do);
+    next_token();
+
     if (CURR_TYPE != T_KW_DO) return false;
     next_token();
 
@@ -650,7 +740,11 @@ static bool control_statement() {
   // 58. <control statement> -> T_KW_IF <expression> T_KW_THEN <if then> <else>
   if (CURR_TYPE == T_KW_IF) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_then);
+    next_token();
+
     if (CURR_TYPE != T_KW_THEN) return false;
     next_token();
 
@@ -735,7 +829,10 @@ static bool after_else() {
   // 67. <after else> -> T_KW_IF <expression> T_KW_THEN <if then> <else>
   if (CURR_TYPE == T_KW_IF) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_then);
+    next_token();
 
     if (CURR_TYPE != T_KW_THEN) return false;
     next_token();
@@ -749,6 +846,16 @@ static bool after_else() {
   return false;
 }
 
+bool expr_end_at_for_limit(token_t token) {
+  return (token.type == T_ID && strcmp(token.value.string_value, "to") == 0) ||
+         (token.type == T_ID && strcmp(token.value.string_value, "until") == 0) || token.type == T_KW_DO;
+}
+
+bool expr_end_at_for_limit_multiline(token_t token) {
+  return (token.type == T_ID && strcmp(token.value.string_value, "to") == 0) ||
+         (token.type == T_ID && strcmp(token.value.string_value, "until") == 0) || token.type == T_EOL;
+}
+
 static bool for_header() {
   // 69. <for header> -> T_ID T_LEFT_ARROW <expression> <for limit> T_KW_DO <after for do>
   if (CURR_TYPE == T_ID) {
@@ -756,7 +863,10 @@ static bool for_header() {
 
     if (CURR_TYPE != T_LEFT_ARROW) return false;
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_for_limit);
+    next_token();
 
     bool result = for_limit();
     if (!result) return false;
@@ -780,7 +890,10 @@ static bool for_header() {
 
     if (CURR_TYPE != T_LEFT_ARROW) return false;
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_for_limit_multiline);
+    next_token();
 
     bool result = for_limit();
     if (!result) return false;
@@ -803,11 +916,21 @@ static bool for_header() {
   return false;
 }
 
+bool expr_end_at_for_step(token_t token) {
+  return (token.type == T_ID && strcmp(token.value.string_value, "by") == 0) || (token.type == T_KW_DO) ||
+         (token.type == T_EOL);
+}
+
+bool expr_end_at_do_eol(token_t token) { return token.type == T_EOL || token.type == T_KW_DO; }
+
 static bool for_limit() {
   // 71. <for limit> -> T_ID="to" <expression> <for step>
   if (CURR_TYPE == T_ID && strcmp(parser.token.value.string_value, "to") == 0) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_for_step);
+    next_token();
 
     return for_step();
   }
@@ -815,7 +938,11 @@ static bool for_limit() {
   // 72. <for limit> -> T_ID="until" <expression>
   if (CURR_TYPE == T_ID && strcmp(parser.token.value.string_value, "until") == 0) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_do_eol);
+    next_token();
+
     return true;
   }
 
@@ -827,7 +954,11 @@ static bool for_step() {
   // 75. <for step> -> T_ID="by" <expression>
   if (CURR_TYPE == T_ID && strcmp(parser.token.value.string_value, "by") == 0) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    ast_node_t* expression = parse_expression(expr_end_at_do_eol);
+    next_token();
+
     return true;
   }
 
@@ -854,7 +985,10 @@ static bool for_guard() {
   // 79. <for guard> -> T_KW_IF <expression> T_EOL <for guard>
   if (CURR_TYPE == T_KW_IF) {
     next_token();
-    // TODO: předání řízení analyzátoru výrazů
+
+    push_read_token(parser.token);
+    parse_expression(expr_end_at_eol);
+    next_token();
 
     if (CURR_TYPE != T_EOL) return false;
     next_token();
