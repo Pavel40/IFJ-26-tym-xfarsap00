@@ -12,6 +12,10 @@
 
 #include "ast.h"
 
+// =====
+// TYPES
+// =====
+
 /**
  * @brief Frame types.
  */
@@ -25,27 +29,32 @@ typedef enum {
  * @brief Internal label types.
  */
 typedef enum {
+  // Constructs
   LABEL_IF_ELSE,             ///< Label for ELSE branch
   LABEL_IF_END,              ///< Label for end of an IF construct
   LABEL_WHILE_START,         ///< Label for WHILE start
   LABEL_WHILE_END,           ///< Label for WHILE end
-  LABEL_AND_FALSE,           ///< Label for logical AND being false
-  LABEL_AND_END,             ///< Label for logical AND end
-  LABEL_OR_TRUE,             ///< Label for logical OR being true
-  LABEL_OR_END,              ///< Label for logical OR end
   LABEL_FOR_STEP_CHECK,      ///< Label for FOR step and check
   LABEL_FOR_NEG_STEP_CHECK,  ///< Label for negative FOR step
   LABEL_FOR_CHECK_DONE,      ///< Label for completed FOR check
   LABEL_FOR_NEXT,            ///< Label for skiping false iterations in FOR
   LABEL_FOR_END,             ///< Label for FOR end
+  // Logical operations
+  LABEL_AND_FALSE,  ///< Label for logical AND being false
+  LABEL_AND_END,    ///< Label for logical AND end
+  LABEL_OR_TRUE,    ///< Label for logical OR being true
+  LABEL_OR_END,     ///< Label for logical OR end
   // Built-in functions
   LABEL_READNUM_OK,  ///< Label for built-in function readInt and readDouble
   LABEL_TOSTR_END,   ///< Label for built-in function toStr bool case end
   LABEL_TOSTR_TRUE,  ///< Label for built-in function toStr bool case
   // Member functions
   LABEL_FLOOR_END  ///< Label for member function floor end
-  // TODO Other Label Enums
 } internal_label_t;
+
+// =======
+// GENERAL
+// =======
 
 /**
  * @brief Entry point for code generation of the program.
@@ -80,11 +89,39 @@ void cg_block(ast_node_t* block_node);
  */
 void cg_statement(ast_node_t* statement_node);
 
+// =========================
+// STATEMENTS AND CONSTRUCTS
+// =========================
+
 /**
  * @brief Generates code for an if statement.
  * @param if_node AST node with an if statement
  */
 void cg_if(ast_node_t* if_node);
+
+/**
+ * @brief Generates code for while construct.
+ * @param while_node AST node with a while construct
+ */
+void cg_while(ast_node_t* while_node);
+
+/**
+ * @brief Generates for loop construct.
+ * @param for_node AST node with a for construct
+ */
+void cg_for(ast_node_t* for_node);
+
+// ===========
+// EXPRESSIONS
+// ===========
+
+/**
+ * @brief Entry point for expression code generation.
+ *
+ * The result is left on top of the data stack.
+ * @param expr_node AST node of the expression, can be NULL
+ */
+void cg_expression(ast_node_t* expr_node);
 
 /**
  * @brief Generates code for an if statement as an expression.
@@ -103,34 +140,6 @@ void cg_if_expr(ast_node_t* if_expr_node);
 void cg_if_expr_branch(ast_node_t* branch_node);
 
 /**
- * @brief Generates code for while construct.
- * @param while_node AST node with a while construct
- */
-void cg_while(ast_node_t* while_node);
-
-/**
- * @brief Generates for loop construct.
- * @param for_node AST node with a for construct
- */
-void cg_for(ast_node_t* for_node);
-
-/**
- * @brief Entry point for expression code generation.
- *
- * The result is left on top of the data stack.
- * @param expr_node AST node of the expression, can be NULL
- */
-void cg_expression(ast_node_t* expr_node);
-
-/**
- * @brief Generates code for VALMEM dot notation function calling.
- *
- * The result is left on top of the data stack.
- * @param member_node AST node of the member
- */
-void cg_member(ast_node_t* member_node);
-
-/**
  * @brief Generates code for function call.
  *
  * The result of the function is left on top of the data stack.
@@ -142,27 +151,54 @@ void cg_call(ast_node_t* call_node);
  * @brief Generates code for built-in function call.
  *
  * Arguments must already be on the data stack.
+ * The result is left on top of the data stack.
  * @param call_node AST node of the built-in function
  */
 void cg_builtin_call(ast_node_t* call_node);
 
+// ======================
+// MEMBER ACCESS (VALMEM)
+// ======================
+
+/**
+ * @brief Generates code for VALMEM dot notation function calling.
+ *
+ * The result is left on top of the data stack.
+ * @param member_node AST node of the member
+ */
+void cg_member(ast_node_t* member_node);
+
+// ==========
+// OPERATIONS
+// ==========
+
 /**
  * @brief Generates code for a logical operation.
+ *
+ * The result is left on top of the data stack.
  * @param blop_node AST node of the logical operation, can be NULL
  */
 void cg_bin_logic_op(ast_node_t* blop_node);
 
 /**
  * @brief Generates code for a binary operation.
+ *
+ * The result is left on top of the data stack.
  * @param bop_node AST binary operation node, can be NULL
  */
 void cg_bin_op(ast_node_t* bop_node);
 
 /**
  * @brief Generates code for a unary operation.
+ *
+ * The result is left on top of the data stack.
  * @param uop_node AST unary operation node, can be NULL
  */
 void cg_unar_op(ast_node_t* uop_node);
+
+// =========
+// VARIABLES
+// =========
 
 /**
  * @brief Prints variable as `FRAME@name$scope`.
@@ -171,6 +207,10 @@ void cg_unar_op(ast_node_t* uop_node);
  * @param scope unique scope ID of the variable
  */
 void cg_var(frame_t frame_type, const char* var_name, unsigned long scope);
+
+// ======
+// LABELS
+// ======
 
 /**
  * @brief Prints internal label definition.
@@ -185,6 +225,10 @@ void cg_def_internal_label(internal_label_t internal_label_type, unsigned long i
  * @param id unique internal label id
  */
 void cg_internal_label(internal_label_t internal_label_type, unsigned long id);
+
+// ==================
+// CONSTANTS/LITERALS
+// ==================
 
 /**
  * @brief Prints constant/literal.
@@ -230,9 +274,9 @@ void cg_const_string(const char* string);
  */
 void cg_const_unit(void);
 
-// ------------------
+// ==================
 // BUILT-IN FUNCTIONS
-// ------------------
+// ==================
 
 /**
  * @brief Generates code for built-in functions for reading numbers.

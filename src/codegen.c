@@ -14,21 +14,34 @@
 #include "ast.h"
 #include "error.h"
 
+// =======
+// DEFINES
+// =======
+
 // SPECIAL VARIABLES
 // These are not printed with the cg_var function
 // because they are special variables with no scope.
 #define VAR_NAME_RET "%ret"
+
 // TMP are for immediate use only.
 // There shouldn't be any other operation happening
 // that could rewrite these values for a different operation.
 #define GV_TMP1 "GF@%tmp1"
 #define GV_TMP2 "GF@%tmp2"
+
 // FOR special variables
 #define VAR_NAME_FOR_END "%for_end"
 #define VAR_NAME_FOR_STEP "%for_step"
 
+// ================
 // GLOBAL VARIABLES
+// ================
+
 static bool is_func_unit = false;
+
+// ================
+// STATIC FUNCTIONS
+// ================
 
 /**
  * @brief Generates unique ID.
@@ -58,10 +71,19 @@ static void pop_params(param_t* param) {
   printf("DEFVAR ");
   cg_var(FRAME_T, var_name, scope);
   printf("\n");
+
   printf("POPS ");
   cg_var(FRAME_T, var_name, scope);
   printf("\n");
 }
+
+// ================
+// PUBLIC FUNCTIONS
+// ================
+
+// -------
+// GENERAL
+// -------
 
 void cg_start(ast_node_t* root) {
   if (root == NULL) {
@@ -71,35 +93,47 @@ void cg_start(ast_node_t* root) {
   ast_node_t* current = root->data.program.first;
 
   // CODEGEN START
-  printf(".IFJcode26\n");
-  printf("\n");
+  printf(
+      ".IFJcode26\n"
+      "\n");
 
-  printf("# [GLOBAL VARIABLES]\n");
-  printf("DEFVAR %s\n", GV_TMP1);
-  printf("DEFVAR %s\n", GV_TMP2);
-  printf("\n");
+  printf(
+      "# [GLOBAL VARIABLES]\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "\n",
+      GV_TMP1, GV_TMP2);
 
   // Get MAIN function name
   const char* main_name = NULL;
+  // For every function in the top of the tree
   while (current != NULL) {
+    // See if it is MAIN
     if (current->data.func.symbol->is_main_function) {
+      // If it is save its name
       main_name = current->data.func.symbol->identifier;
       break;
     }
     current = current->next;
   }
 
-  printf("# [MAIN ENTRY]\n");
-  printf("CREATEFRAME\n");
-  printf("CALL %s\n", main_name);
+  // MAIN ENTRY
+  printf(
+      "# [MAIN ENTRY]\n"
+      "CREATEFRAME\n"
+      "CALL %s\n",
+      main_name);
+
   printf("EXIT ");
   cg_const_int(0);
   printf("\n\n");
 
+  // BUILT-IN FUNCTIONS GENERATION
   printf("# [BUILT-IN FUNCTIONS]\n");
   cg_def_builtin_ord();
   cg_def_builtin_subStr();
 
+  // PROGRAM FUNCTIONS GENERATION
   printf("# [PROGRAM FUNCTIONS]\n");
   // Generate every function of the program
   current = root->data.program.first;
@@ -110,16 +144,21 @@ void cg_start(ast_node_t* root) {
 }
 
 void cg_func(ast_node_t* func_node) {
-  func_t current_func = func_node->data.func;
-  is_func_unit = (current_func.symbol->type == UNIT);
-  const char* func_name = current_func.symbol->identifier;
+  func_t current_func = func_node->data.func;               // Structure with the current function
+  const char* func_name = current_func.symbol->identifier;  // Current function name
 
+  // Determine if the function type is UNIT.
+  // This is for overwriting the return value to `nil@nil`.
+  is_func_unit = (current_func.symbol->type == UNIT);
+
+  // FUNCTION START
   printf(
       "## [FUNCTION %s]\n"
       "LABEL %s\n"
       "PUSHFRAME\n",
       func_name, func_name);
 
+  // DEFINE FUNCTION's VARIABLES
   printf(
       "# Return variable\n"
       "DEFVAR LF@%s\n"
@@ -127,6 +166,7 @@ void cg_func(ast_node_t* func_node) {
       VAR_NAME_RET);
   cg_func_defvars(current_func.body);  // Print every local variable definition
 
+  // FUNCTION BLOCK
   printf("# Statement block of the function\n");
   cg_block(current_func.body);  // Print entire function statement block
   if (is_func_unit) {
@@ -145,10 +185,12 @@ void cg_func_defvars(ast_node_t* node) {
     return;
   }
 
-  // Decide what to do for different types of nodes
+  // Pre-define variables based on it's node type
+  // Step down...
   switch (node->node_type) {
     case AST_BLOCK: {
       ast_node_t* current = node->data.block.first;
+      // For each node (statement) in the block call this function and decide again
       while (current != NULL) {
         cg_func_defvars(current);
         current = current->next;
@@ -156,55 +198,70 @@ void cg_func_defvars(ast_node_t* node) {
       break;
     }
     case AST_ASSIGN:
+      // Evaluate the assigned expression
       cg_func_defvars(node->data.assign.expr);
       break;
     case AST_DEF_VAR: {
       // Print normal variable definition
       const char* var_name = node->data.def.symbol->identifier;
       unsigned long scope = node->data.def.symbol->symtable_node->id;
+
       printf("DEFVAR ");
       cg_var(FRAME_L, var_name, scope);
       printf("\n");
+
+      // Evaluate the initial value
       cg_func_defvars(node->data.def.init);
       break;
     }
     case AST_IF:
+      // ...into the conditions and both branches
       cg_func_defvars(node->data.if_stmt.cond);
       cg_func_defvars(node->data.if_stmt.then_branch);
       cg_func_defvars(node->data.if_stmt.else_branch);
       break;
     case AST_WHILE:
+      // ...into the condition and body
       cg_func_defvars(node->data.while_stmt.cond);
       cg_func_defvars(node->data.while_stmt.body);
       break;
     case AST_RETURN:
+      // ...into the return value
       cg_func_defvars(node->data.return_stmt.value);
       break;
     case AST_BIN_OP:
+      // ...into both operands
       cg_func_defvars(node->data.bin_op.left_operand);
       cg_func_defvars(node->data.bin_op.right_operand);
       break;
     case AST_UNARY_OP:
+      // ...into the operand
       cg_func_defvars(node->data.unary_op.operand);
       break;
     case AST_CALL: {
       ast_node_t* current_arg = node->data.call.first_arg;
+      // For each function argument
       while (current_arg != NULL) {
+        // ...into the argument
         cg_func_defvars(current_arg);
         current_arg = current_arg->next;
       }
       break;
     }
     case AST_EXPR_STMT:
+      // ...into the expression
       cg_func_defvars(node->data.expr_stmt.expr);
       break;
     case AST_CONVERSION:
+      // ...into the conversion operand
       cg_func_defvars(node->data.conversion.operand);
       break;
     case AST_MEMBER:
+      // ...into the member expression
       cg_func_defvars(node->data.member.expr);
       break;
     case AST_RANGE:
+      // ...into the range variables (from/to/step)
       cg_func_defvars(node->data.range.from);
       cg_func_defvars(node->data.range.to);
       cg_func_defvars(node->data.range.step);
@@ -212,40 +269,53 @@ void cg_func_defvars(ast_node_t* node) {
     case AST_FOR: {
       unsigned long id = node->data.for_stmt.scope->id;
       for_stmt_t for_stmt = node->data.for_stmt;
+
+      // ...into guard, source and body
       cg_func_defvars(for_stmt.guard);
       cg_func_defvars(for_stmt.source);
       cg_func_defvars(for_stmt.body);
+
       // Control variable
       printf("DEFVAR ");
       cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
+      printf("\n");
+
       // Step variable
-      printf("\nDEFVAR ");
+      printf("DEFVAR ");
       cg_var(FRAME_L, VAR_NAME_FOR_STEP, id);
+      printf("\n");
+
       // End variable
-      printf("\nDEFVAR ");
+      printf("DEFVAR ");
       cg_var(FRAME_L, VAR_NAME_FOR_END, id);
       printf("\n");
+
       break;
     }
     default:
+      // Anything else shouldn't have variables inside it so just return back
       return;
       break;
   }
 }
 
 void cg_block(ast_node_t* block_node) {
+  // TODO maybe block cannot be null so maybe remove this?
   if (block_node == NULL) {
     return;
   }
 
   ast_node_t* current = block_node->data.block.first;
+  // For every statement function
   while (current != NULL) {
+    // Evaluate the statement
     cg_statement(current);
     current = current->next;
   }
 }
 
 void cg_statement(ast_node_t* statement_node) {
+  // TODO maybe statement cannote be NULL so remove this?
   if (statement_node == NULL) {
     return;
   }
@@ -262,6 +332,7 @@ void cg_statement(ast_node_t* statement_node) {
       printf("POPS ");
       cg_var(FRAME_L, var_name, scope);
       printf("\n");
+
       break;
     }
     case AST_ASSIGN: {
@@ -274,12 +345,15 @@ void cg_statement(ast_node_t* statement_node) {
       printf("POPS ");
       cg_var(FRAME_L, var_name, scope);
       printf("\n");
+
       break;
     }
     case AST_IF:
+      // Call special function for IF handling
       cg_if(statement_node);
       break;
     case AST_WHILE:
+      // Call special function for WHILE handling
       cg_while(statement_node);
       break;
     case AST_RETURN: {
@@ -287,6 +361,7 @@ void cg_statement(ast_node_t* statement_node) {
 
       // If there is a returning value
       if (ret_val != NULL) {
+        // POP it into the returning variable
         cg_expression(ret_val);
         printf("POPS LF@%s\n", VAR_NAME_RET);
       }
@@ -298,40 +373,53 @@ void cg_statement(ast_node_t* statement_node) {
         printf("\n");
       }
 
-      // Pop the frame and return
-      printf("POPFRAME\n");
-      printf("RETURN\n");
+      // POP the current frame and return
+      printf(
+          "POPFRAME\n"
+          "RETURN\n");
       break;
     }
     case AST_EXPR_STMT:
+      // Evaluate the expression statement
       cg_expression(statement_node->data.expr_stmt.expr);
+
       // Saving it to ret for a case when this expression statement is last statement.
       printf("POPS LF@%s\n", VAR_NAME_RET);
       break;
     case AST_FOR:
+      // Call special function for FOR LOOP handling
       cg_for(statement_node);
       break;
     default:
+      // Any other type shouldn't be supported and should exit with an error
       error_exit(ERR_INTERNAL, "cg_statement: unsupported statement type.");
       return;
       break;
   }
 }
 
+// -------------------------
+// STATEMENTS AND CONSTRUCTS
+// -------------------------
+
 void cg_if(ast_node_t* if_node) {
-  const unsigned long id = new_id();
   if_stmt_t current_if = if_node->data.if_stmt;
+  const unsigned long current_if_id = new_id();
 
   // IF CONDITION EVALUATION
   cg_expression(current_if.cond);
+  // POP the evaluation into the temporary variable
   printf("POPS %s\n", GV_TMP1);
+
   // Decide which branch to go to
   printf("JUMPIFNEQ ");
   // Decide the JUMP based on existence of other branches
   if (current_if.else_branch == NULL) {
-    cg_internal_label(LABEL_IF_END, id);
+    // Jump to END if there is no ELSE
+    cg_internal_label(LABEL_IF_END, current_if_id);
   } else {
-    cg_internal_label(LABEL_IF_ELSE, id);
+    // Jump to ELSE if there is an ELSE
+    cg_internal_label(LABEL_IF_ELSE, current_if_id);
   }
   printf(" %s ", GV_TMP1);
   cg_const_bool(true);
@@ -343,93 +431,45 @@ void cg_if(ast_node_t* if_node) {
   // ELSE BLOCK
   // Generate ELSE block only if it exists
   if (current_if.else_branch != NULL) {
+    // If there is an ELSE block
+    // the IF block should jump to the end after its execution.
     printf("JUMP ");
-    cg_internal_label(LABEL_IF_END, id);
+    cg_internal_label(LABEL_IF_END, current_if_id);
     printf("\n");
-    cg_def_internal_label(LABEL_IF_ELSE, id);
-    // Decide if ELSE branch is another if or just ELSE
+
+    cg_def_internal_label(LABEL_IF_ELSE, current_if_id);
+
+    // Decide if ELSE branch is another IF branch or just ELSE
     if (current_if.else_branch->node_type == AST_IF) {
+      // If it is IF start generation of IF within ELSE of an IF
       cg_if(current_if.else_branch);
     } else {
+      // If it is ELSE just generate the block
       cg_block(current_if.else_branch);
     }
   }
 
   // END OF IF
-  cg_def_internal_label(LABEL_IF_END, id);
-}
-
-void cg_if_expr(ast_node_t* if_expr_node) {
-  const unsigned long id = new_id();
-  if_stmt_t current_if_expr = if_expr_node->data.if_stmt;
-
-  // IF CONDITION EVALUATION
-  cg_expression(current_if_expr.cond);
-  printf("POPS %s\n", GV_TMP1);
-  // Decide which branch to go to
-  printf("JUMPIFNEQ ");
-  // Else branch is mandatory in IF expressions
-  cg_internal_label(LABEL_IF_ELSE, id);
-  printf(" %s ", GV_TMP1);
-  cg_const_bool(true);
-  printf("\n");
-
-  // IF BLOCK
-  cg_if_expr_branch(current_if_expr.then_branch);
-
-  // ELSE BLOCK (should always exist if it is an expression)
-  printf("JUMP ");
-  cg_internal_label(LABEL_IF_END, id);
-  printf("\n");
-  cg_def_internal_label(LABEL_IF_ELSE, id);
-  cg_if_expr_branch(current_if_expr.else_branch);
-
-  // END OF IF
-  cg_def_internal_label(LABEL_IF_END, id);
-}
-
-void cg_if_expr_branch(ast_node_t* branch_node) {
-  if (branch_node->node_type != AST_BLOCK) {
-    // If the block contains solo expression
-    cg_expression(branch_node);
-    return;
-  } else {
-    // Otherwise evaluate each expression in the block
-    // and push the last value.
-    ast_node_t* current_stmt = branch_node->data.block.first;
-    while (current_stmt != NULL) {
-      // Treat every node as a statement except the last one
-      if (current_stmt->next != NULL) {
-        cg_statement(current_stmt);
-      } else {
-        // If the last one isn't an expression the return value is ()
-        if (current_stmt->node_type == AST_EXPR_STMT) {
-          cg_expression(current_stmt->data.expr_stmt.expr);
-        } else {
-          cg_statement(current_stmt);
-          printf("PUSHS ");
-          cg_const_unit();
-          printf("\n");
-        }
-      }
-      current_stmt = current_stmt->next;
-    }
-  }
+  cg_def_internal_label(LABEL_IF_END, current_if_id);
 }
 
 void cg_while(ast_node_t* while_node) {
-  const unsigned long id = new_id();
   while_stmt_t current_while = while_node->data.while_stmt;
+  const unsigned long current_while_id = new_id();
 
-  // TOP
-  cg_def_internal_label(LABEL_WHILE_START, id);
+  // WHILE TOP
+  cg_def_internal_label(LABEL_WHILE_START, current_while_id);
 
   // WHILE CONDITION EVALUATION
+  // Evalueate the expression
   cg_expression(current_while.cond);
-  // Skip the body if the condition isn't true
+
+  // POP the evaluation and save it into the temp variable
   printf("POPS %s\n", GV_TMP1);
+
+  // Skip the body if the condition isn't true
   printf("JUMPIFNEQ ");
-  cg_internal_label(LABEL_WHILE_END, id);
+  cg_internal_label(LABEL_WHILE_END, current_while_id);
   printf(" %s ", GV_TMP1);
   cg_const_bool(true);
   printf("\n");
@@ -440,146 +480,186 @@ void cg_while(ast_node_t* while_node) {
   // BOTTOM
   // Jump back to the beginning
   printf("JUMP ");
-  cg_internal_label(LABEL_WHILE_START, id);
+  cg_internal_label(LABEL_WHILE_START, current_while_id);
   printf("\n");
-  cg_def_internal_label(LABEL_WHILE_END, id);
+
+  cg_def_internal_label(LABEL_WHILE_END, current_while_id);
 }
 
 void cg_for(ast_node_t* for_node) {
-  for_stmt_t for_stmt = for_node->data.for_stmt;  // Var with this FOR statement
-  ast_node_t* for_source = for_stmt.source;       // FOR variables from/to/step
+  for_stmt_t current_for_stmt = for_node->data.for_stmt;
+  ast_node_t* current_for_source = current_for_stmt.source;
 
-  const unsigned long control_var_scope = for_stmt.symbol->symtable_node->id;  // scope of the control variable
-  const unsigned long scope_id = for_stmt.scope->id;                           // scope of the FOR statement variables
-  const unsigned long label_id = new_id();                                     // scope of the FOR LABELS
+  const char* control_var_name = current_for_stmt.symbol->identifier;
+  const unsigned long control_var_scope = current_for_stmt.symbol->symtable_node->id;
 
-  const char* control_var_name = for_stmt.symbol->identifier;
+  const unsigned long current_for_scope_id = current_for_stmt.scope->id;
+  const unsigned long current_for_label_id = new_id();
 
   // TOP
-  // Get FOR variables
-  cg_expression(for_source->data.range.from);
+  // Evaluate From/To/Step and POP the into the local variables
   // From (control value)
+  cg_expression(current_for_source->data.range.from);
+
   printf("POPS ");
   cg_var(FRAME_L, control_var_name, control_var_scope);
   printf("\n");
+
   // To
-  cg_expression(for_source->data.range.to);
+  cg_expression(current_for_source->data.range.to);
+
   printf("POPS ");
-  cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
   printf("\n");
+
   // Step
-  if (for_source->data.range.step != NULL) {
-    cg_expression(for_source->data.range.step);
+  if (current_for_source->data.range.step != NULL) {
+    // Evaluate the expression
+    cg_expression(current_for_source->data.range.step);
+
+    // POP the evaluation into STEP variable
     printf("POPS ");
-    cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_STEP, current_for_scope_id);
     printf("\n");
+
   } else {
     // If the step wasn't specified it's automatically 1
     printf("MOVE ");
-    cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+    cg_var(FRAME_L, VAR_NAME_FOR_STEP, current_for_scope_id);
     printf(" ");
     cg_const_int(1);
     printf("\n");
   }
-  // If the step is 0 exit with an error
+
+  // Check if the step is 0
+  // Jump over the exit if it isn't
   printf("JUMPIFNEQ ");
-  cg_internal_label(LABEL_FOR_STEP_CHECK, label_id);
+  cg_internal_label(LABEL_FOR_STEP_CHECK, current_for_label_id);
   printf(" ");
-  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, current_for_scope_id);
   printf(" ");
   cg_const_int(0);
-  printf("\nEXIT ");
+  printf("\n");
+
+  // EXIT with 40 if it is
+  printf("EXIT ");
   cg_const_int(40);
   printf("\n");
+
   // CYCLE START
-  cg_def_internal_label(LABEL_FOR_STEP_CHECK, label_id);
+  cg_def_internal_label(LABEL_FOR_STEP_CHECK, current_for_label_id);
+
   // CONDITIONS CHECK
-  // STEP > 0 -> (i < end) or (i <= end)
+  // Check if the step is negative
   printf("LT %s ", GV_TMP1);
-  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, current_for_scope_id);
   printf(" ");
   cg_const_int(0);
-  // If STEP < 0 (negative)
-  printf(
-      "\n"
-      "JUMPIFEQ ");
-  cg_internal_label(LABEL_FOR_NEG_STEP_CHECK, label_id);
-  printf(" %s ", GV_TMP1);
-  cg_const_bool(true);
   printf("\n");
-  if (for_source->data.range.include_end) {
-    printf("GT %s ", GV_TMP1);
-    cg_var(FRAME_L, control_var_name, control_var_scope);
-    printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
-    printf("\nNOT %s %s\n", GV_TMP1, GV_TMP1);
-  } else {
-    printf("LT %s ", GV_TMP1);
-    cg_var(FRAME_L, control_var_name, control_var_scope);
-    printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
-    printf("\n");
-  }
-  printf("JUMP ");
-  cg_internal_label(LABEL_FOR_CHECK_DONE, label_id);
-  printf("\n");
-  // STEP < 0 -> (end < i) or (end <= i) (negative step)
-  cg_def_internal_label(LABEL_FOR_NEG_STEP_CHECK, label_id);
-  if (for_source->data.range.include_end) {
-    printf("LT %s ", GV_TMP1);
-    cg_var(FRAME_L, control_var_name, control_var_scope);
-    printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
-    printf("\nNOT %s %s\n", GV_TMP1, GV_TMP1);
-  } else {
-    printf("GT %s ", GV_TMP1);
-    cg_var(FRAME_L, control_var_name, control_var_scope);
-    printf(" ");
-    cg_var(FRAME_L, VAR_NAME_FOR_END, scope_id);
-    printf("\n");
-  }
-  cg_def_internal_label(LABEL_FOR_CHECK_DONE, label_id);
-  printf("JUMPIFNEQ ");
-  cg_internal_label(LABEL_FOR_END, label_id);
+
+  // Jump to negative step check the STEP is negative
+  printf("JUMPIFEQ ");
+  cg_internal_label(LABEL_FOR_NEG_STEP_CHECK, current_for_label_id);
   printf(" %s ", GV_TMP1);
   cg_const_bool(true);
   printf("\n");
 
-  // Guard is one big expression concatenated with ANDs
-  if (for_stmt.guard != NULL) {
-    cg_expression(for_stmt.guard);
-    printf(
-        "POPS %s\n"
-        "JUMPIFNEQ ",
-        GV_TMP1);
+  // STEP > 0 (positive step)
+  if (current_for_source->data.range.include_end) {
+    // TO - (i <= end) = !(i > end)
+    printf("GT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+    printf("\n");
+
+    printf("NOT %s %s\n", GV_TMP1, GV_TMP1);
+  } else {
+    // UNTIL - (i < end)
+    printf("LT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+    printf("\n");
+  }
+
+  // Skip the negative step check if the STEP is positive
+  printf("JUMP ");
+  cg_internal_label(LABEL_FOR_CHECK_DONE, current_for_label_id);
+  printf("\n");
+
+  // STEP < 0 (negative step)
+  cg_def_internal_label(LABEL_FOR_NEG_STEP_CHECK, current_for_label_id);
+  if (current_for_source->data.range.include_end) {
+    // TO - (end <= i) = !(end > i)
+    printf("LT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+    printf("\n");
+
+    printf("NOT %s %s\n", GV_TMP1, GV_TMP1);
+  } else {
+    // UNTIL - (end < i)
+    printf("GT %s ", GV_TMP1);
+    cg_var(FRAME_L, control_var_name, control_var_scope);
+    printf(" ");
+    cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+    printf("\n");
+  }
+  cg_def_internal_label(LABEL_FOR_CHECK_DONE, current_for_label_id);
+
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_FOR_END, current_for_label_id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+  // ...Step check completed
+
+  // GUARD CHECK
+  // If there are any guards...
+  if (current_for_stmt.guard != NULL) {
+    // Guard is one big expression concatenated with ANDs
+    cg_expression(current_for_stmt.guard);
+
+    // POP the evaluation to the temp variable
+    printf("POPS %s\n", GV_TMP1);
+
     // Just skip this iteration, don't end the cycle
-    cg_internal_label(LABEL_FOR_NEXT, label_id);
+    printf("JUMPIFNEQ ");
+    cg_internal_label(LABEL_FOR_NEXT, current_for_label_id);
     printf(" %s ", GV_TMP1);
     cg_const_bool(true);
     printf("\n");
   }
 
   // BODY
-  cg_block(for_stmt.body);
+  cg_block(current_for_stmt.body);
 
-  // STEP
-  cg_def_internal_label(LABEL_FOR_NEXT, label_id);
+  // APPLY STEP
+  cg_def_internal_label(LABEL_FOR_NEXT, current_for_label_id);
   printf("ADD ");
   cg_var(FRAME_L, control_var_name, control_var_scope);
   printf(" ");
   cg_var(FRAME_L, control_var_name, control_var_scope);
   printf(" ");
-  cg_var(FRAME_L, VAR_NAME_FOR_STEP, scope_id);
+  cg_var(FRAME_L, VAR_NAME_FOR_STEP, current_for_scope_id);
   printf("\n");
 
   // BOTTOM
   printf("JUMP ");
-  cg_internal_label(LABEL_FOR_STEP_CHECK, label_id);
+  cg_internal_label(LABEL_FOR_STEP_CHECK, current_for_label_id);
   printf("\n");
-  cg_def_internal_label(LABEL_FOR_END, label_id);
+
+  cg_def_internal_label(LABEL_FOR_END, current_for_label_id);
 }
 
+// -----------
+// EXPRESSIONS
+// -----------
+
 void cg_expression(ast_node_t* expr_node) {
+  // TODO maybe expr_node cannot be NULL
   if (expr_node == NULL) {
     return;
   }
@@ -587,19 +667,24 @@ void cg_expression(ast_node_t* expr_node) {
   // Every branch must leave exactly one value on the data stack
   switch (expr_node->node_type) {
     case AST_LIT:
+
       printf("PUSHS ");
       cg_lit(expr_node);
       printf("\n");
+
       break;
     case AST_VAR: {
-      printf("PUSHS ");
       const char* var_name = expr_node->data.var.symbol->identifier;
-      unsigned long scope = expr_node->data.var.symbol->symtable_node->id;
-      cg_var(FRAME_L, var_name, scope);
+      unsigned long var_scope = expr_node->data.var.symbol->symtable_node->id;
+
+      printf("PUSHS ");
+      cg_var(FRAME_L, var_name, var_scope);
       printf("\n");
+
       break;
     }
     case AST_IF:
+      // With CONTROL extension IF can be expression
       cg_if_expr(expr_node);
       break;
     case AST_BIN_OP: {
@@ -618,6 +703,7 @@ void cg_expression(ast_node_t* expr_node) {
     case AST_CONVERSION:
       // Evaluate the operand all the way to the bottom
       cg_expression(expr_node->data.conversion.operand);
+      // Apply the conversion directly on the stack
       printf("INT2FLOATS\n");
       break;
     case AST_CALL:
@@ -633,62 +719,81 @@ void cg_expression(ast_node_t* expr_node) {
   }
 }
 
-void cg_member(ast_node_t* member_node) {
-  member_t current_member = member_node->data.member;
+void cg_if_expr(ast_node_t* if_expr_node) {
+  if_stmt_t current_if_expr = if_expr_node->data.if_stmt;
+  const unsigned long current_id = new_id();
 
-  cg_expression(current_member.expr);
+  // IF CONDITION EVALUATION
+  cg_expression(current_if_expr.cond);
+  printf("POPS %s\n", GV_TMP1);
 
-  switch (current_member.member) {
-    case AST_MEMBER_TO_STR:
-      cg_builtin_toStr(current_member.expr->data_type);
-      break;
-    case AST_MEMBER_TO_INT:
-      printf("FLOAT2INTS\n");
-      break;
-    case AST_MEMBER_FLOOR: {
-      const unsigned long id = new_id();
-      printf(
-          "POPS %s\n"
-          "FLOAT2INT %s %s\n"
-          "INT2FLOAT %s %s\n"
-          "PUSHS %s\n"
-          "PUSHS %s\n"
-          "LTS\n"
-          "PUSHS ",
-          GV_TMP1, GV_TMP2, GV_TMP1, GV_TMP2, GV_TMP2, GV_TMP1, GV_TMP2);
-      cg_const_bool(true);
-      printf("\nJUMPIFNEQS ");
-      cg_internal_label(LABEL_FLOOR_END, id);
-      printf("\nSUB %s %s ", GV_TMP2, GV_TMP2);
-      cg_const_double(1.0);
-      printf("\n");
-      cg_def_internal_label(LABEL_FLOOR_END, id);
-      printf("PUSHS %s\n", GV_TMP2);
-      break;
+  // Go to ELSE branch if the condition isn't true.
+  // For IF as an expression ELSE branch is mandatory.
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_IF_ELSE, current_id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // IF BLOCK
+  cg_if_expr_branch(current_if_expr.then_branch);
+
+  // Jump over ELSE if IF branch path was taken
+  printf("JUMP ");
+  cg_internal_label(LABEL_IF_END, current_id);
+  printf("\n");
+
+  // ELSE BLOCK (IF expression should always have ELSE branch)
+  cg_def_internal_label(LABEL_IF_ELSE, current_id);
+  cg_if_expr_branch(current_if_expr.else_branch);
+
+  // END OF IF
+  cg_def_internal_label(LABEL_IF_END, current_id);
+}
+
+void cg_if_expr_branch(ast_node_t* branch_node) {
+  // If the block contains solo expression
+  if (branch_node->node_type != AST_BLOCK) {
+    // Just evaluate the expression and return
+    cg_expression(branch_node);
+    return;
+  }
+
+  // Otherwise evaluate each expression in the block
+  // and push the last value.
+  ast_node_t* current_stmt = branch_node->data.block.first;
+  while (current_stmt != NULL) {
+    // Treat every node as a statement except the last one
+    if (current_stmt->next != NULL) {
+      cg_statement(current_stmt);
+    } else {
+      // If the last one isn't an expression the return value is ()
+      if (current_stmt->node_type == AST_EXPR_STMT) {
+        cg_expression(current_stmt->data.expr_stmt.expr);
+      } else {
+        cg_statement(current_stmt);
+
+        printf("PUSHS ");
+        cg_const_unit();
+        printf("\n");
+      }
     }
-    case AST_MEMBER_LENGTH:
-      printf(
-          "POPS %s\n"
-          "STRLEN %s %s\n"
-          "PUSHS %s\n",
-          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
-      break;
-    default:
-      error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
-      break;
+    current_stmt = current_stmt->next;
   }
 }
 
 void cg_call(ast_node_t* call_node) {
-  ast_node_t* current_arg = call_node->data.call.first_arg;
+  call_t current_call = call_node->data.call;
+
   // Push every function argument
+  ast_node_t* current_arg = call_node->data.call.first_arg;
   while (current_arg != NULL) {
     cg_expression(current_arg);
     current_arg = current_arg->next;
   }
 
   // If the called function is a built-in function
-  if (call_node->data.call.symbol->builtin_function != BUILTIN_NONE) {
+  if (current_call.symbol->builtin_function != BUILTIN_NONE) {
     cg_builtin_call(call_node);
     return;
   }
@@ -696,32 +801,38 @@ void cg_call(ast_node_t* call_node) {
   printf("CREATEFRAME\n");
 
   // Pop all parameters in reverse order
-  pop_params(call_node->data.call.symbol->params);
+  pop_params(current_call.symbol->params);
 
   printf(
       "CALL %s\n"
       "PUSHS TF@%s\n",
-      call_node->data.call.symbol->identifier, VAR_NAME_RET);
+      current_call.symbol->identifier, VAR_NAME_RET);
 }
 
 void cg_builtin_call(ast_node_t* call_node) {
-  call_t call = call_node->data.call;
+  call_t current_builtin_call = call_node->data.call;
 
-  switch (call.symbol->builtin_function) {
+  // Needed arguments should be on the stack because of the caller.
+  // Some builtin functions are implemented as an inline functions
+  // and some are normal functions with CALL to LABEL.
+  switch (current_builtin_call.symbol->builtin_function) {
     case BUILTIN_PRINT:
       printf("POPS %s\n", GV_TMP1);
-      if (call.first_arg->data_type == UNIT) {
+      if (current_builtin_call.first_arg->data_type == UNIT) {
         // UNIT should print "()"
         printf("WRITE ");
         cg_const_string("()");
         printf("\n");
+
       } else {
         // Otherwise print normally
         printf("WRITE %s\n", GV_TMP1);
       }
+
       printf("PUSHS ");
       cg_const_unit();
       printf("\n");
+
       break;
     case BUILTIN_READLINE:
       printf(
@@ -742,7 +853,7 @@ void cg_builtin_call(ast_node_t* call_node) {
           GV_TMP1, GV_TMP1);
       break;
     case BUILTIN_TOSTR:
-      cg_builtin_toStr(call.first_arg->data_type);
+      cg_builtin_toStr(current_builtin_call.first_arg->data_type);
       break;
     case BUILTIN_TOINT:
       printf("FLOAT2INTS\n");
@@ -773,11 +884,75 @@ void cg_builtin_call(ast_node_t* call_node) {
   }
 }
 
+// ----------------------
+// MEMBER ACCESS (VALMEM)
+// ----------------------
+
+void cg_member(ast_node_t* member_node) {
+  member_t current_member = member_node->data.member;
+
+  // Evaluate the expression
+  cg_expression(current_member.expr);
+
+  switch (current_member.member) {
+    case AST_MEMBER_TO_STR:
+      cg_builtin_toStr(current_member.expr->data_type);
+      break;
+    case AST_MEMBER_TO_INT:
+      printf("FLOAT2INTS\n");
+      break;
+    case AST_MEMBER_FLOOR: {
+      // TODO comment
+      const unsigned long id = new_id();
+      printf(
+          "POPS %s\n"
+          "FLOAT2INT %s %s\n"
+          "INT2FLOAT %s %s\n"
+          "PUSHS %s\n"
+          "PUSHS %s\n"
+          "LTS\n",
+          GV_TMP1, GV_TMP2, GV_TMP1, GV_TMP2, GV_TMP2, GV_TMP1, GV_TMP2);
+
+      printf("PUSHS ");
+      cg_const_bool(true);
+      printf("\n");
+
+      printf("JUMPIFNEQS ");
+      cg_internal_label(LABEL_FLOOR_END, id);
+      printf("\n");
+
+      printf("SUB %s %s ", GV_TMP2, GV_TMP2);
+      cg_const_double(1.0);
+      printf("\n");
+
+      cg_def_internal_label(LABEL_FLOOR_END, id);
+      printf("PUSHS %s\n", GV_TMP2);
+      break;
+    }
+    case AST_MEMBER_LENGTH:
+      printf(
+          "POPS %s\n"
+          "STRLEN %s %s\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
+      break;
+  }
+}
+
+// ----------
+// OPERATIONS
+// ----------
+
 void cg_bin_logic_op(ast_node_t* blop_node) {
+  // TODO should there be NULL guard?
   if (blop_node == NULL) {
     return;
   }
 
+  // TODO comment
   switch (blop_node->data.bin_op.op) {
     case AST_OP_AND: {
       // Evaluate left expression
@@ -840,6 +1015,7 @@ void cg_bin_logic_op(ast_node_t* blop_node) {
 }
 
 void cg_bin_op(ast_node_t* bop_node) {
+  // TODO should there be NULL guard?
   if (bop_node == NULL) {
     return;
   }
@@ -854,13 +1030,17 @@ void cg_bin_op(ast_node_t* bop_node) {
   // Apply the operation for both left and right
   switch (bop_node->data.bin_op.op) {
     case AST_OP_ADD:
-      // Decide if it is an arithmetical ADD or CONCATENATION
+      // Concat or Arithmetical +?
       if (left->data_type == STRING && right->data_type == STRING) {
-        printf("POPS %s\n", GV_TMP2);
-        printf("POPS %s\n", GV_TMP1);
-        printf("CONCAT %s %s %s\n", GV_TMP1, GV_TMP1, GV_TMP2);
-        printf("PUSHS %s\n", GV_TMP1);
+        // ADD as CONCAT
+        printf(
+            "POPS %s\n"
+            "POPS %s\n"
+            "CONCAT %s %s %s\n"
+            "PUSHS %s\n",
+            GV_TMP2, GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP2, GV_TMP1);
       } else {
+        // ADD as ARITHMETICAL +
         printf("ADDS\n");
       }
       break;
@@ -873,8 +1053,10 @@ void cg_bin_op(ast_node_t* bop_node) {
       break;
     case AST_OP_DIV:
       if (left->data_type == INT && right->data_type == INT) {
+        // Division of two Integrals
         printf("IDIVS\n");
       } else {
+        // Double(s)/Integral Division
         printf("DIVS\n");
       }
       break;
@@ -909,6 +1091,7 @@ void cg_bin_op(ast_node_t* bop_node) {
 }
 
 void cg_unar_op(ast_node_t* uop_node) {
+  // TODO should NULL control?
   if (uop_node == NULL) {
     return;
   }
@@ -920,6 +1103,8 @@ void cg_unar_op(ast_node_t* uop_node) {
   switch (uop_node->data.unary_op.op) {
     // Arithmetical negation
     case AST_OP_U_NEG:
+      // Negate by (-1) multiplication
+
       printf("PUSHS ");
       if (uop_node->data_type == DOUBLE) {
         cg_const_double(-1.0);
@@ -927,6 +1112,7 @@ void cg_unar_op(ast_node_t* uop_node) {
         cg_const_int(-1);
       }
       printf("\n");
+
       printf("MULS\n");
       break;
     // Logical negation
@@ -938,6 +1124,10 @@ void cg_unar_op(ast_node_t* uop_node) {
       break;
   }
 }
+
+// ---------
+// VARIABLES
+// ---------
 
 void cg_var(frame_t frame_type, const char* var_name, unsigned long scope) {
   // Exit with error if var_name is NULL or empty
@@ -964,6 +1154,10 @@ void cg_var(frame_t frame_type, const char* var_name, unsigned long scope) {
   printf("@%s$%lu", var_name, scope);
 }
 
+// ------
+// LABELS
+// ------
+
 void cg_def_internal_label(internal_label_t internal_label_type, unsigned long id) {
   printf("LABEL ");
   cg_internal_label(internal_label_type, id);
@@ -972,6 +1166,7 @@ void cg_def_internal_label(internal_label_t internal_label_type, unsigned long i
 
 void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
   switch (internal_label_type) {
+    // Constructs
     case LABEL_IF_ELSE:
       printf("if_else$%lu", id);
       break;
@@ -983,18 +1178,6 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
       break;
     case LABEL_WHILE_END:
       printf("while_end$%lu", id);
-      break;
-    case LABEL_AND_FALSE:
-      printf("and_false$%lu", id);
-      break;
-    case LABEL_AND_END:
-      printf("and_end$%lu", id);
-      break;
-    case LABEL_OR_TRUE:
-      printf("or_true$%lu", id);
-      break;
-    case LABEL_OR_END:
-      printf("or_end$%lu", id);
       break;
     case LABEL_FOR_STEP_CHECK:
       printf("for_step_check$%lu", id);
@@ -1010,6 +1193,19 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
       break;
     case LABEL_FOR_END:
       printf("for_end$%lu", id);
+      break;
+    // Logical operations
+    case LABEL_AND_FALSE:
+      printf("and_false$%lu", id);
+      break;
+    case LABEL_AND_END:
+      printf("and_end$%lu", id);
+      break;
+    case LABEL_OR_TRUE:
+      printf("or_true$%lu", id);
+      break;
+    case LABEL_OR_END:
+      printf("or_end$%lu", id);
       break;
     // Built-in
     case LABEL_READNUM_OK:
@@ -1031,20 +1227,26 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
   }
 }
 
+// ------------------
+// CONSTANTS/LITERALS
+// ------------------
+
 void cg_lit(ast_node_t* lit_node) {
+  lit_t current_lit = lit_node->data.lit;
+
   // `data_type` decides which member of the union is valid
   switch (lit_node->data_type) {
     case BOOL:
-      cg_const_bool(lit_node->data.lit.bool_val);
+      cg_const_bool(current_lit.bool_val);
       break;
     case DOUBLE:
-      cg_const_double(lit_node->data.lit.double_val);
+      cg_const_double(current_lit.double_val);
       break;
     case INT:
-      cg_const_int(lit_node->data.lit.int_val);
+      cg_const_int(current_lit.int_val);
       break;
     case STRING:
-      cg_const_string(lit_node->data.lit.str_val);
+      cg_const_string(current_lit.str_val);
       break;
     case UNIT:
       cg_const_unit();
@@ -1075,9 +1277,10 @@ void cg_const_string(const char* string) {
 
   printf("string@");
 
-  // Apply special rules for some characters
+  // Print the STRING char by char
   for (int i = 0; string[i] != '\0'; i++) {
     unsigned char c = (unsigned char)string[i];
+    // Apply special rules for some characters
     if (c <= 32 || c == 35 || c == 92) {
       // Escape sequence made of exactly three digits
       printf("\\%03d", c);
@@ -1099,30 +1302,36 @@ void cg_builtin_readNum(symbol_type_t read_type) {
 
   switch (read_type) {
     case DOUBLE:
-      printf(
-          "READ %s float\n"
-          "JUMPIFNEQ ",
-          GV_TMP1);
+      // TODO comment
+      printf("READ %s float\n", GV_TMP1);
+
+      printf("JUMPIFNEQ ");
       cg_internal_label(LABEL_READNUM_OK, id);
       printf(" %s ", GV_TMP1);
       cg_const_unit();
-      printf("\nMOVE %s ", GV_TMP1);
+      printf("\n");
+
+      printf("MOVE %s ", GV_TMP1);
       cg_const_double(0.0);
       printf("\n");
+
       cg_def_internal_label(LABEL_READNUM_OK, id);
       printf("PUSHS %s\n", GV_TMP1);
       break;
     case INT:
-      printf(
-          "READ %s int\n"
-          "JUMPIFNEQ ",
-          GV_TMP1);
+      // TODO comment
+      printf("READ %s int\n", GV_TMP1);
+
+      printf("JUMPIFNEQ ");
       cg_internal_label(LABEL_READNUM_OK, id);
       printf(" %s ", GV_TMP1);
       cg_const_unit();
-      printf("\nMOVE %s ", GV_TMP1);
+      printf("\n");
+
+      printf("MOVE %s ", GV_TMP1);
       cg_const_int(0);
       printf("\n");
+
       cg_def_internal_label(LABEL_READNUM_OK, id);
       printf("PUSHS %s\n", GV_TMP1);
       break;
@@ -1141,35 +1350,41 @@ void cg_builtin_toStr(symbol_type_t conversion_type) {
       printf("FLOAT2STRS\n");
       break;
     case STRING:
-      // Nothing to do
+      // String to String like that
       break;
     case UNIT:
       // Throw the value away and push "()"
-      printf(
-          "POPS %s\n"
-          "PUSHS ",
-          GV_TMP1);
+      printf("POPS %s\n", GV_TMP1);
+
+      printf("PUSHS ");
       cg_const_string("()");
       printf("\n");
+
       break;
     case BOOL: {
       const unsigned long id = new_id();
-      printf(
-          "POPS %s\n"
-          "JUMPIFEQ ",
-          GV_TMP1);
+      printf("POPS %s\n", GV_TMP1);
+
+      printf("JUMPIFEQ ");
       cg_internal_label(LABEL_TOSTR_TRUE, id);
       printf(" %s ", GV_TMP1);
       cg_const_bool(true);
-      printf("\nPUSHS ");
+      printf("\n");
+
+      printf("PUSHS ");
       cg_const_string("false");
-      printf("\nJUMP ");
+      printf("\n");
+
+      printf("JUMP ");
       cg_internal_label(LABEL_TOSTR_END, id);
       printf("\n");
+
       cg_def_internal_label(LABEL_TOSTR_TRUE, id);
+
       printf("PUSHS ");
       cg_const_string("true");
       printf("\n");
+
       cg_def_internal_label(LABEL_TOSTR_END, id);
       break;
     }
@@ -1196,56 +1411,81 @@ void cg_def_builtin_subStr(void) {
       "DEFVAR LF@subStr_i\n"
       "MOVE LF@subStr_i LF@subStr_start\n"
       "DEFVAR LF@subStr_cat_char\n"
-      "DEFVAR LF@subStr_result\n"
-      "MOVE LF@subStr_result ");
+      "DEFVAR LF@subStr_result\n");
+
+  printf("MOVE LF@subStr_result ");
   cg_const_string("");  // Default value is empty string
+  printf("\n");
+
   // VALIDATE
   printf(
-      "\n\n# Check if values are correct\n"
-      // 1. Check (start < 0)
-      "LT LF@subStr_bool LF@subStr_start ");
+      "\n"
+      "# Check if values are correct\n");
+
+  // 1. Check (start < 0)
+  printf("LT LF@subStr_bool LF@subStr_start ");
   cg_const_int(0);
-  printf("\nJUMPIFEQ $subStr$err LF@subStr_bool ");
+  printf("\n");
+
+  printf("JUMPIFEQ $subStr$err LF@subStr_bool ");
   cg_const_bool(true);
+  printf("\n");
+
   // 2. Check (end < 0)
-  printf("\nLT LF@subStr_bool LF@subStr_end ");
+  printf("LT LF@subStr_bool LF@subStr_end ");
   cg_const_int(0);
-  printf("\nJUMPIFEQ $subStr$err LF@subStr_bool ");
+  printf("\n");
+
+  printf("JUMPIFEQ $subStr$err LF@subStr_bool ");
   cg_const_bool(true);
+  printf("\n");
+
   // 3. Check (start > end)
-  printf(
-      "\nGT LF@subStr_bool LF@subStr_start LF@subStr_end\n"
-      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+  printf("GT LF@subStr_bool LF@subStr_start LF@subStr_end\n");
+
+  printf("JUMPIFEQ $subStr$err LF@subStr_bool ");
   cg_const_bool(true);
+  printf("\n");
+
   // 4. Check (start >= strLength(value))
   printf(
-      "\nSTRLEN LF@subStr_len LF@subStr_value\n"
+      "STRLEN LF@subStr_len LF@subStr_value\n"
       "LT LF@subStr_bool LF@subStr_start LF@subStr_len\n"
-      "NOT LF@subStr_bool LF@subStr_bool\n"
-      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+      "NOT LF@subStr_bool LF@subStr_bool\n");
+
+  printf("JUMPIFEQ $subStr$err LF@subStr_bool ");
   cg_const_bool(true);
+  printf("\n");
+
   // 5. Check (end > strLength(value))
-  printf(
-      "\nGT LF@subStr_bool LF@subStr_end LF@subStr_len\n"
-      "JUMPIFEQ $subStr$err LF@subStr_bool ");
+  printf("GT LF@subStr_bool LF@subStr_end LF@subStr_len\n");
+
+  printf("JUMPIFEQ $subStr$err LF@subStr_bool ");
   cg_const_bool(true);
-  printf("\nJUMP $subStr$check_end\n");
-  printf(
-      "LABEL $subStr$err\n"
-      "EXIT ");
+  printf("\n");
+
+  printf("JUMP $subStr$check_end\n");
+  printf("LABEL $subStr$err\n");
+
+  printf("EXIT ");
   cg_const_int(40);
+  printf("\n");
+
   printf(
-      "\nLABEL $subStr$check_end\n"
+      "LABEL $subStr$check_end\n"
       "\n"
       // OPERATION
       "LABEL $subStr$op_cycle_start\n"
       "JUMPIFEQ $subStr$op_cycle_end LF@subStr_i LF@subStr_end\n"
       "GETCHAR LF@subStr_cat_char LF@subStr_value LF@subStr_i\n"
-      "CONCAT LF@subStr_result LF@subStr_result LF@subStr_cat_char\n"
-      "ADD LF@subStr_i LF@subStr_i ");
+      "CONCAT LF@subStr_result LF@subStr_result LF@subStr_cat_char\n");
+
+  printf("ADD LF@subStr_i LF@subStr_i ");
   cg_const_int(1);
+  printf("\n");
+
   printf(
-      "\nJUMP $subStr$op_cycle_start\n"
+      "JUMP $subStr$op_cycle_start\n"
       // END
       "LABEL $subStr$op_cycle_end\n"
       "\n"
@@ -1268,31 +1508,40 @@ void cg_def_builtin_ord(void) {
       "DEFVAR LF@ord_len\n"
       "STRLEN LF@ord_len LF@ord_value\n"
       "DEFVAR LF@ord_bool\n"
-      "DEFVAR LF@ord_result\n"
-      "MOVE LF@ord_result ");
+      "DEFVAR LF@ord_result\n");
+
+  printf("MOVE LF@ord_result ");
   cg_const_int(-1);
-  printf("\n\n");
+  printf("\n");
+
   // FALLBACK
   // 1. Check (empty string)
-  printf(
-      "# Check fallback\n"
-      "JUMPIFEQ $ord$end LF@ord_len ");
+  printf("# Check fallback\n");
+
+  printf("JUMPIFEQ $ord$end LF@ord_len ");
   cg_const_int(0);
+  printf("\n");
+
   // 2. Check (index out of array)
   // 2.1 ord_index must be greater or equal 0 (or it cannot be less than 0)
-  printf("\nLT LF@ord_bool LF@ord_index ");
+  printf("LT LF@ord_bool LF@ord_index ");
   cg_const_int(0);
-  printf("\nJUMPIFEQ $ord$end LF@ord_bool ");
+  printf("\n");
+
+  printf("JUMPIFEQ $ord$end LF@ord_bool ");
   cg_const_bool(true);
+  printf("\n");
+
   // 2.2 ord_index < ord_len
-  printf(
-      "\nLT LF@ord_bool LF@ord_index LF@ord_len\n"
-      "JUMPIFEQ $ord$end LF@ord_bool ");
+  printf("LT LF@ord_bool LF@ord_index LF@ord_len\n");
+
+  printf("JUMPIFEQ $ord$end LF@ord_bool ");
   cg_const_bool(false);
+  printf("\n");
+
   // OPERATION
   printf(
-      "\nSTRI2INT LF@ord_result LF@ord_value LF@ord_index\n"
-      "\n"
+      "STRI2INT LF@ord_result LF@ord_value LF@ord_index\n"
       "LABEL $ord$end\n"
       "PUSHS LF@ord_result\n"
       "POPFRAME\n"
