@@ -256,10 +256,17 @@ void cg_func_defvars(ast_node_t* node) {
       // ...into the conversion operand
       cg_func_defvars(node->data.conversion.operand);
       break;
-    case AST_MEMBER:
+    case AST_MEMBER: {
       // ...into the member expression
       cg_func_defvars(node->data.member.expr);
+      // ...into every argument
+      ast_node_t* current_argument = node->data.member.arguments;
+      while (current_argument != NULL) {
+        cg_func_defvars(current_argument);
+        current_argument = current_argument->next;
+      }
       break;
+    }
     case AST_RANGE:
       // ...into the range variables (from/to/step)
       cg_func_defvars(node->data.range.from);
@@ -292,6 +299,20 @@ void cg_func_defvars(ast_node_t* node) {
 
       break;
     }
+    case AST_LIST: {
+      // ...into every item of the list
+      ast_node_t* current_list_var = node->data.list.first;
+      while (current_list_var != NULL) {
+        cg_func_defvars(current_list_var);
+        current_list_var = current_list_var->next;
+      }
+      break;
+    }
+    case AST_LIST_INDEX:
+      // ...into the index and list
+      cg_func_defvars(node->data.list_index.index);
+      cg_func_defvars(node->data.list_index.list);
+      break;
     default:
       // Anything else shouldn't have variables inside it so just return back
       return;
