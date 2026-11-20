@@ -905,64 +905,6 @@ void cg_builtin_call(ast_node_t* call_node) {
   }
 }
 
-// ----------------------
-// MEMBER ACCESS (VALMEM)
-// ----------------------
-
-void cg_member(ast_node_t* member_node) {
-  member_t current_member = member_node->data.member;
-
-  // Evaluate the expression
-  cg_expression(current_member.expr);
-
-  switch (current_member.member) {
-    case AST_MEMBER_TO_STR:
-      cg_builtin_toStr(current_member.expr->data_type);
-      break;
-    case AST_MEMBER_TO_INT:
-      printf("FLOAT2INTS\n");
-      break;
-    case AST_MEMBER_FLOOR: {
-      // TODO comment
-      const unsigned long id = new_id();
-      printf(
-          "POPS %s\n"
-          "FLOAT2INT %s %s\n"
-          "INT2FLOAT %s %s\n"
-          "PUSHS %s\n"
-          "PUSHS %s\n"
-          "LTS\n",
-          GV_TMP1, GV_TMP2, GV_TMP1, GV_TMP2, GV_TMP2, GV_TMP1, GV_TMP2);
-
-      printf("PUSHS ");
-      cg_const_bool(true);
-      printf("\n");
-
-      printf("JUMPIFNEQS ");
-      cg_internal_label(LABEL_FLOOR_END, id);
-      printf("\n");
-
-      printf("SUB %s %s ", GV_TMP2, GV_TMP2);
-      cg_const_double(1.0);
-      printf("\n");
-
-      cg_def_internal_label(LABEL_FLOOR_END, id);
-      printf("PUSHS %s\n", GV_TMP2);
-      break;
-    }
-    case AST_MEMBER_LENGTH:
-      printf(
-          "POPS %s\n"
-          "STRLEN %s %s\n"
-          "PUSHS %s\n",
-          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
-      break;
-    default:
-      error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
-      break;
-  }
-}
-
 // ----------
 // OPERATIONS
 // ----------
@@ -1145,6 +1087,68 @@ void cg_unar_op(ast_node_t* uop_node) {
       break;
   }
 }
+
+// ----------------------
+// MEMBER ACCESS (VALMEM)
+// ----------------------
+
+void cg_member(ast_node_t* member_node) {
+  member_t current_member = member_node->data.member;
+
+  // Evaluate the expression
+  cg_expression(current_member.expr);
+
+  switch (current_member.member) {
+    case AST_MEMBER_TO_STR:
+      cg_builtin_toStr(current_member.expr->data_type);
+      break;
+    case AST_MEMBER_TO_INT:
+      printf("FLOAT2INTS\n");
+      break;
+    case AST_MEMBER_FLOOR: {
+      // TODO comment
+      const unsigned long id = new_id();
+      printf(
+          "POPS %s\n"
+          "FLOAT2INT %s %s\n"
+          "INT2FLOAT %s %s\n"
+          "PUSHS %s\n"
+          "PUSHS %s\n"
+          "LTS\n",
+          GV_TMP1, GV_TMP2, GV_TMP1, GV_TMP2, GV_TMP2, GV_TMP1, GV_TMP2);
+
+      printf("PUSHS ");
+      cg_const_bool(true);
+      printf("\n");
+
+      printf("JUMPIFNEQS ");
+      cg_internal_label(LABEL_FLOOR_END, id);
+      printf("\n");
+
+      printf("SUB %s %s ", GV_TMP2, GV_TMP2);
+      cg_const_double(1.0);
+      printf("\n");
+
+      cg_def_internal_label(LABEL_FLOOR_END, id);
+      printf("PUSHS %s\n", GV_TMP2);
+      break;
+    }
+    case AST_MEMBER_LENGTH:
+      printf(
+          "POPS %s\n"
+          "STRLEN %s %s\n"
+          "PUSHS %s\n",
+          GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
+      break;
+    default:
+      error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
+      break;
+  }
+}
+
+// -----
+// LISTS
+// -----
 
 // ---------
 // VARIABLES

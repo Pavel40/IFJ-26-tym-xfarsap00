@@ -156,18 +156,6 @@ void cg_call(ast_node_t* call_node);
  */
 void cg_builtin_call(ast_node_t* call_node);
 
-// ======================
-// MEMBER ACCESS (VALMEM)
-// ======================
-
-/**
- * @brief Generates code for VALMEM dot notation function calling.
- *
- * The result is left on top of the data stack.
- * @param member_node AST node of the member
- */
-void cg_member(ast_node_t* member_node);
-
 // ==========
 // OPERATIONS
 // ==========
@@ -195,6 +183,22 @@ void cg_bin_op(ast_node_t* bop_node);
  * @param uop_node AST unary operation node, can be NULL
  */
 void cg_unar_op(ast_node_t* uop_node);
+
+// ======================
+// MEMBER ACCESS (VALMEM)
+// ======================
+
+/**
+ * @brief Generates code for VALMEM dot notation function calling.
+ *
+ * The result is left on top of the data stack.
+ * @param member_node AST node of the member
+ */
+void cg_member(ast_node_t* member_node);
+
+// =====
+// LISTS
+// =====
 
 // =========
 // VARIABLES
