@@ -829,6 +829,15 @@ Test(lexer_identifiers, keyword_prefix_and_wrong_case_are_identifiers) {
   finish_lexer(&lx);
 }
 
+// A lone underscore is not an ID, it is returned as a token.
+Test(lexer_identifiers, lone_underscore_is_token) {
+  lexer_t lx;
+  setup_lexer(&lx, "_");
+  expect_tok(&lx, T_UNDERSCORE);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 // Two underscores form a valid identifier.
 Test(lexer_identifiers, double_underscore_identifier) {
   lexer_t lx;
@@ -995,22 +1004,13 @@ Test(lexer_numbers, int_plus_int) {
   finish_lexer(&lx);
 }
 
-// Letters right after an integer start a new identifier.
-Test(lexer_numbers, int_12_then_identifier_abc) {
+// A member after an integer: the dot is not a part of the number.
+Test(lexer_numbers, int_dot_member) {
   lexer_t lx;
-  setup_lexer(&lx, "12abc");
+  setup_lexer(&lx, "12.toString");
   expect_int(&lx, 12);
-  expect_text(&lx, T_ID, "abc");
-  expect_tok(&lx, T_EOL);
-  finish_lexer(&lx);
-}
-
-// Hex literals are not supported: zero followed by an identifier.
-Test(lexer_numbers, int_0_then_identifier_x10) {
-  lexer_t lx;
-  setup_lexer(&lx, "0x10");
-  expect_int(&lx, 0);
-  expect_text(&lx, T_ID, "x10");
+  expect_tok(&lx, T_DOT);
+  expect_text(&lx, T_ID, "toString");
   expect_tok(&lx, T_EOL);
   finish_lexer(&lx);
 }
@@ -1078,16 +1078,6 @@ Test(lexer_numbers, int_12_dot_identifier_floor) {
   expect_int(&lx, 12);
   expect_tok(&lx, T_DOT);
   expect_text(&lx, T_ID, "floor");
-  expect_tok(&lx, T_EOL);
-  finish_lexer(&lx);
-}
-
-// The d suffix is not valid on an integer: integer followed by an identifier.
-Test(lexer_numbers, int_1_then_identifier_d) {
-  lexer_t lx;
-  setup_lexer(&lx, "1d");
-  expect_int(&lx, 1);
-  expect_text(&lx, T_ID, "d");
   expect_tok(&lx, T_EOL);
   finish_lexer(&lx);
 }
@@ -1307,6 +1297,28 @@ Test(lexer_comments, multiline_block_comment_then_newline) {
 Test(lexer_comments, multiline_block_comment_then_line_comment) {
   lexer_t lx;
   setup_lexer(&lx, "a /* x\ny */ // c\nb");
+  expect_text(&lx, T_ID, "a");
+  expect_tok(&lx, T_EOL);
+  expect_text(&lx, T_ID, "b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// Two block comments in a row, the first one contains a newline.
+Test(lexer_comments, two_multiline_block_comments) {
+  lexer_t lx;
+  setup_lexer(&lx, "a /* x\ny */ /* c\nd */\nb");
+  expect_text(&lx, T_ID, "a");
+  expect_tok(&lx, T_EOL);
+  expect_text(&lx, T_ID, "b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A single-line block comment after a multi-line one.
+Test(lexer_comments, block_comment_after_multiline_block_comment) {
+  lexer_t lx;
+  setup_lexer(&lx, "a /* x\ny */ /* c */\nb");
   expect_text(&lx, T_ID, "a");
   expect_tok(&lx, T_EOL);
   expect_text(&lx, T_ID, "b");
@@ -2096,7 +2108,15 @@ Test(lexer_errors, tab_before_comment_then_identifier, .exit_code = ERR_LEX) { l
 
 Test(lexer_errors, token_after_multiline_block_comment, .exit_code = ERR_LEX) { lex_error("a /* x\ny */ b"); }
 
-Test(lexer_errors, lone_underscore, .exit_code = ERR_LEX) { lex_error("_"); }
+Test(lexer_errors, int_followed_by_letters, .exit_code = ERR_LEX) { lex_error("12abc"); }
+
+Test(lexer_errors, hex_literal, .exit_code = ERR_LEX) { lex_error("0x1F"); }
+
+Test(lexer_errors, long_suffix, .exit_code = ERR_LEX) { lex_error("10L"); }
+
+Test(lexer_errors, float_suffix_f, .exit_code = ERR_LEX) { lex_error("1.5f"); }
+
+Test(lexer_errors, d_suffix_on_int, .exit_code = ERR_LEX) { lex_error("1d"); }
 
 Test(lexer_errors, unterminated_string_abc, .exit_code = ERR_LEX) { lex_error("\"abc"); }
 

@@ -195,9 +195,10 @@ static token_t scan_identifier(lexer_t* lexer, int first_char, int line, int col
     }
   }
 
-  // underscore alone is an error
+  // A lone underscore is not an ID. It is returned as a token and the parser decides what to do.
   if (strcmp(buf.data, "_") == 0) {
-    buffer_error(&buf, line, column, "Standalone underscore '_' is not a valid identifier");
+    buffer_free(&buf);
+    return make_token(T_UNDERSCORE, line, column);
   }
 
   token_type_t type = get_keyword_type(buf.data);
@@ -241,6 +242,13 @@ static token_t finish_number(buffer_t* buf, bool is_double, int line, int column
   return token;
 }
 
+// After a complete numeric literal the next character must not continue a word.
+static void check_number_end(buffer_t* buf, int c, int line, int column) {
+  if (is_ident_char(c)) {
+    buffer_error(buf, line, column, "Invalid numeric literal");
+  }
+}
+
 // Scans a numeric literal and returns an integer or double token.
 static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
   buffer_t buf;
@@ -270,6 +278,7 @@ static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
           buffer_append(&buf, c);
           state = NUM_EXP_E;
         } else {
+          check_number_end(&buf, c, line, column);
           unget_char(lexer, c);
           return finish_number(&buf, false, line, column);
         }
@@ -286,6 +295,7 @@ static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
           buffer_append(&buf, c);
           state = NUM_EXP_E;
         } else {
+          check_number_end(&buf, c, line, column);
           unget_char(lexer, c);
           return finish_number(&buf, false, line, column);
         }
@@ -360,6 +370,7 @@ static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
         } else if (c == 'd' || c == 'D') {
           state = NUM_SUFFIX;
         } else {
+          check_number_end(&buf, c, line, column);
           unget_char(lexer, c);
           return finish_number(&buf, true, line, column);
         }
@@ -404,6 +415,7 @@ static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
         } else if (c == 'd' || c == 'D') {
           state = NUM_SUFFIX;
         } else {
+          check_number_end(&buf, c, line, column);
           unget_char(lexer, c);
           return finish_number(&buf, true, line, column);
         }
@@ -421,6 +433,7 @@ static token_t scan_number(lexer_t* lexer, int first, int line, int column) {
         break;
 
       case NUM_SUFFIX:
+        check_number_end(&buf, c, line, column);
         unget_char(lexer, c);
         return finish_number(&buf, true, line, column);
     }
@@ -568,13 +581,14 @@ static void skip_line_comment(lexer_t* lexer) {
 // Skips whitespace and comments and returns the next character.
 // If the token is the first one on its line, it also stores the number of leading spaces in lexer->line_indent.
 // A comment before the token is not counted as indentation.
-// NOTE: A multi-line comment acts as an end of line, so only whitespace or a line comment may follow it.
+// NOTE: A multi-line comment acts as an end of line, so only whitespace or comments may follow it.
 // This also applies inside brackets, the specification does not cover this case.
 static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) {
   // The column is 0 only before the first character of a physical line.
   bool at_line_start = (lexer->column == 0);
   bool only_spaces = at_line_start;
   int spaces = 0;
+  bool after_ml_comment = false;
 
   while (true) {
     *line = lexer->line;
@@ -595,6 +609,9 @@ static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) 
     only_spaces = false;
 
     if (c != '/') {
+      if (after_ml_comment && c != '\n' && c != EOF) {
+        lex_error(*line, *column, "only whitespace or comments may follow a multi-line comment");
+      }
       if (at_line_start) lexer->line_indent = spaces;
       return c;
     }
@@ -630,30 +647,14 @@ static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) 
         prev = curr;
       }
 
-      // After a multiline comment containing a newline, only whitespace or line comments may go on that line.
       if (had_newline) {
-        while (true) {
-          c = get_char(lexer);
-          if (c == ' ' || c == '\t' || c == '\r') {
-            continue;
-          }
-          if (c == '\n' || c == EOF) {
-            unget_char(lexer, c);
-            break;
-          }
-          if (c == '/') {
-            int ac_next = get_char(lexer);
-            if (ac_next == '/') {
-              skip_line_comment(lexer);
-              continue;
-            }
-            unget_char(lexer, ac_next);
-          }
-          lex_error(lexer->line, lexer->column, "only whitespace or a line comment may follow a multi-line comment");
-        }
+        after_ml_comment = true;
       }
     } else {
       unget_char(lexer, next);
+      if (after_ml_comment) {
+        lex_error(*line, *column, "only whitespace or comments may follow a multi-line comment");
+      }
       if (at_line_start) lexer->line_indent = spaces;
       return '/';
     }
