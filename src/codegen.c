@@ -733,7 +733,9 @@ void cg_expression(ast_node_t* expr_node) {
     case AST_MEMBER:
       cg_member(expr_node);
       break;
-    // TODO other AST_*
+    case AST_LIST:
+      cg_list(expr_node);
+      break;
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
       break;
@@ -1149,6 +1151,46 @@ void cg_member(ast_node_t* member_node) {
 // -----
 // LISTS
 // -----
+
+void cg_list(ast_node_t* list_node) {
+  list_t current_list = list_node->data.list;
+
+  // Evaluate every LIST item
+  // These should be left on the top of the data stack
+  ast_node_t* current_list_item = current_list.first;
+  while(current_list_item != NULL) {
+    cg_expression(current_list_item);
+    current_list_item = current_list_item->next;
+  }
+
+  // Create the LIST
+  printf("NEWARRAY %s ", GV_TMP1);
+  cg_const_int(1+current_list.item_count);
+  printf("\n");
+
+  int current_item_count = (int)current_list.item_count;
+
+  // First item is the size of the LIST
+  printf("ARRAYSET %s ", GV_TMP1);
+  cg_const_int(0);
+  printf(" ");
+  cg_const_int(current_item_count);
+  printf("\n");
+
+  // POP every item and add into the LIST
+  for(int i = current_item_count; i > 0; i--) {
+    printf("POPS %s\n", GV_TMP2);
+
+    printf("ARRAYSET %s ", GV_TMP1);
+    cg_const_int(i);
+    printf(" %s", GV_TMP2);
+    printf("\n");
+
+  }
+
+  // Leave the ARRAY address on the data stack
+  printf("PUSHS %s\n", GV_TMP1);
+}
 
 // ---------
 // VARIABLES

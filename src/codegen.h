@@ -200,6 +200,16 @@ void cg_member(ast_node_t* member_node);
 // LISTS
 // =====
 
+/**
+ * @brief Generates code for LISTS.
+ *
+ * Creates an array of size n+1.
+ * Index 0 holds the size of the LIST (n). Rest of the indexes are items.
+ * The reference to the array is left on top of the data stack.
+ * @param list_node AST node of the LIST
+ */
+void cg_list(ast_node_t* list_node);
+
 // =========
 // VARIABLES
 // =========
