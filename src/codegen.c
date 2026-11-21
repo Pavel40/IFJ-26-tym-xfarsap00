@@ -133,6 +133,7 @@ void cg_start(ast_node_t* root) {
   printf("# [BUILT-IN FUNCTIONS]\n");
   cg_def_builtin_ord();
   cg_def_builtin_subStr();
+  cg_list_toStr();
 
   // PROGRAM FUNCTIONS GENERATION
   printf("# [PROGRAM FUNCTIONS]\n");
@@ -846,6 +847,13 @@ void cg_builtin_call(ast_node_t* call_node) {
   // and some are normal functions with CALL to LABEL.
   switch (current_builtin_call.symbol->builtin_function) {
     case BUILTIN_PRINT:
+      // Convert LIST to String before printing
+      if (current_builtin_call.first_arg->data_type == LIST) {
+        printf(
+            "CREATEFRAME\n"
+            "CALL $list_toStr\n");
+      }
+
       printf("POPS %s\n", GV_TMP1);
       if (current_builtin_call.first_arg->data_type == UNIT) {
         // UNIT should print "()"
@@ -882,7 +890,15 @@ void cg_builtin_call(ast_node_t* call_node) {
           GV_TMP1, GV_TMP1);
       break;
     case BUILTIN_TOSTR:
-      cg_builtin_toStr(current_builtin_call.first_arg->data_type);
+      // LIST toStr
+      if (current_builtin_call.first_arg->data_type == LIST) {
+        printf(
+            "CREATEFRAME\n"
+            "CALL $list_toStr\n");
+      } else {
+        // Normal toStr
+        cg_builtin_toStr(current_builtin_call.first_arg->data_type);
+      }
       break;
     case BUILTIN_TOINT:
       printf("FLOAT2INTS\n");
@@ -1108,7 +1124,15 @@ void cg_member(ast_node_t* member_node) {
 
   switch (current_member.member) {
     case AST_MEMBER_TO_STR:
-      cg_builtin_toStr(current_member.expr->data_type);
+      // LIST toStr
+      if (current_member.expr->data_type == LIST) {
+        printf(
+            "CREATEFRAME\n"
+            "CALL $list_toStr\n");
+      } else {
+        // Normal toStr
+        cg_builtin_toStr(current_member.expr->data_type);
+      }
       break;
     case AST_MEMBER_TO_INT:
       printf("FLOAT2INTS\n");
@@ -1257,6 +1281,201 @@ void cg_list_index(ast_node_t* list_index_node) {
       "ARRAYGET %s %s %s\n"
       "PUSHS %s\n",
       GV_TMP3, GV_TMP1, GV_TMP2, GV_TMP3);
+}
+
+void cg_list_toStr(void) {
+  // LABELS
+  const char* lbl_cycle_start = "$list_toStr$cycle_start";
+  const char* lbl_cycle_skip_sep = "$list_toStr$cycle_skip_sep";
+  const char* lbl_cycle_concat = "$list_toStr$cycle_concat";
+  const char* lbl_cycle_end = "$list_toStr$cycle_end";
+  const char* lbl_int = "$list_toStr$int";
+  const char* lbl_float = "$list_toStr$float";
+  const char* lbl_bool = "$list_toStr$bool";
+  const char* lbl_bool_t = "$list_toStr$bool$true";
+  const char* lbl_unit = "$list_toStr$unit";
+  const char* lbl_array = "$list_toStr$array";
+
+  // VARS
+  const char* result_var = "LF@$list_toStr_result";
+  const char* list_var = "LF@$list_toStr_list";
+  const char* list_len_var = "LF@$list_toStr_list_len";
+  const char* list_i_var = "LF@$list_toStr_i";
+  const char* list_item = "LF@$list_toStr_item";
+  const char* item_type = "LF@$list_toStr_item_type";
+  const char* bool_var = "LF@$list_toStr_bool";
+
+  printf(
+      "## [BUILT-IN FUNCTION $list_toStr]\n"
+      "LABEL $list_toStr\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n",
+      result_var, list_var, list_len_var, list_i_var, list_item, item_type, bool_var);
+
+  // Add the prefix
+  printf("MOVE %s ", result_var);
+  cg_const_string("List(");
+  printf("\n");
+
+  // POP the list
+  printf("POPS %s\n", list_var);
+
+  // Get the list length from the first index
+  printf("ARRAYGET %s %s ", list_len_var, list_var);
+  cg_const_int(0);
+  printf("\n");
+
+  // Get the control variable
+  printf("MOVE %s ", list_i_var);
+  cg_const_int(1);
+  printf("\n");
+
+  // CYCLE START
+  printf("LABEL %s\n", lbl_cycle_start);
+  // If i > len then end the cycle
+  printf("GT %s %s %s\n", bool_var, list_i_var, list_len_var);
+
+  printf("JUMPIFEQ %s %s ", lbl_cycle_end, bool_var);
+  cg_const_bool(true);
+  printf("\n");
+
+  // Skip separator for first item
+  printf("JUMPIFEQ %s %s ", lbl_cycle_skip_sep, list_i_var);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("CONCAT %s %s ", result_var, result_var);
+  cg_const_string(", ");
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_cycle_skip_sep);
+
+  // Get the item
+  printf("ARRAYGET %s %s %s\n", list_item, list_var, list_i_var);
+
+  // Decide the type and jump to it
+  printf("TYPE %s %s\n", item_type, list_item);
+
+  // JUMP
+  // ...INT
+  printf("JUMPIFEQ %s %s ", lbl_int, item_type);
+  cg_const_string("int");
+  printf("\n");
+  // ...FLOAT
+  printf("JUMPIFEQ %s %s ", lbl_float, item_type);
+  cg_const_string("float");
+  printf("\n");
+  // ...BOOL
+  printf("JUMPIFEQ %s %s ", lbl_bool, item_type);
+  cg_const_string("bool");
+  printf("\n");
+  // ...UNIT
+  printf("JUMPIFEQ %s %s ", lbl_unit, item_type);
+  cg_const_string("nil");
+  printf("\n");
+  // ...ARRAY
+  printf("JUMPIFEQ %s %s ", lbl_array, item_type);
+  cg_const_string("array");
+  printf("\n");
+  // String doesn't need conversion
+  printf("JUMPIFEQ %s %s ", lbl_cycle_concat, item_type);
+  cg_const_string("string");
+  printf("\n");
+
+  // Conversion based on types
+  // INT
+  printf(
+      "LABEL %s\n"
+      "INT2STR %s %s\n"
+      "JUMP %s\n",
+      lbl_int, list_item, list_item, lbl_cycle_concat);
+
+  // FLOAT
+  printf(
+      "LABEL %s\n"
+      "FLOAT2STR %s %s\n"
+      "JUMP %s\n",
+      lbl_float, list_item, list_item, lbl_cycle_concat);
+
+  // BOOL
+  printf("LABEL %s\n", lbl_bool);
+
+  // Evaluate as true if true
+  printf("JUMPIFEQ %s %s ", lbl_bool_t, list_item);
+  cg_const_bool(true);
+  printf("\n");
+
+  // Otherwise evaluate as false
+  printf("MOVE %s ", list_item);
+  cg_const_string("false");
+  printf("\n");
+
+  printf(
+      "JUMP %s\n"
+      "LABEL %s\n",
+      lbl_cycle_concat, lbl_bool_t);
+
+  printf("MOVE %s ", list_item);
+  cg_const_string("true");
+  printf("\n");
+
+  printf("JUMP %s\n", lbl_cycle_concat);
+
+  // UNIT
+  printf("LABEL %s\n", lbl_unit);
+
+  printf("MOVE %s ", list_item);
+  cg_const_string("()");
+  printf("\n");
+
+  printf("JUMP %s\n", lbl_cycle_concat);
+
+  // ARRAY
+  printf(
+      "LABEL %s\n"
+      "CREATEFRAME\n"
+      "PUSHS %s\n"
+      "CALL $list_toStr\n"
+      "POPS %s\n",
+      lbl_array, list_item, list_item);
+
+  // Concat the item into the List print string and continue
+  printf(
+      "LABEL %s\n"
+      "CONCAT %s %s %s\n",
+      lbl_cycle_concat, result_var, result_var, list_item);
+
+  // Move to the next item
+  printf("ADD %s %s ", list_i_var, list_i_var);
+  cg_const_int(1);
+  printf("\n");
+
+  // JUMP cycle start
+  printf("JUMP %s\n", lbl_cycle_start);
+
+  // CYCLE END
+  printf("LABEL %s\n", lbl_cycle_end);
+
+  // Add the postfix
+  printf("CONCAT %s %s ", result_var, result_var);
+  cg_const_string(")");
+  printf("\n");
+
+  // END
+  printf(
+      "\n"
+      "PUSHS %s\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n",
+      result_var);
 }
 
 // ---------

@@ -221,6 +221,13 @@ void cg_list(ast_node_t* list_node);
  */
 void cg_list_index(ast_node_t* list_index_node);
 
+/**
+ * @brief Generates code for LIST to string conversion.
+ *
+ * Leaves the string at the top of the data stack.
+ */
+void cg_list_toStr(void);
+
 // =========
 // VARIABLES
 // =========
