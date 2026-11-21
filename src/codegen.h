@@ -49,7 +49,10 @@ typedef enum {
   LABEL_TOSTR_END,   ///< Label for built-in function toStr bool case end
   LABEL_TOSTR_TRUE,  ///< Label for built-in function toStr bool case
   // Member functions
-  LABEL_FLOOR_END  ///< Label for member function floor end
+  LABEL_FLOOR_END,  ///< Label for member function floor end
+  // Lists
+  LABEL_LIST_IDX_ERR,  ///< Label for LISTS reading IDX error
+  LABEL_LIST_IDX_OK    ///< Label for LISTS reading IDX ok
 } internal_label_t;
 
 // =======
@@ -209,6 +212,14 @@ void cg_member(ast_node_t* member_node);
  * @param list_node AST node of the LIST
  */
 void cg_list(ast_node_t* list_node);
+
+/**
+ * @brief Generates code for accessing a LIST value.
+ *
+ * Leaves the value at the top of the data stack.
+ * @param list_index_node AST node of the LIST
+ */
+void cg_list_index(ast_node_t* list_index_node);
 
 // =========
 // VARIABLES

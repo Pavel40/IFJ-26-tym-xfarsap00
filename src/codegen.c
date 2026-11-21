@@ -23,11 +23,11 @@
 // because they are special variables with no scope.
 #define VAR_NAME_RET "%ret"
 
-// TMP are for immediate use only.
-// There shouldn't be any other operation happening
+// TMP are for immediate use only. There shouldn't be any other operation happening
 // that could rewrite these values for a different operation.
 #define GV_TMP1 "GF@%tmp1"
 #define GV_TMP2 "GF@%tmp2"
+#define GV_TMP3 "GF@%tmp3"
 
 // FOR special variables
 #define VAR_NAME_FOR_END "%for_end"
@@ -101,8 +101,9 @@ void cg_start(ast_node_t* root) {
       "# [GLOBAL VARIABLES]\n"
       "DEFVAR %s\n"
       "DEFVAR %s\n"
+      "DEFVAR %s\n"
       "\n",
-      GV_TMP1, GV_TMP2);
+      GV_TMP1, GV_TMP2, GV_TMP3);
 
   // Get MAIN function name
   const char* main_name = NULL;
@@ -734,8 +735,13 @@ void cg_expression(ast_node_t* expr_node) {
       cg_member(expr_node);
       break;
     case AST_LIST:
+      // This case should be only called when the list is being initialized
       cg_list(expr_node);
       break;
+    case AST_LIST_INDEX: {
+      cg_list_index(expr_node);
+      break;
+    }
     default:
       error_exit(ERR_INTERNAL, "cg_expression: unsupported expression.");
       break;
@@ -1158,14 +1164,14 @@ void cg_list(ast_node_t* list_node) {
   // Evaluate every LIST item
   // These should be left on the top of the data stack
   ast_node_t* current_list_item = current_list.first;
-  while(current_list_item != NULL) {
+  while (current_list_item != NULL) {
     cg_expression(current_list_item);
     current_list_item = current_list_item->next;
   }
 
   // Create the LIST
   printf("NEWARRAY %s ", GV_TMP1);
-  cg_const_int(1+current_list.item_count);
+  cg_const_int(1 + current_list.item_count);
   printf("\n");
 
   int current_item_count = (int)current_list.item_count;
@@ -1178,18 +1184,79 @@ void cg_list(ast_node_t* list_node) {
   printf("\n");
 
   // POP every item and add into the LIST
-  for(int i = current_item_count; i > 0; i--) {
+  for (int i = current_item_count; i > 0; i--) {
     printf("POPS %s\n", GV_TMP2);
 
     printf("ARRAYSET %s ", GV_TMP1);
     cg_const_int(i);
     printf(" %s", GV_TMP2);
     printf("\n");
-
   }
 
   // Leave the ARRAY address on the data stack
   printf("PUSHS %s\n", GV_TMP1);
+}
+
+void cg_list_index(ast_node_t* list_index_node) {
+  list_index_t current_index = list_index_node->data.list_index;
+  const unsigned long current_index_id = new_id();
+
+  // Get the list and evaluate the index
+  cg_expression(current_index.list);
+  cg_expression(current_index.index);
+
+  // POP and save the list and the index (POP in reverse order)
+  printf("POPS %s\n", GV_TMP2);  // Index
+  printf("POPS %s\n", GV_TMP1);  // List
+
+  // INDEX >= 0 = !(INDEX < 0)
+  printf("LT %s %s ", GV_TMP3, GV_TMP2);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("NOT %s %s\n", GV_TMP3, GV_TMP3);
+
+  // JUMP to EXIT if not ok
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_LIST_IDX_ERR, current_index_id);
+  printf(" %s ", GV_TMP3);
+  cg_const_bool(true);
+  printf("\n");
+
+  // INDEX < LIST.SIZE
+  // Get the size from the first index
+  printf("ARRAYGET %s %s ", GV_TMP3, GV_TMP1);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("LT %s %s %s\n", GV_TMP3, GV_TMP2, GV_TMP3);
+
+  // Skip if ok
+  printf("JUMPIFEQ ");
+  cg_internal_label(LABEL_LIST_IDX_OK, current_index_id);
+  printf(" %s ", GV_TMP3);
+  cg_const_bool(true);
+  printf("\n");
+
+  // EXIT if not
+  cg_def_internal_label(LABEL_LIST_IDX_ERR, current_index_id);
+  printf("EXIT ");
+  cg_const_int(40);
+  printf("\n");
+
+  // Read
+  cg_def_internal_label(LABEL_LIST_IDX_OK, current_index_id);
+
+  // Skip the LIST length index
+  printf("ADD %s %s ", GV_TMP2, GV_TMP2);
+  cg_const_int(1);
+  printf("\n");
+
+  // Get the index item
+  printf(
+      "ARRAYGET %s %s %s\n"
+      "PUSHS %s\n",
+      GV_TMP3, GV_TMP1, GV_TMP2, GV_TMP3);
 }
 
 // ---------
@@ -1287,6 +1354,13 @@ void cg_internal_label(internal_label_t internal_label_type, unsigned long id) {
     // Member
     case LABEL_FLOOR_END:
       printf("floor_end$%lu", id);
+      break;
+    // Lists
+    case LABEL_LIST_IDX_ERR:
+      printf("list_index_err$%lu", id);
+      break;
+    case LABEL_LIST_IDX_OK:
+      printf("list_index_ok$%lu", id);
       break;
     default:
       error_exit(ERR_INTERNAL, "cg_internal_label: unsupported internal_label_type.");

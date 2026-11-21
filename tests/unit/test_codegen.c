@@ -141,6 +141,16 @@ Test(SUITE_NAME, internal_label_floor_end) {
   cr_assert_stdout_eq_str("floor_end$11");
 }
 
+Test(SUITE_NAME, internal_label_lists_idx_err) {
+  cg_internal_label(LABEL_LIST_IDX_ERR, 17);
+  cr_assert_stdout_eq_str("list_index_err$17");
+}
+
+Test(SUITE_NAME, internal_label_lists_idx_ok) {
+  cg_internal_label(LABEL_LIST_IDX_OK, 18);
+  cr_assert_stdout_eq_str("list_index_ok$18");
+}
+
 Test(SUITE_NAME, internal_label_wrong_enum, .exit_code = ERR_INTERNAL) { cg_internal_label(420, 24); }
 
 // ---------
