@@ -15,9 +15,7 @@
 
 typedef struct {
   lexer_t* lexer;
-  symtable_node_t* global_scope;
-  symtable_node_t* current_scope;
-  symbol_t* current_function;
+  symtable_node_t* symtable;
   ast_node_t* ast;
   token_t token;
   bool is_at_line_start;
@@ -31,11 +29,11 @@ static parser_t parser;
 // Rule declarations
 static bool program(void);
 static bool functions(void);
-static bool function(ast_node_t** out);
-static bool after_function_definition(ast_node_t** out);
+static bool function(void);
+static bool after_function_definition(void);
 static bool after_function(void);
 static bool import(void);
-static bool main(ast_node_t** out);
+static bool main(void);
 static bool optional_eol(void);
 static bool optional_fn_unit_type(void);
 static bool optional_data_type(void);
@@ -44,21 +42,21 @@ static bool fn_param(void);
 static bool fn_param_separator(void);
 static bool after_comma_fn_param(void);
 static bool data_type(void);
-static bool block(ast_node_t** out);
-static bool statements(ast_node_t* target_block);
+static bool block(void);
+static bool statements(void);
 static bool statement_line(void);
 static bool after_statement_semicolon(void);
-static bool statement_or_control_line(ast_node_t* target_block);
+static bool statement_or_control_line(void);
 static bool control_statement_line(void);
-static bool line_in_block(ast_node_t* target_block);
-static bool after_statement_in_block(ast_node_t* target_block);
-static bool statement(ast_node_t** out);
+static bool line_in_block(void);
+static bool after_statement_in_block(void);
+static bool statement(void);
 static bool return_expression(void);
 static bool after_statement_id(token_t id_token);
-static bool after_statement_line(ast_node_t* target_block);
+static bool after_statement_line(void);
 static bool fn_call(token_t id_token, token_t lparen_token);
 static bool assign_existing(void);
-static bool control_statement(ast_node_t** out);
+static bool control_statement(void);
 static bool if_then(void);
 static bool after_if_inline(void);
 static bool else_rule(void);
@@ -70,8 +68,6 @@ static bool after_for_do(void);
 static bool for_guard(void);
 
 static void next_token() {
-  // TODO: free string
-
   parser.is_at_line_start = CURR_TYPE == T_EOL || CURR_TYPE == T_INDENT || CURR_TYPE == T_DEDENT;
 
   if (stack_item_count(parser.read_tokens) > 0) {
@@ -79,6 +75,9 @@ static void next_token() {
     parser.token = *token;
     free(token);
   } else {
+    // TODO: free string
+    // if (CURR_TYPE == T_STRING_LIT || CURR_TYPE == T_ID || CURR_TYPE == T_INTERP_STRING)
+    // free(parser.token.value.string_value);
     parser.token = get_next_token(parser.lexer);
   }
 }
@@ -95,7 +94,7 @@ static void push_read_token(token_t token) {
 
 typedef bool (*is_valid_end_token_callback_t)(token_t);
 
-ast_node_t* parse_expression(is_valid_end_token_callback_t is_valid_end_token_callback) {
+static void parse_expression(is_valid_end_token_callback_t is_valid_end_token_callback) {
   // TODO: tady zavolam precedencni analyzu vyrazu
   // predam ji parser.lexer, parser.symtable, parser.read_tokens
   // v read_tokens budou uz prectene tokeny z lexeru, ktere ale jsou soucasti vyrazu. analyza je zpracuje drive, nez
@@ -136,9 +135,7 @@ void free_token(void* pointer) {
 
 void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   parser.lexer = lexer;
-  parser.global_scope = symtable_tree;
-  parser.current_scope = parser.global_scope;
-  parser.current_function = NULL;
+  parser.symtable = symtable_tree;
   parser.ast = ast;
 
   parser.is_at_line_start = true;
@@ -147,8 +144,6 @@ void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   stack_t* read_tokens = stack_init(free_token);
   if (read_tokens == NULL) error_exit(ERR_INTERNAL, "Stack allocation failed.");
   parser.read_tokens = read_tokens;
-
-  // TODO: on lexical error, lexer exits. symtable and ast does not get freed.
 
   bool result = false;
 
@@ -176,12 +171,8 @@ static bool program() {
 static bool functions() {
   // 2. <functions> -> <function> <after function>
 
-  ast_node_t* node = NULL;
-
-  bool result = function(&node);
+  bool result = function();
   if (!result) return false;
-
-  ast_program_append_fn(parser.ast, node);
 
   result = after_function();
   if (!result) return false;
@@ -189,91 +180,60 @@ static bool functions() {
   return true;
 }
 
-static bool function(ast_node_t** out) {
-  symtable_node_t* parent_scope = parser.current_scope;
-  symbol_t* parent_function = parser.current_function;
-
+static bool function(void) {
   // 3. <function> -> <main>
   if (CURR_TYPE == T_AT_MAIN) {
-    bool result = main(out);
+    bool result = main();
     return result;
   }
 
   // 4. <function> -> T_KW_DEF T_ID T_LPAREN <fn params> T_RPAREN <optional data type> T_ASSIGN <after function
   // definition>
   bool result = CURR_TYPE == T_KW_DEF;
-  if (!result) goto fail;
+  if (!result) return false;
   next_token();
 
-  if (CURR_TYPE != T_ID) goto fail;
-
-  char* id = parser.token.value.string_value;
-  symbol_t* symbol = symbol_lookup_add(parser.global_scope, id);
-  symbol->kind = FUNCTION;
-  symbol->is_function_defined = true;
-
-  symtable_node_t* scope = symtable_node_init(parser.global_scope);
-  parser.current_scope = scope;
-  parser.current_function = symbol;
-
+  if (CURR_TYPE != T_ID) return false;
   next_token();
 
-  if (CURR_TYPE != T_LPAREN) goto fail;
+  if (CURR_TYPE != T_LPAREN) return false;
   next_token();
 
   result = fn_params();
-  if (!result) goto fail;
+  if (!result) return false;
 
-  if (CURR_TYPE != T_RPAREN) goto fail;
+  if (CURR_TYPE != T_RPAREN) return false;
   next_token();
 
   result = optional_data_type();
-  if (!result) goto fail;
+  if (!result) return false;
 
-  if (CURR_TYPE != T_ASSIGN) goto fail;
+  if (CURR_TYPE != T_ASSIGN) return false;
   next_token();
 
-  ast_node_t* body = NULL;
+  result = after_function_definition();
+  if (!result) return false;
 
-  result = after_function_definition(&body);
-  if (!result) goto fail;
-
-  *out = ast_def_func(symbol, body);
-
-  parser.current_function = parent_function;
-  parser.current_scope = parent_scope;
   return true;
-
-fail:
-  parser.current_function = parent_function;
-  parser.current_scope = parent_scope;
-  return false;
 }
 
 bool expr_end_at_eol(token_t token) { return token.type == T_EOL; }
 
-static bool after_function_definition(ast_node_t** out) {
+static bool after_function_definition(void) {
   // 5. <after function definition> -> T_EOL <block>
   if (CURR_TYPE == T_EOL) {
     next_token();
-    return block(out);
+    return block();
   }
 
   // 6. <after function definition> -> <expression> T_EOL
   push_read_token(parser.token);
-  ast_node_t* expression = parse_expression(expr_end_at_eol);
+  parse_expression(expr_end_at_eol);
   next_token();
 
   if (CURR_TYPE != T_EOL) return false;
   next_token();
 
-  ast_node_t* block = ast_block(parser.current_scope);
-  if (block == NULL) error_exit(ERR_INTERNAL, "Alloc failed.");
-  ast_node_t* stmnt = ast_expr_stmt(expression);
-  if (stmnt == NULL) error_exit(ERR_INTERNAL, "Alloc failed.");
-  if (!ast_block_append_stmt(block, stmnt)) error_exit(ERR_INTERNAL, "Alloc failed.");
-
-  *out = block;
   return true;
 }
 
@@ -307,100 +267,36 @@ static bool import() {
   return true;
 }
 
-static bool main(ast_node_t** out) {
+static bool main(void) {
   // 10. <main> -> T_AT_MAIN <optional eol> T_KW_DEF T_ID T_LPAREN T_RPAREN <optional fn unit type> T_ASSIGN
   // <after function definition>
-  symbol_t* parent_function = parser.current_function;
-  symtable_node_t* parent_scope = parser.current_scope;
-
-  symtable_node_t* scope = symtable_node_init(parser.global_scope);
-  if (scope == NULL) {
-    error_exit(ERR_INTERNAL, "Scope allocation failed.");
-  }
-  parser.current_scope = scope;
-
-  if (CURR_TYPE != T_AT_MAIN) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (CURR_TYPE != T_AT_MAIN) return false;
   next_token();
 
   bool result = optional_eol();
-  if (!result) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (!result) return false;
 
-  if (CURR_TYPE != T_KW_DEF) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (CURR_TYPE != T_KW_DEF) return false;
   next_token();
 
-  if (CURR_TYPE != T_ID) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
-  char* id = parser.token.value.string_value;
-
-  symbol_t* symbol = symbol_lookup_add(parser.global_scope, id);
-  if (symbol == NULL) {
-    error_exit(ERR_INTERNAL, "Symbol allocation failed.");
-  }
-  symbol->is_function_defined = true;
-  symbol->is_main_function = true;
-  symbol->kind = FUNCTION;
-  symbol->type = UNIT;
-
-  parser.current_function = symbol;
-
+  if (CURR_TYPE != T_ID) return false;
   next_token();
 
-  if (CURR_TYPE != T_LPAREN) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (CURR_TYPE != T_LPAREN) return false;
   next_token();
 
-  if (CURR_TYPE != T_RPAREN) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (CURR_TYPE != T_RPAREN) return false;
   next_token();
 
   result = optional_fn_unit_type();
-  if (!result) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (!result) return false;
 
-  if (CURR_TYPE != T_ASSIGN) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
+  if (CURR_TYPE != T_ASSIGN) return false;
   next_token();
 
-  ast_node_t* body = NULL;
+  result = after_function_definition();
+  if (!result) return false;
 
-  result = after_function_definition(&body);
-  if (!result) {
-    parser.current_function = parent_function;
-    parser.current_scope = parent_scope;
-    return false;
-  }
-
-  *out = ast_def_func(symbol, body);
-
-  parser.current_function = parent_function;
-  parser.current_scope = parent_scope;
   return true;
 }
 
@@ -449,10 +345,9 @@ static bool fn_params() {
   return true;
 }
 
-static bool fn_param() {
+static bool fn_param(void) {
   // 19. <fn param> -> T_ID T_COLON <data type> <fn param separator>
   if (CURR_TYPE != T_ID) return false;
-  char* id = parser.token.value.string_value;
   next_token();
 
   if (CURR_TYPE != T_COLON) return false;
@@ -536,30 +431,27 @@ static bool data_type() {
   return false;
 }
 
-static bool block(ast_node_t** out) {
-  ast_node_t* block = ast_block(parser.current_scope);
-
+static bool block(void) {
   // 30. <block> -> T_INDENT <statements> T_DEDENT
   if (CURR_TYPE != T_INDENT) return false;
   next_token();
 
-  bool result = statements(block);
+  bool result = statements();
   if (!result) return false;
 
   if (CURR_TYPE != T_DEDENT) return false;
   next_token();
 
-  *out = block;
   return true;
 }
 
-static bool statements(ast_node_t* target_block) {
+static bool statements(void) {
   // 31. <statements> -> <line in block> <after statement line>
   if (is_statement_start()) {
-    bool result = line_in_block(target_block);
+    bool result = line_in_block();
     if (!result) return false;
 
-    result = after_statement_line(target_block);
+    result = after_statement_line();
     if (!result) return false;
 
     return true;
@@ -571,7 +463,7 @@ static bool statements(ast_node_t* target_block) {
     bool result = control_statement_line();
     if (!result) return false;
 
-    result = after_statement_line(target_block);
+    result = after_statement_line();
     if (!result) return false;
 
     return true;
@@ -583,8 +475,7 @@ static bool statements(ast_node_t* target_block) {
 static bool statement_line() {
   // 33. <statement line> -> <statement> <after statement semicolon>
   if (is_statement_start()) {
-    ast_node_t* node = NULL;
-    bool result = statement(&node);
+    bool result = statement();
     if (!result) return false;
 
     result = after_statement_semicolon();
@@ -606,10 +497,10 @@ static bool after_statement_semicolon() {
   return true;
 }
 
-static bool statement_or_control_line(ast_node_t* target_block) {
+static bool statement_or_control_line(void) {
   // 36. <statement or control line> -> <line in block>
   if (is_statement_start()) {
-    return line_in_block(target_block);
+    return line_in_block();
   }
 
   // 37. <statement or control line> -> <control statement line>
@@ -623,20 +514,18 @@ static bool statement_or_control_line(ast_node_t* target_block) {
 static bool control_statement_line() {
   // 38. <control statement line> -> <control statement>
   if (is_control_statement_start()) {
-    ast_node_t* node = NULL;
-    return control_statement(&node);
+    return control_statement();
   }
   return false;
 }
 
-static bool line_in_block(ast_node_t* target_block) {
+static bool line_in_block(void) {
   // 39. <line in block> -> <statement> <after statement in block>
   if (is_statement_start()) {
-    ast_node_t* node = NULL;
-    bool result = statement(&node);
+    bool result = statement();
     if (!result) return false;
 
-    result = after_statement_in_block(target_block);
+    result = after_statement_in_block();
     if (!result) return false;
 
     return true;
@@ -644,7 +533,7 @@ static bool line_in_block(ast_node_t* target_block) {
   return false;
 }
 
-static bool after_statement_in_block(ast_node_t* target_block) {
+static bool after_statement_in_block(void) {
   // 40. <after statement in block> -> T_EOL
   if (CURR_TYPE == T_EOL) {
     next_token();
@@ -655,7 +544,7 @@ static bool after_statement_in_block(ast_node_t* target_block) {
   if (CURR_TYPE == T_SEMICOLON) {
     next_token();
 
-    bool result = statement_or_control_line(target_block);
+    bool result = statement_or_control_line();
     if (!result) return false;
 
     return true;
@@ -668,7 +557,7 @@ bool expr_end_at_statement(token_t token) {
   return token.type == T_SEMICOLON || token.type == T_EOL || token.type == T_KW_ELSE;
 }
 
-static bool statement(ast_node_t** out) {
+static bool statement(void) {
   // 42. <statement> -> T_KW_RETURN <return expression>
   if (CURR_TYPE == T_KW_RETURN) {
     next_token();
@@ -683,7 +572,7 @@ static bool statement(ast_node_t** out) {
       CURR_TYPE == T_KW_TRUE || CURR_TYPE == T_KW_FALSE || CURR_TYPE == T_KW_LIST || CURR_TYPE == T_INTERP_STRING ||
       (!parser.is_at_line_start && (CURR_TYPE == T_PLUS || CURR_TYPE == T_MINUS || CURR_TYPE == T_NOT))) {
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    parse_expression(expr_end_at_statement);
     next_token();
 
     return true;
@@ -710,7 +599,7 @@ static bool statement(ast_node_t** out) {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    parse_expression(expr_end_at_statement);
     next_token();
 
     return true;
@@ -730,7 +619,7 @@ static bool statement(ast_node_t** out) {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    parse_expression(expr_end_at_statement);
     next_token();
 
     return true;
@@ -747,7 +636,7 @@ static bool return_expression() {
 
   // 44. <return expression> -> <expression>
   push_read_token(parser.token);
-  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  parse_expression(expr_end_at_statement);
   next_token();
 
   return true;
@@ -762,7 +651,7 @@ static bool after_statement_id(token_t id_token) {
       CURR_TYPE == T_AND || CURR_TYPE == T_OR || CURR_TYPE == T_DOT || CURR_TYPE == T_PLUS_PLUS) {
     push_read_token(parser.token);
     push_read_token(id_token);
-    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    parse_expression(expr_end_at_statement);
     next_token();
 
     return true;
@@ -787,7 +676,7 @@ static bool after_statement_id(token_t id_token) {
   if (CURR_TYPE == T_EOL || CURR_TYPE == T_SEMICOLON || CURR_TYPE == T_KW_ELSE) {
     push_read_token(parser.token);
     push_read_token(id_token);
-    ast_node_t* expression = parse_expression(expr_end_at_statement);
+    parse_expression(expr_end_at_statement);
     next_token();
     return true;
   }
@@ -795,10 +684,10 @@ static bool after_statement_id(token_t id_token) {
   return false;
 }
 
-static bool after_statement_line(ast_node_t* target_block) {
+static bool after_statement_line(void) {
   // 52. <after statement line> -> <statements>
   if (is_statement_start() || is_control_statement_start()) {
-    return statements(target_block);
+    return statements();
   }
 
   // 51. <after statement line> -> ε
@@ -813,7 +702,7 @@ static bool fn_call(token_t id_token, token_t lparen_token) {
   // Předání včetně T_ID a otevírací T_LPAREN.
   push_read_token(lparen_token);
   push_read_token(id_token);
-  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  parse_expression(expr_end_at_statement);
   next_token();
   return true;
 }
@@ -824,7 +713,7 @@ static bool assign_existing() {
   next_token();
 
   push_read_token(parser.token);
-  ast_node_t* expression = parse_expression(expr_end_at_statement);
+  parse_expression(expr_end_at_statement);
   next_token();
 
   return true;
@@ -833,13 +722,13 @@ static bool assign_existing() {
 bool expr_end_at_do(token_t token) { return token.type == T_KW_DO; }
 bool expr_end_at_then(token_t token) { return token.type == T_KW_THEN; }
 
-static bool control_statement(ast_node_t** out) {
+static bool control_statement(void) {
   // 57. <control statement> -> T_KW_WHILE <expression> T_KW_DO T_EOL <block>
   if (CURR_TYPE == T_KW_WHILE) {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_do);
+    parse_expression(expr_end_at_do);
     next_token();
 
     if (CURR_TYPE != T_KW_DO) return false;
@@ -848,10 +737,7 @@ static bool control_statement(ast_node_t** out) {
     if (CURR_TYPE != T_EOL) return false;
     next_token();
 
-    ast_node_t* body = NULL;
-    bool result = block(&body);
-    ast_free(body);
-    return result;
+    return block();
   }
 
   // 58. <control statement> -> T_KW_IF <expression> T_KW_THEN <if then> <else>
@@ -859,7 +745,7 @@ static bool control_statement(ast_node_t** out) {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_then);
+    parse_expression(expr_end_at_then);
     next_token();
 
     if (CURR_TYPE != T_KW_THEN) return false;
@@ -884,10 +770,7 @@ static bool if_then() {
   // 59. <if then> -> T_EOL <block>
   if (CURR_TYPE == T_EOL) {
     next_token();
-    ast_node_t* body = NULL;
-    bool result = block(&body);
-    ast_free(body);
-    return result;
+    return block();
   }
 
   // 60. <if then> -> <statement line> <after if inline>
@@ -932,10 +815,7 @@ static bool after_else() {
   // 65. <after else> -> T_EOL <block>
   if (CURR_TYPE == T_EOL) {
     next_token();
-    ast_node_t* body = NULL;
-    bool result = block(&body);
-    ast_free(body);
-    return result;
+    return block();
   }
 
   // 66. <after else> -> <statement line> T_EOL
@@ -954,7 +834,7 @@ static bool after_else() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_then);
+    parse_expression(expr_end_at_then);
     next_token();
 
     if (CURR_TYPE != T_KW_THEN) return false;
@@ -988,7 +868,7 @@ static bool for_header() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_for_limit);
+    parse_expression(expr_end_at_for_limit);
     next_token();
 
     bool result = for_limit();
@@ -1015,7 +895,7 @@ static bool for_header() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_for_limit_multiline);
+    parse_expression(expr_end_at_for_limit_multiline);
     next_token();
 
     bool result = for_limit();
@@ -1052,7 +932,7 @@ static bool for_limit() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_for_step);
+    parse_expression(expr_end_at_for_step);
     next_token();
 
     return for_step();
@@ -1063,7 +943,7 @@ static bool for_limit() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_do_eol);
+    parse_expression(expr_end_at_do_eol);
     next_token();
 
     return true;
@@ -1079,7 +959,7 @@ static bool for_step() {
     next_token();
 
     push_read_token(parser.token);
-    ast_node_t* expression = parse_expression(expr_end_at_do_eol);
+    parse_expression(expr_end_at_do_eol);
     next_token();
 
     return true;
@@ -1093,18 +973,12 @@ static bool after_for_do() {
   // 76. <after for do> -> T_EOL <block>
   if (CURR_TYPE == T_EOL) {
     next_token();
-    ast_node_t* body = NULL;
-    bool result = block(&body);
-    ast_free(body);
-    return result;
+    return block();
   }
 
   // 77. <after for do> -> <line in block>
   if (is_statement_start()) {
-    ast_node_t* body = ast_block(parser.current_scope);
-    bool result = line_in_block(body);
-    ast_free(body);
-    return result;
+    return line_in_block();
   }
 
   return false;
