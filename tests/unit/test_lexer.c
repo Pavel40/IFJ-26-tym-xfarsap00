@@ -1326,6 +1326,47 @@ Test(lexer_comments, block_comment_after_multiline_block_comment) {
   finish_lexer(&lx);
 }
 
+// A continuation line inside brackets is indented more than the start of its statement.
+Test(lexer_layout, bracket_continuation_indented) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(1,\n  2)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_int(&lx, 2);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A closing bracket on its own line is not checked for the indentation.
+Test(lexer_layout, closing_bracket_on_its_own_line) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(\n  1,\n)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// An empty line and a comment line inside brackets are ignored.
+Test(lexer_layout, empty_and_comment_line_inside_brackets) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(1,\n\n  // c\n  2)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_int(&lx, 2);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 /* ------------------------------------------------------------------ */
 /* Indentation and newlines                                           */
 /* ------------------------------------------------------------------ */
@@ -1499,7 +1540,7 @@ Test(lexer_layout, call_then_newline_then_identifier) {
 // A newline inside brackets is ignored.
 Test(lexer_layout, newline_inside_list_brackets) {
   lexer_t lx;
-  setup_lexer(&lx, "[1,\n2]");
+  setup_lexer(&lx, "[1,\n  2]");
   expect_tok(&lx, T_LBRACKET);
   expect_int(&lx, 1);
   expect_tok(&lx, T_COMMA);
@@ -1512,7 +1553,7 @@ Test(lexer_layout, newline_inside_list_brackets) {
 // Newlines inside nested parentheses are ignored.
 Test(lexer_layout, newlines_inside_nested_parens) {
   lexer_t lx;
-  setup_lexer(&lx, "f(g(a,\nb),\nc)");
+  setup_lexer(&lx, "f(g(a,\n  b),\n  c)");
   expect_text(&lx, T_ID, "f");
   expect_tok(&lx, T_LPAREN);
   expect_text(&lx, T_ID, "g");
@@ -2161,6 +2202,16 @@ Test(lexer_errors, unterminated_multiline_string_abc, .exit_code = ERR_LEX) { le
 Test(lexer_errors, multiline_string_two_closing_quotes, .exit_code = ERR_LEX) { lex_error("\"\"\"a\"\""); }
 // AI-END 1
 
+Test(lexer_errors, bracket_continuation_same_indent, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n  2)"); }
+
+Test(lexer_errors, bracket_continuation_less_indent, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n2)"); }
+
+Test(lexer_errors, bracket_continuation_not_indented, .exit_code = ERR_LEX) { lex_error("f(1,\n2)"); }
+
+Test(lexer_errors, bracket_continuation_tab, .exit_code = ERR_LEX) { lex_error("f(1,\n\t2)"); }
+
+Test(lexer_errors, bracket_continuation_tab_after_spaces, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n\t  2)"); }
+
 /* ---------- newline_before ---------- */
 // AI-BEGIN 2
 // AI tool and model: <claude,sonnet5.5>
@@ -2228,7 +2279,7 @@ static void check_newline_before(const char* text, const bool* expected, size_t 
 Test(lexer_newline_before, bracket_list_marks_second_int) {
   // LBRACKET, INT 1, COMMA, INT 2, RBRACKET, EOL, EOF
   const bool expected[] = {false, false, false, true, false, false, false};
-  check_newline_before("[1,\n2]", expected, sizeof(expected) / sizeof(expected[0]));
+  check_newline_before("[1,\n  2]", expected, sizeof(expected) / sizeof(expected[0]));
 }
 
 // Newline and indentation inside parentheses: only ID b has newline_before.

@@ -595,7 +595,7 @@ static int skip_whitespace_and_comments(lexer_t* lexer, int* line, int* column) 
     *column = lexer->column + 1;
     int c = get_char(lexer);
 
-    if (c == '\t' && lexer->line_empty) {
+    if (c == '\t' && (lexer->line_empty || only_spaces)) {
       lexer->saw_tab = true;
     }
 
@@ -875,6 +875,17 @@ token_t get_next_token(lexer_t* lexer) {
       lexer->bracket_depth++;
     } else if ((token.type == T_RPAREN || token.type == T_RBRACKET) && lexer->bracket_depth > 0) {
       lexer->bracket_depth--;
+    }
+
+    // Next line inside brackets: no tab and indented more than the statement (a lone ')' is fine).
+    if (token.newline_before) {
+      if (lexer->saw_tab) {
+        lex_error(token.line, token.column, "Tabs are not allowed in indentation");
+      }
+      bool closes_bracket = (token.type == T_RPAREN || token.type == T_RBRACKET);
+      if (!closes_bracket && lexer->line_indent <= lexer->indent_stack[lexer->indent_top]) {
+        lex_error(token.line, token.column, "A line inside brackets must be indented more than the start of its statement");
+      }
     }
 
     // Check indentation only at the start of a line.
