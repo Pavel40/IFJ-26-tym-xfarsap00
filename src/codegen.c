@@ -7,6 +7,7 @@
 
 #include "codegen.h"
 
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -134,6 +135,7 @@ void cg_start(ast_node_t* root) {
   cg_def_builtin_ord();
   cg_def_builtin_subStr();
   cg_list_toStr();
+  cg_list_slice();
 
   // PROGRAM FUNCTIONS GENERATION
   printf("# [PROGRAM FUNCTIONS]\n");
@@ -1172,6 +1174,93 @@ void cg_member(ast_node_t* member_node) {
           "PUSHS %s\n",
           GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
       break;
+    // LISTS
+    // case AST_MEMBER_HEAD:
+      // TODO Head accesses the 0 index
+      // break;
+    case AST_MEMBER_TAIL: {
+      // Use slice with 1 to INF
+      const unsigned long label_id = new_id();
+
+      printf("POPS %s\n", GV_TMP1);
+
+      // Get the LIST size
+      printf("ARRAYGET %s %s ", GV_TMP2, GV_TMP1);
+      cg_const_int(0);
+      printf("\n");
+
+      // Exit with error if the LIST size is 0
+      printf("JUMPIFNEQ ");
+      cg_internal_label(LABEL_LIST_IDX_OK, label_id);
+      printf(" %s ", GV_TMP2);
+      cg_const_int(0);
+      printf("\n");
+
+      printf("EXIT ");
+      cg_const_int(40);
+      printf("\n");
+
+      // Otherwise continue to slice
+      cg_def_internal_label(LABEL_LIST_IDX_OK, label_id);
+
+      // PUSH List
+      printf("PUSHS %s\n", GV_TMP1);
+
+      // PUSH From
+      printf("PUSHS ");
+      cg_const_int(1);
+      printf("\n");
+
+      // PUSH Until
+      printf("PUSHS ");
+      cg_const_int(LLONG_MAX);
+      printf("\n");
+
+      // Call slice
+      printf(
+            "CREATEFRAME\n"
+            "CALL $list_slice\n");
+      break;
+    }
+    case AST_MEMBER_SLICE:
+      // Evaluate From and Until
+      cg_expression(current_member.arguments);
+      cg_expression(current_member.arguments->next);
+      printf(
+            "CREATEFRAME\n"
+            "CALL $list_slice\n");
+      break;
+    case AST_MEMBER_DROP:
+      // AI-BEGIN
+      // [AI generated] Claude Opus 5.5
+      // Prompt: "How do I pass infinity as 'until' in drop?"
+      // NOTE: Minor commentary and visual changes were applied
+      // from = argument
+      cg_expression(current_member.arguments);
+
+      // until = "infinity", the subroutine clamps it to the list length
+      printf("PUSHS ");
+      cg_const_int(LLONG_MAX);
+      printf("\n");
+
+      printf(
+          "CREATEFRAME\n"
+          "CALL $list_slice\n");
+      break;
+      // AI-END
+    case AST_MEMBER_TAKE:
+      // Use the slice function with From=0...
+      printf("PUSHS ");
+      cg_const_int(0);
+      printf("\n");
+
+      // ...and until=argument
+      cg_expression(current_member.arguments);
+
+      printf(
+            "CREATEFRAME\n"
+            "CALL $list_slice\n");
+      break;
     default:
       error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
       break;
@@ -1476,6 +1565,163 @@ void cg_list_toStr(void) {
       "RETURN\n"
       "\n",
       result_var);
+}
+
+void cg_list_slice(void) {
+  // LABELS
+  const char* lbl_from_ok = "$list_slice$from_ok";
+  const char* lbl_until_ok = "$list_slice$until_ok";
+  const char* lbl_new_len_ok = "$list_slice$new_len";
+  const char* lbl_cycle_start = "$list_slice$cycle_start";
+  const char* lbl_cycle_end = "$list_slice$cycle_end";
+
+  // VARS
+  const char* result = "LF@$list_slice_result";
+  const char* list = "LF@$list_slice_list";
+  const char* list_len = "LF@$list_slice_len";
+  const char* list_from = "LF@$list_slice_from";
+  const char* list_until = "LF@$list_slice_until";
+  const char* new_list_len = "LF@$list_slice_new_len";
+  const char* list_i = "LF@$list_i";
+  const char* current_item = "LF@$list_current_item";
+  const char* list_bool = "LF@$list_slice_bool";
+
+  printf(
+      "## [BUILT-IN FUNCTION $list_slice]\n"
+      "LABEL $list_slice\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n",
+      result, list, list_len, list_from, list_until, new_list_len, list_i, current_item, list_bool);
+
+  // POP List, From and Until
+  printf("POPS %s\n", list_until);
+  printf("POPS %s\n", list_from);
+  printf("POPS %s\n", list);
+
+  // Get length
+  printf("ARRAYGET %s %s ", list_len, list);
+  cg_const_int(0);
+  printf("\n");
+
+  // Check From
+  printf("LT %s %s ", list_bool, list_from);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("JUMPIFNEQ %s %s ", lbl_from_ok, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  printf("MOVE %s ", list_from);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_from_ok);
+
+  // Check Until
+  printf("GT %s %s %s\n", list_bool, list_until, list_len);
+
+  printf("JUMPIFNEQ %s %s ", lbl_until_ok, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  printf("MOVE %s %s\n", list_until, list_len);
+
+  printf("LABEL %s\n", lbl_until_ok);
+
+  // Calculate new len and add it (and add 1 to then len for len index)
+  printf("SUB %s %s %s\n", new_list_len, list_until, list_from);
+
+  // Zero the new len if it is negative
+  printf("LT %s %s ", list_bool, new_list_len);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("JUMPIFNEQ %s %s ", lbl_new_len_ok, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  printf("MOVE %s ", new_list_len);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_new_len_ok);
+
+  // Just for array creation...
+  printf("ADD %s %s ", new_list_len, new_list_len);
+  cg_const_int(1);
+  printf("\n");
+
+  // Create new array and add its length
+  printf("NEWARRAY %s %s\n", result, new_list_len);
+
+  // ...now rever it...
+  printf("SUB %s %s ", new_list_len, new_list_len);
+  cg_const_int(1);
+  printf("\n");
+
+  // Add the length as a first item
+  printf("ARRAYSET %s ", result);
+  cg_const_int(0);
+  printf(" %s\n", new_list_len);
+
+  // Add 1 to from because of the first index containing length
+  printf("ADD %s %s ", list_from, list_from);
+  cg_const_int(1);
+  printf("\n");
+
+  // Prepare the control value
+  printf("MOVE %s ", list_i);
+  cg_const_int(1);
+  printf("\n");
+
+  // CYCLE
+  printf("LABEL %s\n", lbl_cycle_start);
+
+  // Check condition (from <= until) = !(from > until)
+  printf(
+        "GT %s %s %s\n"
+        "NOT %s %s\n",
+        list_bool, list_from, list_until, list_bool, list_bool);
+
+  printf("JUMPIFNEQ %s %s ", lbl_cycle_end, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  // Move the item to the other list
+  printf("ARRAYGET %s %s %s\n", current_item, list, list_from);
+  printf("ARRAYSET %s %s %s\n", result, list_i, current_item);
+
+  // Move to the next
+  printf("ADD %s %s ", list_i, list_i);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("ADD %s %s ", list_from, list_from);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("JUMP %s\n", lbl_cycle_start);
+
+  printf("LABEL %s\n", lbl_cycle_end);
+
+  // END
+  printf(
+      "\n"
+      "PUSHS %s\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n",
+      result);
 }
 
 // ---------

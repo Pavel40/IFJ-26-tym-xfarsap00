@@ -228,6 +228,13 @@ void cg_list_index(ast_node_t* list_index_node);
  */
 void cg_list_toStr(void);
 
+/**
+ * @brief Generates code for LIST slice.
+ *
+ * Leaves the newly sliced LIST at the top of the data stack.
+ */
+void cg_list_slice(void);
+
 // =========
 // VARIABLES
 // =========
