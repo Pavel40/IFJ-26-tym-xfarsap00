@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "error.h"
+#include "expr_parser.h"
 #include "stack.h"
 
 typedef struct {
@@ -119,12 +120,8 @@ static void push_read_token(token_t token) {
 typedef bool (*is_valid_end_token_callback_t)(token_t);
 
 static ast_node_t* parse_expression(is_valid_end_token_callback_t is_valid_end_token_callback) {
-  // TODO: tady zavolam precedencni analyzu vyrazu
-  // predam ji parser.lexer, parser.symtable, parser.read_tokens
-  // v read_tokens budou uz prectene tokeny z lexeru, ktere ale jsou soucasti vyrazu. analyza je zpracuje drive, nez
-  // zacne cist z lexeru.
-  // precedencni analyza vrati koncovy token, ktery preda zpet zase pres predany parser.read_tokens.
-  return ast_lit_bool(true);
+  ast_node_t* expression = parse_expr(parser.lexer, parser.curr_scope, parser.read_tokens, is_valid_end_token_callback);
+  return expression;
 }
 
 static bool is_statement_start() {
