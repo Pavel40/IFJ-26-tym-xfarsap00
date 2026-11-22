@@ -1,0 +1,520 @@
+// IFJ26 compiler
+/**
+ * @file expr_parser.c
+ * @brief Implementation of precedential analysis for expressions
+ * @author Dominik Vattai (xvattad00)
+ */
+
+#include "expr_parser.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include "ast.h"
+#include "error.h"
+#include "lexer.h"
+#include "stack.h"
+#include "symtable.h"
+
+/**
+ * @brief Enum for types of symbols in precedence table and items to be pushed to PA stack
+ */
+typedef enum {
+  PLUS,  ///  TERMINALS  ↓
+  MINUS,
+  MULTIPLY,
+  DIVIDE,
+  LT,
+  LTE,
+  GT,
+  GTE,
+  EQ,
+  NEQ,
+  UN_MINUS,
+  L_PAREN,
+  R_PAREN,
+  ID,
+  ENDING_SYM,    ///____________ ↑
+  NON_TERMINAL,  /// 'E'
+  HANDLE_MARKER  /// '<'
+} pa_item_type_t;
+
+/**
+ * Handle symbols type
+ */
+typedef enum {
+  HANDLE_START,  //  '<'
+  HANDLE_END,    //  '>'
+  HANDLE_EQUAL,  //  '='
+  EMPTY          //  ' ' Empty cell in table, error in syntax
+} pa_handle_type_t;
+
+//______________________________________________________________________
+// PRECEDENTIAL ANALYSIS TABLE
+//______________________________________________________________________
+
+#define S HANDLE_START
+#define E HANDLE_END
+#define Q HANDLE_EQUAL
+#define X EMPTY
+
+static const pa_handle_type_t table[ENDING_SYM + 1][ENDING_SYM + 1] = {
+    /*              +  -  *  /  <  <= >  >= == != U- (  )  id $  */
+    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
+    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
+    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
+    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
+    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
+    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
+    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
+    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
+    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
+    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
+    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
+    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, X},
+    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
+    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
+    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, X},
+};
+
+#undef S
+#undef E
+#undef Q
+#undef X
+
+/**
+ * Precedential analysis stack item structure
+ */
+typedef struct {
+  pa_item_type_t type;  // Type of the item
+  ast_node_t* node;     // Pointer to item's node , if item is a Nonterminal(E)
+} pa_stack_item_t;
+
+static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) {
+  switch (current.type) {
+    case T_PLUS: {
+      return PLUS;
+    }
+    case T_MINUS: {
+      if (previous == ID || previous == R_PAREN) {
+        return MINUS;
+      }
+      return UN_MINUS;
+    }
+    case T_MUL: {
+      return MULTIPLY;
+    }
+    case T_DIV: {
+      return DIVIDE;
+    }
+    case T_LT: {
+      return LT;
+    }
+    case T_LTE: {
+      return LTE;
+    }
+    case T_GT: {
+      return GT;
+    }
+    case T_GTE: {
+      return GTE;
+    }
+    case T_EQ: {
+      return EQ;
+    }
+    case T_NEQ: {
+      return NEQ;
+    }
+    case T_LPAREN: {
+      return L_PAREN;
+    }
+    case T_RPAREN: {
+      return R_PAREN;
+    }
+    case T_ID:
+    case T_INT_LIT:
+    case T_DOUBLE_LIT:
+    case T_STRING_LIT:
+      // case T_INTERP_STRING:
+      // case T_KW_TRUE:
+      // case T_KW_FALSE:
+      {
+        return ID;
+      }
+    default:  // TODO extensions cases
+    {
+      return ENDING_SYM;
+    }
+  }
+}
+
+// Translates PA operator symbol to AST binary operator type
+static ast_operator_t translate_operator(pa_item_type_t type) {
+  switch (type) {
+    case PLUS:
+      return AST_OP_ADD;
+    case MINUS:
+      return AST_OP_SUB;
+    case MULTIPLY:
+      return AST_OP_MUL;
+    case DIVIDE:
+      return AST_OP_DIV;
+    case LT:
+      return AST_OP_LT;
+    case LTE:
+      return AST_OP_LTE;
+    case GT:
+      return AST_OP_GT;
+    case GTE:
+      return AST_OP_GTE;
+    case EQ:
+      return AST_OP_EQ;
+    case NEQ:
+      return AST_OP_NEQ;
+    default:
+      error_exit(ERR_SYNTAX, "Syntax error: invalid binary operator in expression");
+      return AST_OP_ADD;  // Error exit never returns anything, just to satisfy -Wreturn-type
+  }
+}
+
+// Pushes item to the pa_stack, allocates memory for item
+static bool pa_stack_push_item(stack_t* stack, pa_item_type_t type, ast_node_t* node) {
+  pa_stack_item_t* item = malloc(sizeof(pa_stack_item_t));
+
+  if (item == NULL) {
+    return false;
+  }
+
+  item->type = type;
+  item->node = node;
+
+  if (!stack_push(stack, item)) {
+    free(item);
+    return false;
+  }
+  return true;
+}
+
+// callback function passed to stack_init
+static void pa_stack_free_item(void* param) {
+  if (param == NULL) {
+    return;
+  }
+
+  pa_stack_item_t* item = (pa_stack_item_t*)param;
+
+  ast_free(item->node);
+  free(item);
+}
+
+// Searches for top-most terminal, skips E or Handle signs
+static pa_stack_item_t* find_latest_terminal(stack_t* stack) {
+  // get top from PA stack
+  stack_item_t* current = stack->top;
+
+  while (current != NULL) {
+    // change type to PA stack item
+    pa_stack_item_t* item = (pa_stack_item_t*)current->data;
+
+    // check for terminal
+    if (item->type <= ENDING_SYM) {
+      return item;
+    }
+
+    // if no terminal, check next item down in stack
+    current = current->next;
+  }
+
+  error_exit(ERR_INTERNAL, "PA stack does not include any terminals, something's wrong");
+  return NULL;  // Error exit never returns anything, just to satisfy -Wreturn-type
+}
+
+static bool insert_handle_start(stack_t* stack) {
+  pa_stack_item_t* top_item = (pa_stack_item_t*)stack_top(stack);
+  pa_stack_item_t* popped_item_data = NULL;
+
+  if (top_item->type > ENDING_SYM) {
+    // pops top item in stack
+    popped_item_data = stack_pop(stack);
+  }
+
+  if (!pa_stack_push_item(stack, HANDLE_MARKER, NULL)) {
+    error_exit(ERR_INTERNAL, "Allocation failure in stack");
+  }
+
+  if (popped_item_data != NULL) {
+    if (!stack_push(stack, popped_item_data)) {
+      error_exit(ERR_INTERNAL, "Allocation failure in stack");
+    }
+  }
+  return true;
+}
+
+static token_t get_current_token(stack_t* token_stack, lexer_t* lexer) {
+  if (stack_top(token_stack) != NULL) {
+    token_t* input_pointer = stack_pop(token_stack);
+    // creating copy
+    token_t input = *input_pointer;
+    free(input_pointer);
+    return input;
+  }
+
+  token_t input = get_next_token(lexer);
+  return input;
+}
+
+static void reduce(stack_t* stack) {
+  pa_stack_item_t* reduction_arr[] = {NULL, NULL, NULL};
+  pa_stack_item_t* item;
+  int items_popped;
+
+  // SCAN items
+  for (items_popped = 0; items_popped <= 3; items_popped++) {
+    item = stack_pop(stack);
+    if (item->type == HANDLE_MARKER) {
+      free(item);
+      break;
+    }
+
+    // If 4th item is not handle mark -> Syntax error
+
+    if (items_popped == 3) {
+      // maybe do some check for in which line ? if possible
+      error_exit(ERR_SYNTAX, "Syntax error: Not a valid expression");
+    }
+    reduction_arr[items_popped] = item;
+  }
+
+  //_________________________________________________________________
+  // RULE CHECKS
+  //_________________________________________________________________
+
+  // E -> id
+  if (items_popped == 1 && reduction_arr[0]->type == ID) {
+    reduction_arr[0]->type = NON_TERMINAL;
+    if (!stack_push(stack, reduction_arr[0])) {
+      error_exit(ERR_INTERNAL, "Stack push allocation fail");
+    }
+  }
+
+  //  E -> UN-E
+  else if (items_popped == 2 && reduction_arr[1]->type == UN_MINUS && reduction_arr[0]->type == NON_TERMINAL) {
+    // creating unary operation node
+    ast_node_t* node = ast_unary_op(AST_OP_U_NEG, reduction_arr[0]->node);
+    if (node == NULL) {
+      error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+    }
+
+    reduction_arr[0]->node = node;
+
+    if (!stack_push(stack, reduction_arr[0])) {
+      error_exit(ERR_INTERNAL, "Stack push allocation fail");
+    }
+
+    free(reduction_arr[1]);
+
+  }
+
+  // E -> ()
+  else if (items_popped == 2 && reduction_arr[1]->type == L_PAREN && reduction_arr[0]->type == R_PAREN) {
+    ast_node_t* node = ast_lit_unit();
+    if (node == NULL) {
+      error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+    }
+    reduction_arr[0]->node = node;
+    reduction_arr[0]->type = NON_TERMINAL;
+
+    if (!stack_push(stack, reduction_arr[0])) {
+      error_exit(ERR_INTERNAL, "Stack push allocation fail");
+    }
+
+    free(reduction_arr[1]);
+
+  }
+
+  else if (items_popped == 3) {
+    //   E -> (E)
+    if (reduction_arr[2]->type == L_PAREN && reduction_arr[1]->type == NON_TERMINAL &&
+        reduction_arr[0]->type == R_PAREN) {
+      // push E back, free others
+      if (!stack_push(stack, reduction_arr[1])) {
+        error_exit(ERR_INTERNAL, "Stack push allocation fail");
+      }
+
+      free(reduction_arr[0]);
+      free(reduction_arr[2]);
+    }
+
+    // E -> E (binary operator) E
+    else if (reduction_arr[2]->type == NON_TERMINAL && reduction_arr[0]->type == NON_TERMINAL) {
+      ast_operator_t operator = translate_operator(reduction_arr[1]->type);
+
+      ast_node_t* node = ast_bin_op(operator, reduction_arr[2]->node, reduction_arr[0]->node);
+
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+      }
+
+      reduction_arr[0]->node = node;
+
+      if (!stack_push(stack, reduction_arr[0])) {
+        error_exit(ERR_INTERNAL, "Stack push allocation fail");
+      }
+
+      free(reduction_arr[1]);
+      free(reduction_arr[2]);
+    } else {
+      error_exit(ERR_SYNTAX, "Syntax error: PA did not find any rule to reduce expression with");
+    }
+
+  } else {
+    error_exit(ERR_SYNTAX, "Syntax error: PA did not find any rule to reduce expression with");
+  }
+}
+
+static ast_node_t* node_from_token(token_t token, symtable_node_t* symtable) {
+  switch (token.type) {
+    case T_INT_LIT: {
+      ast_node_t* node = ast_lit_int(token.value.int_value);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+    case T_DOUBLE_LIT: {
+      ast_node_t* node = ast_lit_dbl(token.value.double_value);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+    case T_STRING_LIT: {
+      ast_node_t* node = ast_lit_str(token.value.string_value);
+      free(token.value.string_value);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+
+      return node;
+    }
+    case T_ID: {
+      symbol_t* symbol = symbol_find_traverse_parents(symtable, token.value.string_value);
+      free(token.value.string_value);
+      if (symbol == NULL) {
+        error_exit(ERR_SEM_NDEF, "Symbol not found");
+      }
+
+      ast_node_t* node = ast_var(symbol);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+    default:  // TODO INterpolated strings
+    {
+      error_exit(ERR_INTERNAL, "PA failed");  //! better error message
+      return NULL;                            // to satisfy -Wreturn-type
+    }
+  }
+}
+// null on error
+ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack,
+                       bool (*is_ending_token)(token_t)) {
+  // Create PA stack and push $ symbol
+  stack_t* pa_stack = stack_init(pa_stack_free_item);
+  if (pa_stack == NULL) {
+    error_exit(ERR_INTERNAL, "PA stack failed to initialize");
+  }
+  if (!pa_stack_push_item(pa_stack, ENDING_SYM, NULL)) {
+    error_exit(ERR_INTERNAL, "PA stack failed to allocate");
+  };
+
+  bool reducing = false;
+  bool analyzing = true;
+  pa_item_type_t input_type;
+  token_t token;
+
+  // sets previous token to be $, in case of unary minus
+  pa_item_type_t previous = ENDING_SYM;
+
+  while (analyzing) {
+    // if HANDLE_END began reducing, next token should not be read until all of the reductions that are possible happen.
+    if (!reducing) {
+      token = get_current_token(token_stack, lexer);
+
+      // check if current token is not supposed to end the expression
+      if (is_ending_token(token)) {
+        input_type = ENDING_SYM;
+
+      } else {
+        input_type = translate_token(previous, token);
+      }
+      // sets current token as previous for another repeat
+      previous = input_type;
+    }
+
+    pa_item_type_t terminal = find_latest_terminal(pa_stack)->type;
+
+    switch (table[terminal][input_type]) {
+      case HANDLE_START: {
+        ast_node_t* node = NULL;
+        if (input_type == ID) {
+          node = node_from_token(token, symtable);
+        }
+
+        insert_handle_start(pa_stack);
+        if (!pa_stack_push_item(pa_stack, input_type, node)) {
+          error_exit(ERR_INTERNAL, "PA stack failed to allocate");
+        }
+
+        reducing = false;
+        break;
+      }
+      case HANDLE_EQUAL: {
+        if (!pa_stack_push_item(pa_stack, input_type, NULL)) {
+          error_exit(ERR_INTERNAL, "PA stack failed to allocate");
+        }
+        reducing = false;
+        break;
+      }
+      case HANDLE_END: {
+        reduce(pa_stack);
+        reducing = true;
+        break;
+      }
+      case EMPTY: {
+        if (input_type == ENDING_SYM && terminal == ENDING_SYM) {
+          // analysis was a success
+          analyzing = false;
+          break;
+        }
+        error_exit(ERR_SYNTAX, "Syntax error in expression");
+      }
+    }
+  }
+
+  // return final 'E' node
+  if (((pa_stack_item_t*)stack_top(pa_stack))->type != NON_TERMINAL) {
+    error_exit(ERR_SYNTAX, "Syntax error in expression");
+  }
+
+  pa_stack_item_t* popped_E = (pa_stack_item_t*)stack_pop(pa_stack);
+  ast_node_t* node = popped_E->node;
+  free(popped_E);
+
+  token_t* token_return = malloc(sizeof(token_t));
+
+  if (token_return == NULL) {
+    error_exit(ERR_INTERNAL, "Allocation of token copy to forward to parser failed");
+  }
+
+  *token_return = token;
+
+  if (!stack_push(token_stack, token_return)) {
+    free(token_return);
+    error_exit(ERR_INTERNAL, "Returning token to parser failed to allocate on stack");
+  }
+  stack_free(pa_stack);
+  return (node);
+}
