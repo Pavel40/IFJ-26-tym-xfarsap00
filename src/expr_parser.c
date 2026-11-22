@@ -196,7 +196,7 @@ static bool pa_stack_push_item(stack_t* stack, pa_item_type_t type, ast_node_t* 
   return true;
 }
 
-// is_ending_token function
+// callback function passed to stack_init
 static void pa_stack_free_item(void* param) {
   if (param == NULL) {
     return;
