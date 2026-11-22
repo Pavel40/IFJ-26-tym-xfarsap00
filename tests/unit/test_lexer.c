@@ -829,6 +829,15 @@ Test(lexer_identifiers, keyword_prefix_and_wrong_case_are_identifiers) {
   finish_lexer(&lx);
 }
 
+// A lone underscore is not an ID, it is returned as a token.
+Test(lexer_identifiers, lone_underscore_is_token) {
+  lexer_t lx;
+  setup_lexer(&lx, "_");
+  expect_tok(&lx, T_UNDERSCORE);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 // Two underscores form a valid identifier.
 Test(lexer_identifiers, double_underscore_identifier) {
   lexer_t lx;
@@ -995,22 +1004,13 @@ Test(lexer_numbers, int_plus_int) {
   finish_lexer(&lx);
 }
 
-// Letters right after an integer start a new identifier.
-Test(lexer_numbers, int_12_then_identifier_abc) {
+// A member after an integer: the dot is not a part of the number.
+Test(lexer_numbers, int_dot_member) {
   lexer_t lx;
-  setup_lexer(&lx, "12abc");
+  setup_lexer(&lx, "12.toString");
   expect_int(&lx, 12);
-  expect_text(&lx, T_ID, "abc");
-  expect_tok(&lx, T_EOL);
-  finish_lexer(&lx);
-}
-
-// Hex literals are not supported: zero followed by an identifier.
-Test(lexer_numbers, int_0_then_identifier_x10) {
-  lexer_t lx;
-  setup_lexer(&lx, "0x10");
-  expect_int(&lx, 0);
-  expect_text(&lx, T_ID, "x10");
+  expect_tok(&lx, T_DOT);
+  expect_text(&lx, T_ID, "toString");
   expect_tok(&lx, T_EOL);
   finish_lexer(&lx);
 }
@@ -1078,16 +1078,6 @@ Test(lexer_numbers, int_12_dot_identifier_floor) {
   expect_int(&lx, 12);
   expect_tok(&lx, T_DOT);
   expect_text(&lx, T_ID, "floor");
-  expect_tok(&lx, T_EOL);
-  finish_lexer(&lx);
-}
-
-// The d suffix is not valid on an integer: integer followed by an identifier.
-Test(lexer_numbers, int_1_then_identifier_d) {
-  lexer_t lx;
-  setup_lexer(&lx, "1d");
-  expect_int(&lx, 1);
-  expect_text(&lx, T_ID, "d");
   expect_tok(&lx, T_EOL);
   finish_lexer(&lx);
 }
@@ -1314,6 +1304,69 @@ Test(lexer_comments, multiline_block_comment_then_line_comment) {
   finish_lexer(&lx);
 }
 
+// Two block comments in a row, the first one contains a newline.
+Test(lexer_comments, two_multiline_block_comments) {
+  lexer_t lx;
+  setup_lexer(&lx, "a /* x\ny */ /* c\nd */\nb");
+  expect_text(&lx, T_ID, "a");
+  expect_tok(&lx, T_EOL);
+  expect_text(&lx, T_ID, "b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A single-line block comment after a multi-line one.
+Test(lexer_comments, block_comment_after_multiline_block_comment) {
+  lexer_t lx;
+  setup_lexer(&lx, "a /* x\ny */ /* c */\nb");
+  expect_text(&lx, T_ID, "a");
+  expect_tok(&lx, T_EOL);
+  expect_text(&lx, T_ID, "b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A continuation line inside brackets is indented more than the start of its statement.
+Test(lexer_layout, bracket_continuation_indented) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(1,\n  2)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_int(&lx, 2);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A closing bracket on its own line is not checked for the indentation.
+Test(lexer_layout, closing_bracket_on_its_own_line) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(\n  1,\n)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// An empty line and a comment line inside brackets are ignored.
+Test(lexer_layout, empty_and_comment_line_inside_brackets) {
+  lexer_t lx;
+  setup_lexer(&lx, "f(1,\n\n  // c\n  2)");
+  expect_text(&lx, T_ID, "f");
+  expect_tok(&lx, T_LPAREN);
+  expect_int(&lx, 1);
+  expect_tok(&lx, T_COMMA);
+  expect_int(&lx, 2);
+  expect_tok(&lx, T_RPAREN);
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 /* ------------------------------------------------------------------ */
 /* Indentation and newlines                                           */
 /* ------------------------------------------------------------------ */
@@ -1487,7 +1540,7 @@ Test(lexer_layout, call_then_newline_then_identifier) {
 // A newline inside brackets is ignored.
 Test(lexer_layout, newline_inside_list_brackets) {
   lexer_t lx;
-  setup_lexer(&lx, "[1,\n2]");
+  setup_lexer(&lx, "[1,\n  2]");
   expect_tok(&lx, T_LBRACKET);
   expect_int(&lx, 1);
   expect_tok(&lx, T_COMMA);
@@ -1500,7 +1553,7 @@ Test(lexer_layout, newline_inside_list_brackets) {
 // Newlines inside nested parentheses are ignored.
 Test(lexer_layout, newlines_inside_nested_parens) {
   lexer_t lx;
-  setup_lexer(&lx, "f(g(a,\nb),\nc)");
+  setup_lexer(&lx, "f(g(a,\n  b),\n  c)");
   expect_text(&lx, T_ID, "f");
   expect_tok(&lx, T_LPAREN);
   expect_text(&lx, T_ID, "g");
@@ -2000,6 +2053,77 @@ Test(lexer_interpolated, istr_braced_expression) {
   finish_lexer(&lx);
 }
 
+// A string literal inside ${...} is part of the expression text.
+Test(lexer_interpolated, istr_string_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${f(\"a\")}\"");
+  expect_text(&lx, T_INTERP_STRING, "${f(\"a\")}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A member of a string literal inside ${...}.
+Test(lexer_interpolated, istr_string_member_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${\"abc\".length}\"");
+  expect_text(&lx, T_INTERP_STRING, "${\"abc\".length}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A '}' inside a nested string does not end the expression.
+Test(lexer_interpolated, istr_brace_inside_nested_string) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"a${f(\"}\")}b\"");
+  expect_text(&lx, T_INTERP_STRING, "a${f(\"}\")}b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// Text after an expression with two nested strings.
+Test(lexer_interpolated, istr_text_after_expression_with_strings) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${f(\"a\", \"b\")} placem\"");
+  expect_text(&lx, T_INTERP_STRING, "${f(\"a\", \"b\")} placem");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// "$$" before a brace is not an expression.
+Test(lexer_interpolated, istr_dollar_dollar_before_brace) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"$${x}\"");
+  expect_text(&lx, T_INTERP_STRING, "$${x}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A string literal inside ${...} in a multi-line interpolated string.
+Test(lexer_interpolated, istr_multiline_string_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"\"\"a${f(\"x\")}b\"\"\"");
+  expect_text(&lx, T_INTERP_STRING, "a${f(\"x\")}b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// "$" followed by an ID that starts with '_'.
+Test(lexer_interpolated, istr_dollar_underscore_identifier) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"$_x and $a1\"");
+  expect_text(&lx, T_INTERP_STRING, "$_x and $a1");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+Test(lexer_interpolated, istr_identifier_before_quote) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"hi $name\"");
+  expect_text(&lx, T_INTERP_STRING, "hi $name");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 // An empty interpolated string.
 Test(lexer_interpolated, istr_empty) {
   lexer_t lx;
@@ -2096,7 +2220,15 @@ Test(lexer_errors, tab_before_comment_then_identifier, .exit_code = ERR_LEX) { l
 
 Test(lexer_errors, token_after_multiline_block_comment, .exit_code = ERR_LEX) { lex_error("a /* x\ny */ b"); }
 
-Test(lexer_errors, lone_underscore, .exit_code = ERR_LEX) { lex_error("_"); }
+Test(lexer_errors, int_followed_by_letters, .exit_code = ERR_LEX) { lex_error("12abc"); }
+
+Test(lexer_errors, hex_literal, .exit_code = ERR_LEX) { lex_error("0x1F"); }
+
+Test(lexer_errors, long_suffix, .exit_code = ERR_LEX) { lex_error("10L"); }
+
+Test(lexer_errors, float_suffix_f, .exit_code = ERR_LEX) { lex_error("1.5f"); }
+
+Test(lexer_errors, d_suffix_on_int, .exit_code = ERR_LEX) { lex_error("1d"); }
 
 Test(lexer_errors, unterminated_string_abc, .exit_code = ERR_LEX) { lex_error("\"abc"); }
 
@@ -2140,6 +2272,34 @@ Test(lexer_errors, unterminated_multiline_string_abc, .exit_code = ERR_LEX) { le
 
 Test(lexer_errors, multiline_string_two_closing_quotes, .exit_code = ERR_LEX) { lex_error("\"\"\"a\"\""); }
 // AI-END 1
+
+Test(lexer_errors, bracket_continuation_same_indent, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n  2)"); }
+
+Test(lexer_errors, bracket_continuation_less_indent, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n2)"); }
+
+Test(lexer_errors, bracket_continuation_not_indented, .exit_code = ERR_LEX) { lex_error("f(1,\n2)"); }
+
+Test(lexer_errors, bracket_continuation_tab, .exit_code = ERR_LEX) { lex_error("f(1,\n\t2)"); }
+
+Test(lexer_errors, bracket_continuation_tab_after_spaces, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n\t  2)"); }
+
+Test(lexer_errors, interpolated_unterminated_expression, .exit_code = ERR_LEX) { lex_error("s\"${f(\"a\")"); }
+
+Test(lexer_errors, interpolated_unterminated_nested_string, .exit_code = ERR_LEX) { lex_error("s\"${f(\"a"); }
+
+Test(lexer_errors, interpolated_newline_inside_expression, .exit_code = ERR_LEX) { lex_error("s\"${f(\n)}\""); }
+
+Test(lexer_errors, interpolated_lone_dollar, .exit_code = ERR_LEX) { lex_error("s\"$\""); }
+
+Test(lexer_errors, interpolated_dollar_at_end, .exit_code = ERR_LEX) { lex_error("s\"a$\""); }
+
+Test(lexer_errors, interpolated_dollar_digit, .exit_code = ERR_LEX) { lex_error("s\"$1\""); }
+
+Test(lexer_errors, interpolated_dollar_space, .exit_code = ERR_LEX) { lex_error("s\"cena $ x\""); }
+
+Test(lexer_errors, interpolated_dollar_underscore, .exit_code = ERR_LEX) { lex_error("s\"$_\""); }
+
+Test(lexer_errors, interpolated_dollar_in_multiline, .exit_code = ERR_LEX) { lex_error("s\"\"\"a $ b\"\"\""); }
 
 /* ---------- newline_before ---------- */
 // AI-BEGIN 2
@@ -2208,7 +2368,7 @@ static void check_newline_before(const char* text, const bool* expected, size_t 
 Test(lexer_newline_before, bracket_list_marks_second_int) {
   // LBRACKET, INT 1, COMMA, INT 2, RBRACKET, EOL, EOF
   const bool expected[] = {false, false, false, true, false, false, false};
-  check_newline_before("[1,\n2]", expected, sizeof(expected) / sizeof(expected[0]));
+  check_newline_before("[1,\n  2]", expected, sizeof(expected) / sizeof(expected[0]));
 }
 
 // Newline and indentation inside parentheses: only ID b has newline_before.

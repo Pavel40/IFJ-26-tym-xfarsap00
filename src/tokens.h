@@ -86,7 +86,10 @@ typedef enum {
   T_KW_TYPE,
 
   // Interpolated string
-  T_INTERP_STRING
+  T_INTERP_STRING,
+
+  // A lone '_'
+  T_UNDERSCORE
 } token_type_t;
 
 /**
