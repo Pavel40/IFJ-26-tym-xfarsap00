@@ -134,7 +134,7 @@ Test(SUITE_NAME, lookup_add) {
   cr_assert(symbol->is_main_function == false);
   cr_assert(symbol->symtable_node == root);
   cr_assert(symbol->builtin_function == BUILTIN_NONE);
-  cr_assert(symbol->list_type.depth == 1);
+  cr_assert(symbol->list_type.depth == 0);
   cr_assert(symbol->list_type.type == TYPE_UNKNOWN);
   cr_assert(symbol->params == NULL);
   cr_assert(htab_size(root->symtable) == 1);
