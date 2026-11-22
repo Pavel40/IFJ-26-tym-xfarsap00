@@ -136,6 +136,7 @@ void cg_start(ast_node_t* root) {
   cg_def_builtin_subStr();
   cg_list_toStr();
   cg_list_slice();
+  cg_list_concat();
 
   // PROGRAM FUNCTIONS GENERATION
   printf("# [PROGRAM FUNCTIONS]\n");
@@ -1073,6 +1074,11 @@ void cg_bin_op(ast_node_t* bop_node) {
       printf("EQS\n");
       printf("NOTS\n");
       break;
+    case AST_OP_LIST_CONCAT:
+      printf(
+          "CREATEFRAME\n"
+          "CALL $list_concat\n");
+      break;
     default:
       error_exit(ERR_INTERNAL, "cg_bin_op: unsupported binary operation.");
       break;
@@ -1614,7 +1620,7 @@ void cg_list_slice(void) {
   const char* list_from = "LF@$list_slice_from";
   const char* list_until = "LF@$list_slice_until";
   const char* new_list_len = "LF@$list_slice_new_len";
-  const char* list_i = "LF@$list_i";
+  const char* list_i = "LF@$list_slice_i";
   const char* current_item = "LF@$list_current_item";
   const char* list_bool = "LF@$list_slice_bool";
 
@@ -1749,6 +1755,153 @@ void cg_list_slice(void) {
   // END
   printf(
       "\n"
+      "PUSHS %s\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n",
+      result);
+}
+
+void cg_list_concat(void) {
+  // LABELS
+  const char* lbl_l_cycle_start = "$list_concat$l_cycle_start";
+  const char* lbl_l_cycle_end = "$list_concat$l_cycle_end";
+  const char* lbl_r_cycle_start = "$list_concat$r_cycle_start";
+  const char* lbl_r_cycle_end = "$list_concat$r_cycle_end";
+
+  // VARS
+  const char* result = "LF@$list_concat_result";
+  const char* result_len = "LF@$list_concat_result_len";
+  const char* left_list = "LF@$list_concat_left_list";
+  const char* right_list = "LF@$list_concat_right_list";
+  const char* l_list_len = "LF@$list_concat_l_list_len";
+  const char* r_list_len = "LF@$list_concat_r_list_len";
+  const char* list_i = "LF@$list_concat_i";
+  const char* list_j = "LF@$list_concat_j";
+  const char* current_item = "LF@$list_concat_current_item";
+  const char* list_bool = "LF@$list_concat_bool";
+
+  printf(
+      "## [BUILT-IN FUNCTION $list_concat]\n"
+      "LABEL $list_concat\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n",
+      result, result_len, left_list, right_list, l_list_len, r_list_len, list_i, list_j, current_item, list_bool);
+
+  // POP the LISTS
+  printf(
+      "POPS %s\n"
+      "POPS %s\n",
+      right_list, left_list);
+
+  // Get their length
+  printf("ARRAYGET %s %s ", l_list_len, left_list);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("ARRAYGET %s %s ", r_list_len, right_list);
+  cg_const_int(0);
+  printf("\n");
+
+  // Calculate the new LIST len
+  printf("ADD %s %s %s\n", result_len, l_list_len, r_list_len);
+
+  // Make a room for length index
+  printf("ADD %s %s ", result_len, result_len);
+  cg_const_int(1);
+  printf("\n");
+
+  // Create the new list
+  printf("NEWARRAY %s %s\n", result, result_len);
+
+  // Add its length to the 0 index
+  printf("SUB %s %s ", result_len, result_len);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("ARRAYSET %s ", result);
+  cg_const_int(0);
+  printf(" %s\n", result_len);
+
+  // Init control var
+  printf("MOVE %s ", list_i);
+  cg_const_int(1);
+  printf("\n");
+
+  // LEFT CYCLE
+  // Add left LIST to the new one
+  printf("LABEL %s\n", lbl_l_cycle_start);
+
+  // Condtion (Until i > len is False || until i <= len True)
+  printf("GT %s %s %s\n", list_bool, list_i, l_list_len);
+
+  printf("JUMPIFNEQ %s %s ", lbl_l_cycle_end, list_bool);
+  cg_const_bool(false);
+  printf("\n");
+
+  printf(
+      "ARRAYGET %s %s %s\n"
+      "ARRAYSET %s %s %s\n",
+      current_item, left_list, list_i, result, list_i, current_item);
+
+  // Inc control var
+  printf("ADD %s %s ", list_i, list_i);
+  cg_const_int(1);
+  printf("\n");
+
+  // Next
+  printf("JUMP %s\n", lbl_l_cycle_start);
+
+  printf("LABEL %s\n", lbl_l_cycle_end);
+
+  // Init second control variable
+  printf("MOVE %s ", list_j);
+  cg_const_int(1);
+  printf("\n");
+
+  // RIGHT CYCLE
+  // Add left LIST to the new one
+  printf("LABEL %s\n", lbl_r_cycle_start);
+
+  // Condtion (Until i > len is False || until i <= len True)
+  printf("GT %s %s %s\n", list_bool, list_j, r_list_len);
+
+  printf("JUMPIFNEQ %s %s ", lbl_r_cycle_end, list_bool);
+  cg_const_bool(false);
+  printf("\n");
+
+  printf(
+      "ARRAYGET %s %s %s\n"
+      "ARRAYSET %s %s %s\n",
+      current_item, right_list, list_j, result, list_i, current_item);
+
+  // Inc control var
+  printf("ADD %s %s ", list_i, list_i);
+  cg_const_int(1);
+  printf("\n");
+
+  // Inc second control var
+  printf("ADD %s %s ", list_j, list_j);
+  cg_const_int(1);
+  printf("\n");
+
+  // Next
+  printf("JUMP %s\n", lbl_r_cycle_start);
+
+  printf("LABEL %s\n", lbl_r_cycle_end);
+
+  // END
+  printf(
       "PUSHS %s\n"
       "POPFRAME\n"
       "RETURN\n"

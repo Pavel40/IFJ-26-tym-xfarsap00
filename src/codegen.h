@@ -235,6 +235,13 @@ void cg_list_toStr(void);
  */
 void cg_list_slice(void);
 
+/**
+ * @brief Generates code for LIST concatenation.
+ *
+ * Leaves the result at the top of the data stack.
+ */
+void cg_list_concat(void);
+
 // =========
 // VARIABLES
 // =========
