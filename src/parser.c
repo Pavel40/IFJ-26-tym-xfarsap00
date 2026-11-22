@@ -29,6 +29,19 @@ static parser_t parser;
 
 #define CURR_TYPE (parser.token.type)
 
+#define AST_NODE_ERR_MSG "AST node allocation failed."
+#define STMT_APPEND_ERR_MSG "Statement append failed."
+#define TOKEN_COPY_ERR_MSG "Token copy allocation failed."
+#define STACK_PUSH_ERR_MSG "Stack push failed."
+#define STACK_ALLOC_ERR_MSG "Stack allocation failed."
+#define SYNTAX_ERR_MSG "Syntax error."
+#define SYMTABLE_SCOPE_ALLOC_ERR_MSG "Symtable scope allocation failed."
+#define SYMBOL_ALLOC_ERR_MSG "Symbol allocation failed."
+#define AST_FN_APPEND_ERR_MSG "AST function node append failed."
+#define PARAM_ALLOC_ERR_MSG "Param allocation failed."
+#define ASSIGN_UNDEFINED_VAR_ERR_MSG "Assignment error, variable not defined."
+#define SCOPE_ALLOC_ERR_MSG "Scope allocation failed."
+
 // Rule declarations
 static bool program(void);
 static bool functions(void);
@@ -88,12 +101,12 @@ static void next_token() {
 
 static token_t* token_copy(token_t orig_token) {
   token_t* new_token = malloc(sizeof(token_t));
-  if (new_token == NULL) error_exit(ERR_INTERNAL, "Token copy allocation failed.");
+  if (new_token == NULL) error_exit(ERR_INTERNAL, TOKEN_COPY_ERR_MSG);
   *new_token = orig_token;
 
   if (orig_token.type == T_STRING_LIT || orig_token.type == T_ID || orig_token.type == T_INTERP_STRING) {
     new_token->value.string_value = malloc(sizeof(char) * strlen(orig_token.value.string_value) + 1);
-    if (new_token->value.string_value == NULL) error_exit(ERR_INTERNAL, "Token copy allocation failed.");
+    if (new_token->value.string_value == NULL) error_exit(ERR_INTERNAL, TOKEN_COPY_ERR_MSG);
     strcpy(new_token->value.string_value, orig_token.value.string_value);
   }
 
@@ -113,7 +126,7 @@ static void push_read_token(token_t token) {
   token_t* copy = token_copy(token);
   if (!stack_push(parser.read_tokens, copy)) {
     free_token(copy);
-    error_exit(ERR_INTERNAL, "Stack push failed.");
+    error_exit(ERR_INTERNAL, STACK_PUSH_ERR_MSG);
   }
 }
 
@@ -181,13 +194,13 @@ void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   parser.token = get_next_token(parser.lexer);
 
   stack_t* read_tokens = stack_init(free_token);
-  if (read_tokens == NULL) error_exit(ERR_INTERNAL, "Stack allocation failed.");
+  if (read_tokens == NULL) error_exit(ERR_INTERNAL, STACK_ALLOC_ERR_MSG);
   parser.read_tokens = read_tokens;
 
   bool result = false;
 
   result = program();
-  if (!result) error_exit(ERR_SYNTAX, "Syntax error.");
+  if (!result) error_exit(ERR_SYNTAX, SYNTAX_ERR_MSG);
 
   stack_free(parser.read_tokens);
 }
@@ -232,7 +245,7 @@ static bool function() {
   symtable_node_t* parent_scope = parser.curr_scope;
   symbol_t* parent_function = parser.curr_function;
   symtable_node_t* curr_scope = symtable_node_init(parent_scope);
-  if (curr_scope == NULL) error_exit(ERR_INTERNAL, "Symtable scope allocation failed.");
+  if (curr_scope == NULL) error_exit(ERR_INTERNAL, SYMTABLE_SCOPE_ALLOC_ERR_MSG);
   parser.curr_scope = curr_scope;
 
   bool result = CURR_TYPE == T_KW_DEF;
@@ -242,7 +255,7 @@ static bool function() {
   if (CURR_TYPE != T_ID) return false;
 
   symbol_t* symbol = symbol_lookup_add(parser.global_scope, parser.token.value.string_value);
-  if (symbol == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+  if (symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
   symbol->is_function_defined = true;
   symbol->kind = FUNCTION;
   symbol->builtin_function = fn_id_to_builtin_fn_enum(parser.token.value.string_value);
@@ -251,11 +264,11 @@ static bool function() {
   next_token();
 
   ast_node_t* body = ast_block(curr_scope);
-  if (body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+  if (body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
   ast_node_t* function_node = ast_def_func(symbol, body);
-  if (function_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_program_append_fn(parser.ast, function_node)) error_exit(ERR_INTERNAL, "AST function node append failed.");
+  if (function_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_program_append_fn(parser.ast, function_node)) error_exit(ERR_INTERNAL, AST_FN_APPEND_ERR_MSG);
 
   if (CURR_TYPE != T_LPAREN) return false;
   next_token();
@@ -294,8 +307,8 @@ static bool after_function_definition(ast_node_t* function_body) {
   push_read_token(parser.token);
   ast_node_t* expression = parse_expression(expr_end_at_eol);
   ast_node_t* expr_statement = ast_expr_stmt(expression);
-  if (expr_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_block_append_stmt(function_body, expr_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+  if (expr_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_block_append_stmt(function_body, expr_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
   next_token();
 
   if (CURR_TYPE != T_EOL) return false;
@@ -349,13 +362,13 @@ static bool main_rule() {
   symtable_node_t* parent_scope = parser.curr_scope;
   symbol_t* parent_function = parser.curr_function;
   symtable_node_t* curr_scope = symtable_node_init(parent_scope);
-  if (curr_scope == NULL) error_exit(ERR_INTERNAL, "Symtable scope allocation failed.");
+  if (curr_scope == NULL) error_exit(ERR_INTERNAL, SYMTABLE_SCOPE_ALLOC_ERR_MSG);
   parser.curr_scope = curr_scope;
 
   if (CURR_TYPE != T_ID) return false;
 
   symbol_t* symbol = symbol_lookup_add(parser.global_scope, parser.token.value.string_value);
-  if (symbol == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+  if (symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
   symbol->is_function_defined = true;
   symbol->is_main_function = true;
   symbol->type = UNIT;
@@ -366,11 +379,11 @@ static bool main_rule() {
   next_token();
 
   ast_node_t* body = ast_block(curr_scope);
-  if (body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+  if (body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
   ast_node_t* node = ast_def_func(symbol, body);
-  if (node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_program_append_fn(parser.ast, node)) error_exit(ERR_INTERNAL, "AST function node append failed.");
+  if (node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_program_append_fn(parser.ast, node)) error_exit(ERR_INTERNAL, AST_FN_APPEND_ERR_MSG);
 
   if (CURR_TYPE != T_LPAREN) return false;
   next_token();
@@ -443,10 +456,10 @@ static bool fn_param() {
   if (CURR_TYPE != T_ID) return false;
 
   param_t* param = symbol_add_param(parser.curr_function, TYPE_UNKNOWN);
-  if (param == NULL) error_exit(ERR_INTERNAL, "Param allocation failed.");
+  if (param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
 
   symbol_t* param_symbol = symbol_lookup_add(parser.curr_scope, parser.token.value.string_value);
-  if (param_symbol == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+  if (param_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
   param_symbol->is_mutable = false;
   param_symbol->kind = VARIABLE;
   param->symbol = param_symbol;
@@ -702,8 +715,8 @@ static bool statement(ast_node_t* parent_block) {
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_statement);
     ast_node_t* expr_statement = ast_expr_stmt(expression);
-    if (expr_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (expr_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     next_token();
 
     return true;
@@ -738,15 +751,15 @@ static bool statement(ast_node_t* parent_block) {
     ast_node_t* expression = parse_expression(expr_end_at_statement);
 
     symbol_t* var_symbol = symbol_lookup_add(parser.curr_scope, id_token->value.string_value);
-    if (var_symbol == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+    if (var_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
     var_symbol->is_mutable = true;
     var_symbol->kind = VARIABLE;
     var_symbol->type = declared_type.type;
     var_symbol->list_type = declared_type.list_type;
 
     ast_node_t* node = ast_def_var(var_symbol, expression);
-    if (node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     next_token();
 
     free_token(id_token);
@@ -773,15 +786,15 @@ static bool statement(ast_node_t* parent_block) {
     ast_node_t* expression = parse_expression(expr_end_at_statement);
 
     symbol_t* var_symbol = symbol_lookup_add(parser.curr_scope, id_token->value.string_value);
-    if (var_symbol == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+    if (var_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
     var_symbol->is_mutable = false;
     var_symbol->kind = VARIABLE;
     var_symbol->type = declared_type.type;
     var_symbol->list_type = declared_type.list_type;
 
     ast_node_t* node = ast_def_var(var_symbol, expression);
-    if (node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     next_token();
 
     free_token(id_token);
@@ -795,8 +808,8 @@ static bool return_expression(ast_node_t* parent_block) {
   // 43. <return expression> -> ε
   if (expr_end_at_statement(parser.token)) {
     ast_node_t* return_statement = ast_return(NULL);
-    if (return_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, return_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (return_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, return_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     return true;
   }
 
@@ -804,8 +817,8 @@ static bool return_expression(ast_node_t* parent_block) {
   push_read_token(parser.token);
   ast_node_t* expression = parse_expression(expr_end_at_statement);
   ast_node_t* return_statement = ast_return(expression);
-  if (return_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_block_append_stmt(parent_block, return_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+  if (return_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_block_append_stmt(parent_block, return_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
   next_token();
 
   return true;
@@ -822,8 +835,8 @@ static bool after_statement_id(token_t* id_token, ast_node_t* parent_block) {
     push_read_token(*id_token);
     ast_node_t* expression = parse_expression(expr_end_at_statement);
     ast_node_t* expr_statement = ast_expr_stmt(expression);
-    if (expr_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (expr_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     next_token();
 
     return true;
@@ -850,8 +863,8 @@ static bool after_statement_id(token_t* id_token, ast_node_t* parent_block) {
     push_read_token(*id_token);
     ast_node_t* expression = parse_expression(expr_end_at_statement);
     ast_node_t* expr_statement = ast_expr_stmt(expression);
-    if (expr_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (expr_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+    if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
     next_token();
     return true;
   }
@@ -879,8 +892,8 @@ static bool fn_call(token_t id_token, token_t lparen_token, ast_node_t* parent_b
   push_read_token(id_token);
   ast_node_t* expression = parse_expression(expr_end_at_statement);
   ast_node_t* expr_statement = ast_expr_stmt(expression);
-  if (expr_statement == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, "Statement append failed.");
+  if (expr_statement == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_block_append_stmt(parent_block, expr_statement)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
   next_token();
   return true;
 }
@@ -893,10 +906,10 @@ static bool assign_existing(token_t* id_token, ast_node_t* parent_block) {
   push_read_token(parser.token);
   ast_node_t* expression = parse_expression(expr_end_at_statement);
   symbol_t* target = symbol_find_traverse_parents(parser.curr_scope, id_token->value.string_value);
-  if (target == NULL) error_exit(ERR_SEM_NDEF, "Assignment error, variable not defined.");
+  if (target == NULL) error_exit(ERR_SEM_NDEF, ASSIGN_UNDEFINED_VAR_ERR_MSG);
   ast_node_t* assign_node = ast_assign(target, expression);
-  if (assign_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
-  if (!ast_block_append_stmt(parent_block, assign_node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+  if (assign_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+  if (!ast_block_append_stmt(parent_block, assign_node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
   next_token();
 
   return true;
@@ -910,14 +923,14 @@ static bool if_statement(ast_node_t* parent_block) {
 
   symtable_node_t* parent_scope = parser.curr_scope;
   symtable_node_t* then_scope = symtable_node_init(parent_scope);
-  if (then_scope == NULL) error_exit(ERR_INTERNAL, "Symtable scope allocation failed.");
+  if (then_scope == NULL) error_exit(ERR_INTERNAL, SYMTABLE_SCOPE_ALLOC_ERR_MSG);
 
   push_read_token(parser.token);
   ast_node_t* expression = parse_expression(expr_end_at_then);
   ast_node_t* then_body = ast_block(then_scope);
-  if (then_body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+  if (then_body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
   ast_node_t* if_node = ast_if(expression, then_body, NULL);
-  if (if_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+  if (if_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
   next_token();
 
   if (CURR_TYPE != T_KW_THEN) return false;
@@ -934,7 +947,7 @@ static bool if_statement(ast_node_t* parent_block) {
   if (!result) return false;
   if_node->data.if_stmt.else_branch = else_body;
 
-  if (!ast_block_append_stmt(parent_block, if_node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+  if (!ast_block_append_stmt(parent_block, if_node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
 
   parser.curr_scope = parent_scope;
   return result;
@@ -947,14 +960,14 @@ static bool control_statement(ast_node_t* parent_block) {
 
     symtable_node_t* parent_scope = parser.curr_scope;
     symtable_node_t* curr_scope = symtable_node_init(parent_scope);
-    if (curr_scope == NULL) error_exit(ERR_INTERNAL, "Symtable scope allocation failed.");
+    if (curr_scope == NULL) error_exit(ERR_INTERNAL, SYMTABLE_SCOPE_ALLOC_ERR_MSG);
 
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_do);
     ast_node_t* body = ast_block(curr_scope);
-    if (body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
     ast_node_t* while_node = ast_while(expression, body);
-    if (while_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (while_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
     next_token();
 
     if (CURR_TYPE != T_KW_DO) return false;
@@ -966,7 +979,7 @@ static bool control_statement(ast_node_t* parent_block) {
     parser.curr_scope = curr_scope;
     bool result = block(body);
     if (!result) return false;
-    if (!ast_block_append_stmt(parent_block, while_node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (!ast_block_append_stmt(parent_block, while_node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
 
     parser.curr_scope = parent_scope;
     return result;
@@ -1025,11 +1038,11 @@ static bool else_rule(ast_node_t** parent_block, symtable_node_t** else_scope) {
   if (CURR_TYPE == T_KW_ELSE) {
     next_token();
     *else_scope = symtable_node_init(parser.curr_scope);
-    if (*else_scope == NULL) error_exit(ERR_INTERNAL, "Scope allocation failed.");
+    if (*else_scope == NULL) error_exit(ERR_INTERNAL, SCOPE_ALLOC_ERR_MSG);
     symtable_node_t* parent_scope = parser.curr_scope;
     parser.curr_scope = *else_scope;
     *parent_block = ast_block(*else_scope);
-    if (*parent_block == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (*parent_block == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
     bool result = after_else(*parent_block);
     parser.curr_scope = parent_scope;
@@ -1081,10 +1094,10 @@ static bool for_header(ast_node_t* parent_block) {
   if (CURR_TYPE == T_ID) {
     symtable_node_t* parent_scope = parser.curr_scope;
     symtable_node_t* header_scope = symtable_node_init(parent_scope);
-    if (header_scope == NULL) error_exit(ERR_INTERNAL, "Scope allocation failed.");
+    if (header_scope == NULL) error_exit(ERR_INTERNAL, SCOPE_ALLOC_ERR_MSG);
 
     symbol_t* control_var = symbol_lookup_add(header_scope, parser.token.value.string_value);
-    if (control_var == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+    if (control_var == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
     control_var->is_mutable = false;
     control_var->kind = VARIABLE;
     next_token();
@@ -1103,17 +1116,17 @@ static bool for_header(ast_node_t* parent_block) {
     next_token();
 
     symtable_node_t* do_scope = symtable_node_init(header_scope);
-    if (do_scope == NULL) error_exit(ERR_INTERNAL, "Scope allocation failed.");
+    if (do_scope == NULL) error_exit(ERR_INTERNAL, SCOPE_ALLOC_ERR_MSG);
     parser.curr_scope = do_scope;
 
     ast_node_t* do_body = ast_block(do_scope);
-    if (do_body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (do_body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
     result = after_for_do(do_body);
     ast_node_t* for_node = ast_for(control_var, source, NULL, do_body, header_scope);
-    if (for_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (for_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
-    if (!ast_block_append_stmt(parent_block, for_node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (!ast_block_append_stmt(parent_block, for_node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
 
     parser.curr_scope = parent_scope;
     return result;
@@ -1130,10 +1143,10 @@ static bool for_header(ast_node_t* parent_block) {
     if (CURR_TYPE != T_ID) return false;
     symtable_node_t* parent_scope = parser.curr_scope;
     symtable_node_t* header_scope = symtable_node_init(parent_scope);
-    if (header_scope == NULL) error_exit(ERR_INTERNAL, "Scope allocation failed.");
+    if (header_scope == NULL) error_exit(ERR_INTERNAL, SCOPE_ALLOC_ERR_MSG);
 
     symbol_t* control_var = symbol_lookup_add(header_scope, parser.token.value.string_value);
-    if (control_var == NULL) error_exit(ERR_INTERNAL, "Symbol allocation failed.");
+    if (control_var == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
     control_var->is_mutable = false;
     control_var->kind = VARIABLE;
     next_token();
@@ -1164,18 +1177,18 @@ static bool for_header(ast_node_t* parent_block) {
     next_token();
 
     symtable_node_t* do_scope = symtable_node_init(header_scope);
-    if (do_scope == NULL) error_exit(ERR_INTERNAL, "Scope allocation failed.");
+    if (do_scope == NULL) error_exit(ERR_INTERNAL, SCOPE_ALLOC_ERR_MSG);
     parser.curr_scope = do_scope;
 
     ast_node_t* do_body = ast_block(do_scope);
-    if (do_body == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (do_body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
     result = after_for_do(do_body);
 
     ast_node_t* for_node = ast_for(control_var, source, guard, do_body, header_scope);
-    if (for_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (for_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
 
-    if (!ast_block_append_stmt(parent_block, for_node)) error_exit(ERR_INTERNAL, "Statement append failed.");
+    if (!ast_block_append_stmt(parent_block, for_node)) error_exit(ERR_INTERNAL, STMT_APPEND_ERR_MSG);
 
     parser.curr_scope = parent_scope;
     return result;
@@ -1200,7 +1213,7 @@ static bool for_limit(ast_node_t** for_source) {
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_for_step);
     ast_node_t* range_node = ast_range(for_source_orig, expression, NULL, true);
-    if (range_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (range_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
     next_token();
 
     bool result = for_step(range_node);
@@ -1217,7 +1230,7 @@ static bool for_limit(ast_node_t** for_source) {
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_do_eol);
     ast_node_t* range_node = ast_range(for_source_orig, expression, NULL, false);
-    if (range_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+    if (range_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
     next_token();
 
     *for_source = range_node;
@@ -1272,7 +1285,7 @@ static bool for_guard(ast_node_t** guard) {
       *guard = expression;
     } else {
       ast_node_t* and_node = ast_bin_op(AST_OP_AND, *guard, expression);
-      if (and_node == NULL) error_exit(ERR_INTERNAL, "AST node allocation failed.");
+      if (and_node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
       *guard = and_node;
     }
 
