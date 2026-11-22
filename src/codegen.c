@@ -1175,9 +1175,41 @@ void cg_member(ast_node_t* member_node) {
           GV_TMP1, GV_TMP1, GV_TMP1, GV_TMP1);
       break;
     // LISTS
-    // case AST_MEMBER_HEAD:
-      // TODO Head accesses the 0 index
-      // break;
+    case AST_MEMBER_HEAD: {
+      // Head accesses the 0 index
+      const unsigned long label_id = new_id();
+
+      // Get the list
+      printf("POPS %s\n", GV_TMP1);
+
+      // Get the LIST size
+      printf("ARRAYGET %s %s ", GV_TMP2, GV_TMP1);
+      cg_const_int(0);
+      printf("\n");
+
+      // Exit with error if the LIST size is 0
+      printf("JUMPIFNEQ ");
+      cg_internal_label(LABEL_LIST_IDX_OK, label_id);
+      printf(" %s ", GV_TMP2);
+      cg_const_int(0);
+      printf("\n");
+
+      printf("EXIT ");
+      cg_const_int(40);
+      printf("\n");
+
+      // Otherwise continue to get the first index
+      cg_def_internal_label(LABEL_LIST_IDX_OK, label_id);
+
+      // Get and PUSH the first item
+      printf("ARRAYGET %s %s ", GV_TMP2, GV_TMP1);
+      cg_const_int(1);
+      printf("\n");
+
+      printf("PUSHS %s\n", GV_TMP2);
+
+      break;
+    }
     case AST_MEMBER_TAIL: {
       // Use slice with 1 to INF
       const unsigned long label_id = new_id();
@@ -1218,8 +1250,8 @@ void cg_member(ast_node_t* member_node) {
 
       // Call slice
       printf(
-            "CREATEFRAME\n"
-            "CALL $list_slice\n");
+          "CREATEFRAME\n"
+          "CALL $list_slice\n");
       break;
     }
     case AST_MEMBER_SLICE:
@@ -1227,8 +1259,8 @@ void cg_member(ast_node_t* member_node) {
       cg_expression(current_member.arguments);
       cg_expression(current_member.arguments->next);
       printf(
-            "CREATEFRAME\n"
-            "CALL $list_slice\n");
+          "CREATEFRAME\n"
+          "CALL $list_slice\n");
       break;
     case AST_MEMBER_DROP:
       // AI-BEGIN
@@ -1258,8 +1290,8 @@ void cg_member(ast_node_t* member_node) {
       cg_expression(current_member.arguments);
 
       printf(
-            "CREATEFRAME\n"
-            "CALL $list_slice\n");
+          "CREATEFRAME\n"
+          "CALL $list_slice\n");
       break;
     default:
       error_exit(ERR_INTERNAL, "cg_member: unsupported member type.");
@@ -1689,9 +1721,9 @@ void cg_list_slice(void) {
 
   // Check condition (from <= until) = !(from > until)
   printf(
-        "GT %s %s %s\n"
-        "NOT %s %s\n",
-        list_bool, list_from, list_until, list_bool, list_bool);
+      "GT %s %s %s\n"
+      "NOT %s %s\n",
+      list_bool, list_from, list_until, list_bool, list_bool);
 
   printf("JUMPIFNEQ %s %s ", lbl_cycle_end, list_bool);
   cg_const_bool(true);
