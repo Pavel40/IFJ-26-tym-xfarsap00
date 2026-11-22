@@ -158,29 +158,116 @@ static bool is_control_statement_start() {
   return false;
 }
 
-builtin_function_t fn_id_to_builtin_fn_enum(char* id) {
-  if (strcmp(id, "print") == 0)
-    return BUILTIN_PRINT;
-  else if (strcmp(id, "readLine") == 0)
-    return BUILTIN_READLINE;
-  else if (strcmp(id, "readInt") == 0)
-    return BUILTIN_READINT;
-  else if (strcmp(id, "readDouble") == 0)
-    return BUILTIN_READDOUBLE;
-  else if (strcmp(id, "toStr") == 0)
-    return BUILTIN_TOSTR;
-  else if (strcmp(id, "toInt") == 0)
-    return BUILTIN_TOINT;
-  else if (strcmp(id, "strLength") == 0)
-    return BUILTIN_STRLENGTH;
-  else if (strcmp(id, "subStr") == 0)
-    return BUILTIN_SUBSTR;
-  else if (strcmp(id, "ord") == 0)
-    return BUILTIN_ORD;
-  else if (strcmp(id, "chr") == 0)
-    return BUILTIN_CHR;
-  else
-    return BUILTIN_NONE;
+static void builtin_functions_symtable_fill(symtable_node_t* root_symtable_node) {
+  // codegen does not need param symbols for built in functions
+
+  // print(value: Any): Unit
+  symbol_t* fn_symbol = symbol_lookup_add(root_symtable_node, "print");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_PRINT;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = UNIT;
+  param_t* fn_param = symbol_add_param(fn_symbol, ANY);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // readLine(): String
+  fn_symbol = symbol_lookup_add(root_symtable_node, "readLine");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_READLINE;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = STRING;
+
+  // readInt(): Int
+  fn_symbol = symbol_lookup_add(root_symtable_node, "readInt");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_READINT;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = INT;
+
+  // readDouble(): Double
+  fn_symbol = symbol_lookup_add(root_symtable_node, "readDouble");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_READDOUBLE;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = DOUBLE;
+
+  // readBoolean(): Boolean
+  fn_symbol = symbol_lookup_add(root_symtable_node, "readBoolean");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_READBOOLEAN;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = BOOL;
+
+  // toStr(value: Any): String
+  fn_symbol = symbol_lookup_add(root_symtable_node, "toStr");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_TOSTR;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = STRING;
+  fn_param = symbol_add_param(fn_symbol, ANY);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // toInt(value: Double): Int
+  fn_symbol = symbol_lookup_add(root_symtable_node, "toInt");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_TOINT;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = INT;
+  fn_param = symbol_add_param(fn_symbol, DOUBLE);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // strLength(value: String): Int
+  fn_symbol = symbol_lookup_add(root_symtable_node, "strLength");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_STRLENGTH;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = INT;
+  fn_param = symbol_add_param(fn_symbol, STRING);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // subStr(value: String, start: Int, end: Int): String
+  fn_symbol = symbol_lookup_add(root_symtable_node, "subStr");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_SUBSTR;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = STRING;
+  fn_param = symbol_add_param(fn_symbol, STRING);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+  fn_param = symbol_add_param(fn_symbol, INT);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+  fn_param = symbol_add_param(fn_symbol, INT);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // ord(value: String, index: Int): Int
+  fn_symbol = symbol_lookup_add(root_symtable_node, "ord");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_ORD;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = INT;
+  fn_param = symbol_add_param(fn_symbol, STRING);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+  fn_param = symbol_add_param(fn_symbol, INT);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
+
+  // chr(code: Int): String
+  fn_symbol = symbol_lookup_add(root_symtable_node, "chr");
+  if (fn_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+  fn_symbol->builtin_function = BUILTIN_CHR;
+  fn_symbol->is_function_defined = true;
+  fn_symbol->kind = FUNCTION;
+  fn_symbol->type = STRING;
+  fn_param = symbol_add_param(fn_symbol, INT);
+  if (fn_param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
 }
 
 void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
@@ -198,6 +285,8 @@ void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   parser.read_tokens = read_tokens;
 
   bool result = false;
+
+  builtin_functions_symtable_fill(symtable_tree);
 
   result = program();
   if (!result) error_exit(ERR_SYNTAX, SYNTAX_ERR_MSG);
@@ -258,7 +347,6 @@ static bool function() {
   if (symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
   symbol->is_function_defined = true;
   symbol->kind = FUNCTION;
-  symbol->builtin_function = fn_id_to_builtin_fn_enum(parser.token.value.string_value);
   parser.curr_function = symbol;
 
   next_token();
@@ -373,7 +461,6 @@ static bool main_rule() {
   symbol->is_main_function = true;
   symbol->type = UNIT;
   symbol->kind = FUNCTION;
-  symbol->builtin_function = fn_id_to_builtin_fn_enum(parser.token.value.string_value);
   parser.curr_function = symbol;
 
   next_token();
