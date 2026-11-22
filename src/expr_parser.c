@@ -494,7 +494,7 @@ static ast_node_t* parse_fn_call(lexer_t* lexer, symtable_node_t* symtable, stac
     if (another_token_ptr->type == T_COMMA) {
       free(another_token_ptr);
 
-      //    f(a,'newline') IS allowed
+      // f(a,\n) is allowed
       token_peeked = pa_token_peek(token_stack, lexer);
       if (token_peeked->type == T_RPAREN && token_peeked->newline_before == true) {
         free(stack_pop(token_stack));
