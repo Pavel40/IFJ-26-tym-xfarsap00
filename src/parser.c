@@ -41,6 +41,8 @@ static parser_t parser;
 #define PARAM_ALLOC_ERR_MSG "Param allocation failed."
 #define ASSIGN_UNDEFINED_VAR_ERR_MSG "Assignment error, variable not defined."
 #define SCOPE_ALLOC_ERR_MSG "Scope allocation failed."
+#define SAME_SCOPE_REDEF_MSG "Same scope redefinition not allowed."
+#define SAME_NAME_PARAMS_MSG "Two parameters of the same name are not allowed."
 
 // Rule declarations
 static bool program(void);
@@ -51,7 +53,6 @@ static bool after_function(void);
 static bool import(void);
 static bool main_rule(void);
 static bool optional_eol(void);
-static bool optional_fn_unit_type(void);
 static bool optional_data_type(symbol_t* symbol);
 static bool fn_params(void);
 static bool fn_param(void);
@@ -321,16 +322,7 @@ static bool functions() {
   return true;
 }
 
-static bool function() {
-  // 3. <function> -> <main>
-  if (CURR_TYPE == T_AT_MAIN) {
-    bool result = main_rule();
-    return result;
-  }
-
-  // 4. <function> -> T_KW_DEF T_ID T_LPAREN <fn params> T_RPAREN <optional data type> T_ASSIGN <after function
-  // definition>
-
+static bool function_definition(bool is_main_definition) {
   symtable_node_t* parent_scope = parser.curr_scope;
   symbol_t* parent_function = parser.curr_function;
   symtable_node_t* curr_scope = symtable_node_init(parent_scope);
@@ -345,6 +337,11 @@ static bool function() {
 
   symbol_t* symbol = symbol_lookup_add(parser.global_scope, parser.token.value.string_value);
   if (symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
+
+  // function redefinition is not allowed
+  if (symbol->is_function_defined) error_exit(ERR_SEM_REDEF, SAME_SCOPE_REDEF_MSG);
+
+  symbol->is_main_function = is_main_definition;
   symbol->is_function_defined = true;
   symbol->kind = FUNCTION;
   parser.curr_function = symbol;
@@ -380,6 +377,19 @@ static bool function() {
   parser.curr_function = parent_function;
 
   return true;
+}
+
+static bool function() {
+  // 3. <function> -> <main>
+  if (CURR_TYPE == T_AT_MAIN) {
+    bool result = main_rule();
+    return result;
+  }
+
+  // 4. <function> -> T_KW_DEF T_ID T_LPAREN <fn params> T_RPAREN <optional data type> T_ASSIGN <after function
+  // definition>
+
+  return function_definition(false);
 }
 
 bool expr_end_at_eol(token_t token) { return token.type == T_EOL; }
@@ -436,7 +446,7 @@ static bool import() {
 }
 
 static bool main_rule() {
-  // 10. <main> -> T_AT_MAIN <optional eol> T_KW_DEF T_ID T_LPAREN T_RPAREN <optional fn unit type> T_ASSIGN
+  // 10. <main> -> T_AT_MAIN <optional eol> T_KW_DEF T_ID T_LPAREN <fn params> T_RPAREN <optional data type> T_ASSIGN
   // <after function definition>
   if (CURR_TYPE != T_AT_MAIN) return false;
   next_token();
@@ -444,53 +454,7 @@ static bool main_rule() {
   bool result = optional_eol();
   if (!result) return false;
 
-  if (CURR_TYPE != T_KW_DEF) return false;
-  next_token();
-
-  symtable_node_t* parent_scope = parser.curr_scope;
-  symbol_t* parent_function = parser.curr_function;
-  symtable_node_t* curr_scope = symtable_node_init(parent_scope);
-  if (curr_scope == NULL) error_exit(ERR_INTERNAL, SYMTABLE_SCOPE_ALLOC_ERR_MSG);
-  parser.curr_scope = curr_scope;
-
-  if (CURR_TYPE != T_ID) return false;
-
-  symbol_t* symbol = symbol_lookup_add(parser.global_scope, parser.token.value.string_value);
-  if (symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
-  symbol->is_function_defined = true;
-  symbol->is_main_function = true;
-  symbol->type = UNIT;
-  symbol->kind = FUNCTION;
-  parser.curr_function = symbol;
-
-  next_token();
-
-  ast_node_t* body = ast_block(curr_scope);
-  if (body == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
-
-  ast_node_t* node = ast_def_func(symbol, body);
-  if (node == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
-  if (!ast_program_append_fn(parser.ast, node)) error_exit(ERR_INTERNAL, AST_FN_APPEND_ERR_MSG);
-
-  if (CURR_TYPE != T_LPAREN) return false;
-  next_token();
-
-  if (CURR_TYPE != T_RPAREN) return false;
-  next_token();
-
-  result = optional_fn_unit_type();
-  if (!result) return false;
-
-  if (CURR_TYPE != T_ASSIGN) return false;
-  next_token();
-
-  result = after_function_definition(body);
-  if (!result) return false;
-
-  parser.curr_scope = parent_scope;
-  parser.curr_function = parent_function;
-
-  return true;
+  return function_definition(true);
 }
 
 static bool optional_eol() {
@@ -501,19 +465,6 @@ static bool optional_eol() {
   }
 
   // 11. <optional eol> -> ε
-  return true;
-}
-
-static bool optional_fn_unit_type() {
-  // 14. <optional fn unit type> -> T_COLON T_KW_UNIT
-  if (CURR_TYPE == T_COLON) {
-    next_token();
-    if (CURR_TYPE != T_KW_UNIT) return false;
-    next_token();
-    return true;
-  }
-
-  // 13. <optional fn unit type> -> ε
   return true;
 }
 
@@ -541,6 +492,10 @@ static bool fn_params() {
 static bool fn_param() {
   // 19. <fn param> -> T_ID T_COLON <data type> <fn param separator>
   if (CURR_TYPE != T_ID) return false;
+
+  // two params of the same name are not allowed
+  if (symbol_find_local(parser.curr_scope, parser.token.value.string_value) != NULL)
+    error_exit(ERR_SEM_REDEF, SAME_NAME_PARAMS_MSG);
 
   param_t* param = symbol_add_param(parser.curr_function, TYPE_UNKNOWN);
   if (param == NULL) error_exit(ERR_INTERNAL, PARAM_ALLOC_ERR_MSG);
@@ -837,6 +792,10 @@ static bool statement(ast_node_t* parent_block) {
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_statement);
 
+    // var redeclaration in the same scope is not allowed
+    if (symbol_find_local(parser.curr_scope, id_token->value.string_value) != NULL)
+      error_exit(ERR_SEM_REDEF, SAME_SCOPE_REDEF_MSG);
+
     symbol_t* var_symbol = symbol_lookup_add(parser.curr_scope, id_token->value.string_value);
     if (var_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
     var_symbol->is_mutable = true;
@@ -871,6 +830,10 @@ static bool statement(ast_node_t* parent_block) {
 
     push_read_token(parser.token);
     ast_node_t* expression = parse_expression(expr_end_at_statement);
+
+    // var redeclaration in the same scope is not allowed
+    if (symbol_find_local(parser.curr_scope, id_token->value.string_value) != NULL)
+      error_exit(ERR_SEM_REDEF, SAME_SCOPE_REDEF_MSG);
 
     symbol_t* var_symbol = symbol_lookup_add(parser.curr_scope, id_token->value.string_value);
     if (var_symbol == NULL) error_exit(ERR_INTERNAL, SYMBOL_ALLOC_ERR_MSG);
