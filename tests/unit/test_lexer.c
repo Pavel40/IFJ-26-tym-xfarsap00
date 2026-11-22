@@ -2053,6 +2053,77 @@ Test(lexer_interpolated, istr_braced_expression) {
   finish_lexer(&lx);
 }
 
+// A string literal inside ${...} is part of the expression text.
+Test(lexer_interpolated, istr_string_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${f(\"a\")}\"");
+  expect_text(&lx, T_INTERP_STRING, "${f(\"a\")}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A member of a string literal inside ${...}.
+Test(lexer_interpolated, istr_string_member_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${\"abc\".length}\"");
+  expect_text(&lx, T_INTERP_STRING, "${\"abc\".length}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A '}' inside a nested string does not end the expression.
+Test(lexer_interpolated, istr_brace_inside_nested_string) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"a${f(\"}\")}b\"");
+  expect_text(&lx, T_INTERP_STRING, "a${f(\"}\")}b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// Text after an expression with two nested strings.
+Test(lexer_interpolated, istr_text_after_expression_with_strings) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"${f(\"a\", \"b\")} placem\"");
+  expect_text(&lx, T_INTERP_STRING, "${f(\"a\", \"b\")} placem");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// "$$" before a brace is not an expression.
+Test(lexer_interpolated, istr_dollar_dollar_before_brace) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"$${x}\"");
+  expect_text(&lx, T_INTERP_STRING, "$${x}");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// A string literal inside ${...} in a multi-line interpolated string.
+Test(lexer_interpolated, istr_multiline_string_inside_expression) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"\"\"a${f(\"x\")}b\"\"\"");
+  expect_text(&lx, T_INTERP_STRING, "a${f(\"x\")}b");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+// "$" followed by an ID that starts with '_'.
+Test(lexer_interpolated, istr_dollar_underscore_identifier) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"$_x and $a1\"");
+  expect_text(&lx, T_INTERP_STRING, "$_x and $a1");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
+Test(lexer_interpolated, istr_identifier_before_quote) {
+  lexer_t lx;
+  setup_lexer(&lx, "s\"hi $name\"");
+  expect_text(&lx, T_INTERP_STRING, "hi $name");
+  expect_tok(&lx, T_EOL);
+  finish_lexer(&lx);
+}
+
 // An empty interpolated string.
 Test(lexer_interpolated, istr_empty) {
   lexer_t lx;
@@ -2211,6 +2282,24 @@ Test(lexer_errors, bracket_continuation_not_indented, .exit_code = ERR_LEX) { le
 Test(lexer_errors, bracket_continuation_tab, .exit_code = ERR_LEX) { lex_error("f(1,\n\t2)"); }
 
 Test(lexer_errors, bracket_continuation_tab_after_spaces, .exit_code = ERR_LEX) { lex_error("a =\n  f(1,\n\t  2)"); }
+
+Test(lexer_errors, interpolated_unterminated_expression, .exit_code = ERR_LEX) { lex_error("s\"${f(\"a\")"); }
+
+Test(lexer_errors, interpolated_unterminated_nested_string, .exit_code = ERR_LEX) { lex_error("s\"${f(\"a"); }
+
+Test(lexer_errors, interpolated_newline_inside_expression, .exit_code = ERR_LEX) { lex_error("s\"${f(\n)}\""); }
+
+Test(lexer_errors, interpolated_lone_dollar, .exit_code = ERR_LEX) { lex_error("s\"$\""); }
+
+Test(lexer_errors, interpolated_dollar_at_end, .exit_code = ERR_LEX) { lex_error("s\"a$\""); }
+
+Test(lexer_errors, interpolated_dollar_digit, .exit_code = ERR_LEX) { lex_error("s\"$1\""); }
+
+Test(lexer_errors, interpolated_dollar_space, .exit_code = ERR_LEX) { lex_error("s\"cena $ x\""); }
+
+Test(lexer_errors, interpolated_dollar_underscore, .exit_code = ERR_LEX) { lex_error("s\"$_\""); }
+
+Test(lexer_errors, interpolated_dollar_in_multiline, .exit_code = ERR_LEX) { lex_error("s\"\"\"a $ b\"\"\""); }
 
 /* ---------- newline_before ---------- */
 // AI-BEGIN 2

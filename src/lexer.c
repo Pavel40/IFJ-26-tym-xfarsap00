@@ -452,6 +452,37 @@ typedef enum {
   STR_ML_CLOSE
 } str_state_t;
 
+// Copies everything after "${" up to the closing '}'.
+// Strings inside the expression are copied whole, so a '}' in a string is not the end.
+static void copy_interp_expression(lexer_t* lexer, buffer_t* buf, int line, int column, bool multiline) {
+  while (true) {
+    int c = get_char(lexer);
+    if (c == EOF || (c == '\n' && !multiline)) {
+      buffer_error(buf, line, column, "Unterminated expression");
+    }
+    buffer_append(buf, c);
+    if (c == '}') return;
+
+    if (c == '"') {
+      int d;
+      do {
+        d = get_char(lexer);
+        if (d == EOF || d == '\n') {
+          buffer_error(buf, line, column, "Unterminated string in an interpolated expression");
+        }
+        buffer_append(buf, d);
+        if (d == '\\') {
+          int e = get_char(lexer);
+          if (e == EOF || e == '\n') {
+            buffer_error(buf, line, column, "Unterminated string in an interpolated expression");
+          }
+          buffer_append(buf, e);
+        }
+      } while (d != '"');
+    }
+  }
+}
+
 static token_t scan_string(lexer_t* lexer, int line, int column, token_type_t type) {
   buffer_t buf;
   buffer_init(&buf);
@@ -460,6 +491,30 @@ static token_t scan_string(lexer_t* lexer, int line, int column, token_type_t ty
 
   while (true) {
     int c = get_char(lexer);
+
+    // "${...}" is copied as it is "$$" is kept so "$${" is not an expression.
+    if (type == T_INTERP_STRING && c == '$' && (state == STR_OPEN || state == STR_STR || state == STR_ML_BODY)) {
+      int next = get_char(lexer);
+      if (next == '{' || next == '$') {
+        buffer_append(&buf, c);
+        buffer_append(&buf, next);
+        if (next == '{') copy_interp_expression(lexer, &buf, line, column, state == STR_ML_BODY);
+        if (state == STR_OPEN) state = STR_STR;
+        continue;
+      }
+
+      // Otherwise "$" must start an ID: a letter, or '_' followed by another ID character.
+      bool starts_identifier = is_letter(next);
+      if (next == '_') {
+        int after = get_char(lexer);
+        unget_char(lexer, after);
+        starts_identifier = is_ident_char(after);
+      }
+      if (!starts_identifier) {
+        buffer_error(&buf, line, column, "Invalid '$' in an interpolated string");
+      }
+      unget_char(lexer, next);
+    }
 
     switch (state) {
       case STR_OPEN:
@@ -884,7 +939,8 @@ token_t get_next_token(lexer_t* lexer) {
       }
       bool closes_bracket = (token.type == T_RPAREN || token.type == T_RBRACKET);
       if (!closes_bracket && lexer->line_indent <= lexer->indent_stack[lexer->indent_top]) {
-        lex_error(token.line, token.column, "A line inside brackets must be indented more than the start of its statement");
+        lex_error(token.line, token.column,
+                  "A line inside brackets must be indented more than the start of its statement");
       }
     }
 
