@@ -541,7 +541,7 @@ static bool after_comma_fn_param() {
   }
 
   // 23. <after comma fn param> -> ε
-  //     podmínka: aktuální token je T_RPAREN s newline_before=true
+  // Allow a trailing comma only if a newline precedes T_RPAREN.
   if (CURR_TYPE == T_RPAREN && parser.token.newline_before) return true;
 
   return false;
@@ -641,7 +641,7 @@ static bool statements(ast_node_t* parent_block) {
   }
 
   // 32. <statements> -> <control statement line> <after statement line>
-  //     Bloky control statements končí T_DEDENT, nenásleduje po nich ještě další T_EOL.
+  // Control statement blocks end with T_DEDENT and have no trailing T_EOL.
   if (is_control_statement_start()) {
     bool result = control_statement_line(parent_block);
     if (!result) return false;
@@ -748,9 +748,7 @@ static bool statement(ast_node_t* parent_block) {
   }
 
   // 45. <statement> -> <expression>
-  // podmínka: aktuální token je jeden z (T_INT_LIT, T_DOUBLE_LIT, T_STRING_LIT, T_LPAREN, T_KW_TRUE, T_KW_FALSE,
-  // T_KW_LIST, T_INTERP_STRING) pokud je <statement> uvnitř řádku, ne na začátku, může být aktuální token navíc ještě
-  // z (T_PLUS, T_MINUS, T_NOT)
+  // Allow unary +, -, and ! only after the start of a line.
   if (CURR_TYPE == T_INT_LIT || CURR_TYPE == T_DOUBLE_LIT || CURR_TYPE == T_STRING_LIT || CURR_TYPE == T_LPAREN ||
       CURR_TYPE == T_KW_TRUE || CURR_TYPE == T_KW_FALSE || CURR_TYPE == T_KW_LIST || CURR_TYPE == T_INTERP_STRING ||
       (!parser.is_at_line_start && (CURR_TYPE == T_PLUS || CURR_TYPE == T_MINUS || CURR_TYPE == T_NOT))) {
@@ -875,9 +873,8 @@ static bool return_expression(ast_node_t* parent_block) {
 }
 
 static bool after_statement_id(token_t* id_token, ast_node_t* parent_block) {
-  // 47. <after statement id> -> [PŘEDÁNÍ ANALYZÁTORU VÝRAZŮ]
-  // podmínka: aktuální token je jeden z (T_PLUS, T_MINUS, T_MUL, T_DIV, T_EQ, T_NEQ, T_LT, T_LTE, T_GT, T_GTE, T_AND,
-  // T_OR, T_DOT, T_PLUS_PLUS) Předání včetně úvodního T_ID ze <statement>
+  // 47. <after statement id> -> [EXPRESSION PARSER]
+  // Pass the leading identifier and the operator to the expression parser.
   if (CURR_TYPE == T_PLUS || CURR_TYPE == T_MINUS || CURR_TYPE == T_MUL || CURR_TYPE == T_DIV || CURR_TYPE == T_EQ ||
       CURR_TYPE == T_NEQ || CURR_TYPE == T_LT || CURR_TYPE == T_LTE || CURR_TYPE == T_GT || CURR_TYPE == T_GTE ||
       CURR_TYPE == T_AND || CURR_TYPE == T_OR || CURR_TYPE == T_DOT || CURR_TYPE == T_PLUS_PLUS) {
@@ -893,21 +890,18 @@ static bool after_statement_id(token_t* id_token, ast_node_t* parent_block) {
   }
 
   // 48. <after statement id> -> <fn call>
-  // podmínka: aktuální token je T_LPAREN
-  // Analyzátoru výrazů je předán celý výraz včetně T_ID a závorek.
   if (CURR_TYPE == T_LPAREN) {
     return fn_call(*id_token, parser.token, parent_block);
   }
 
   // 49. <after statement id> -> <assign existing>
-  // Analyzátoru výrazů je předán pouze výraz za T_ASSIGN.
+  // Pass only the expression after T_ASSIGN.
   if (CURR_TYPE == T_ASSIGN) {
     return assign_existing(id_token, parent_block);
   }
 
-  // 50. <after statement id> -> ε [PŘEDÁNÍ ANALYZÁTORU VÝRAZŮ]
-  // podmínka: aktuální token je T_EOL, T_SEMICOLON, nebo T_KW_ELSE
-  // Analyzátoru výrazů je předáno T_ID
+  // 50. <after statement id> -> ε [EXPRESSION PARSER]
+  // Pass the identifier and the statement delimiter to the expression parser.
   if (CURR_TYPE == T_EOL || CURR_TYPE == T_SEMICOLON || CURR_TYPE == T_KW_ELSE) {
     push_read_token(parser.token);
     push_read_token(*id_token);
@@ -929,15 +923,14 @@ static bool after_statement_line(ast_node_t* parent_block) {
   }
 
   // 51. <after statement line> -> ε
-  // podmínka: aktuální token je T_DEDENT
   if (CURR_TYPE == T_DEDENT) return true;
 
   return false;
 }
 
 static bool fn_call(token_t id_token, token_t lparen_token, ast_node_t* parent_block) {
-  // 53. <fn call> -> [PŘEDÁNÍ ANALYZÁTORU VÝRAZŮ]
-  // Předání včetně T_ID a otevírací T_LPAREN.
+  // 53. <fn call> -> [EXPRESSION PARSER]
+  // Pass the identifier and opening parenthesis to the expression parser.
   push_read_token(lparen_token);
   push_read_token(id_token);
   ast_node_t* expression = parse_expression(expr_end_at_statement);
@@ -1075,7 +1068,6 @@ static bool after_if_inline() {
   }
 
   // 61. <after if inline> -> ε
-  // podmínka: aktuální token je T_KW_ELSE
   if (CURR_TYPE == T_KW_ELSE) {
     return true;
   }
