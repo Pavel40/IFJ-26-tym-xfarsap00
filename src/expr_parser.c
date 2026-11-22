@@ -21,7 +21,7 @@
  * @brief Enum for types of symbols in precedence table and items to be pushed to PA stack
  */
 typedef enum {
-  PLUS,  ///  TERMINALS  ↓
+  PLUS,  //  TERMINALS  ↓
   MINUS,
   MULTIPLY,
   DIVIDE,
@@ -35,9 +35,9 @@ typedef enum {
   L_PAREN,
   R_PAREN,
   ID,
-  ENDING_SYM,    ///____________ ↑
-  NON_TERMINAL,  /// 'E'
-  HANDLE_MARKER  /// '<'
+  ENDING_SYM,    //____________ ↑
+  NON_TERMINAL,  // 'E'
+  HANDLE_MARKER  // '<'
 } pa_item_type_t;
 
 /**
@@ -144,7 +144,8 @@ static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) 
       }
     default:  // TODO extensions cases
     {
-      return ENDING_SYM;
+      error_exit(ERR_SYNTAX, "Invalid token found in PA");
+      return ENDING_SYM;  // just to satisfy -Wreturn-type
     }
   }
 }
@@ -251,7 +252,7 @@ static bool insert_handle_start(stack_t* stack) {
   return true;
 }
 
-static token_t get_current_token(stack_t* token_stack, lexer_t* lexer) {
+static token_t pa_get_next_token(stack_t* token_stack, lexer_t* lexer) {
   if (stack_top(token_stack) != NULL) {
     token_t* input_pointer = stack_pop(token_stack);
     // creating copy
@@ -280,7 +281,6 @@ static void reduce(stack_t* stack) {
     // If 4th item is not handle mark -> Syntax error
 
     if (items_popped == 3) {
-      // maybe do some check for in which line ? if possible
       error_exit(ERR_SYNTAX, "Syntax error: Not a valid expression");
     }
     reduction_arr[items_popped] = item;
@@ -401,8 +401,10 @@ static ast_node_t* node_from_token(token_t token, symtable_node_t* symtable) {
     case T_ID: {
       symbol_t* symbol = symbol_find_traverse_parents(symtable, token.value.string_value);
       free(token.value.string_value);
-      if (symbol == NULL) {
-        error_exit(ERR_SEM_NDEF, "Symbol not found");
+
+      // IF symbol is not found or it is a function without parenthesis 'val x =foo'
+      if (symbol == NULL || symbol->kind == FUNCTION) {
+        error_exit(ERR_SEM_NDEF, "Variable not found, or function was used without call");
       }
 
       ast_node_t* node = ast_var(symbol);
@@ -411,14 +413,108 @@ static ast_node_t* node_from_token(token_t token, symtable_node_t* symtable) {
       }
       return node;
     }
-    default:  // TODO INterpolated strings
+    default:  // TODO Interpolated strings
     {
-      error_exit(ERR_INTERNAL, "PA failed");  //! better error message
-      return NULL;                            // to satisfy -Wreturn-type
+      error_exit(ERR_INTERNAL, "Unexpected token type in PA when creating AST operand node");
+      return NULL;  // to satisfy -Wreturn-type
     }
   }
 }
-// null on error
+
+static bool is_end_arg_token(token_t token) {
+  if (token.type == T_COMMA || token.type == T_RPAREN) {
+    return true;
+  }
+  return false;
+}
+
+static token_t* pa_token_peek(stack_t* token_stack, lexer_t* lexer) {
+  if (stack_top(token_stack) == NULL) {
+    token_t token_peeked = get_next_token(lexer);
+    token_t* token = malloc(sizeof(token_t));
+    if (token == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate token");
+    }
+
+    *token = token_peeked;
+    if (!stack_push(token_stack, token)) {
+      error_exit(ERR_INTERNAL, "PA failed to push token to the token_stack");
+    }
+  }
+  return stack_top(token_stack);
+}
+
+static ast_node_t* parse_fn_call(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack, token_t token) {
+  // pointer used for getting to global scope
+  symtable_node_t* global_scope = symtable;
+
+  // reaching global scope
+  while (global_scope->parent != NULL) {
+    global_scope = global_scope->parent;
+  }
+
+  // check if symbol already exists
+  symbol_t* defined = symbol_find_local(global_scope, token.value.string_value);
+
+  symbol_t* function = symbol_lookup_add(global_scope, token.value.string_value);
+  if (function == NULL) {
+    error_exit(ERR_INTERNAL, "Symtable failed to lookup_add symbol in PA");
+  }
+
+  if (defined == NULL) {
+    function->is_function_defined = false;
+    function->kind = FUNCTION;
+  }
+  free(token.value.string_value);
+
+  // ARGUMENTS PARSING
+
+  ast_node_t* node_fn = ast_fn_call(function);
+  if (node_fn == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+  }
+
+  token_t* token_peeked = pa_token_peek(token_stack, lexer);
+
+  // If empty call f()
+  if (token_peeked->type == T_RPAREN) {
+    free(stack_pop(token_stack));
+    return node_fn;
+  }
+
+  // recursive parsing of arguments
+  while (true) {
+    ast_node_t* argument = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+    if (!ast_fn_call_add_arg(node_fn, argument)) {
+      error_exit(ERR_INTERNAL, "PA failed add function arguments into AST");
+    }
+    token_t* another_token_ptr = (token_t*)stack_pop(token_stack);
+
+    // IF ',' , parse another argument
+    if (another_token_ptr->type == T_COMMA) {
+      free(another_token_ptr);
+
+      // f(a,\n) is allowed
+      token_peeked = pa_token_peek(token_stack, lexer);
+      if (token_peeked->type == T_RPAREN && token_peeked->newline_before == true) {
+        free(stack_pop(token_stack));
+        return node_fn;
+      }
+
+      continue;
+    } else if (another_token_ptr->type == T_RPAREN) {
+      free(another_token_ptr);
+      return node_fn;
+    } else {
+      error_exit(ERR_SYNTAX, "PA found invalid syntax in function call");
+    }
+  }
+}
+
+//_____________________________________________________________________________________
+// PARSE EXPRESSION SHARED FUNCTION
+//_____________________________________________________________________________________
+
 ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack,
                        bool (*is_ending_token)(token_t)) {
   // Create PA stack and push $ symbol
@@ -428,10 +524,11 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
   }
   if (!pa_stack_push_item(pa_stack, ENDING_SYM, NULL)) {
     error_exit(ERR_INTERNAL, "PA stack failed to allocate");
-  };
+  }
 
   bool reducing = false;
   bool analyzing = true;
+  int parenthesis_depth = 0;
   pa_item_type_t input_type;
   token_t token;
 
@@ -441,14 +538,22 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
   while (analyzing) {
     // if HANDLE_END began reducing, next token should not be read until all of the reductions that are possible happen.
     if (!reducing) {
-      token = get_current_token(token_stack, lexer);
+      token = pa_get_next_token(token_stack, lexer);
 
       // check if current token is not supposed to end the expression
-      if (is_ending_token(token)) {
+      // ending symbols are not to be checked in nested expressions
+      if (is_ending_token(token) && parenthesis_depth == 0) {
         input_type = ENDING_SYM;
 
       } else {
         input_type = translate_token(previous, token);
+      }
+
+      // Controlling depth of nested expression
+      if (input_type == L_PAREN) {
+        parenthesis_depth++;
+      } else if (input_type == R_PAREN) {
+        parenthesis_depth--;
       }
       // sets current token as previous for another repeat
       previous = input_type;
@@ -457,12 +562,33 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
     pa_item_type_t terminal = find_latest_terminal(pa_stack)->type;
 
     switch (table[terminal][input_type]) {
+      // '<'
       case HANDLE_START: {
         ast_node_t* node = NULL;
         if (input_type == ID) {
-          node = node_from_token(token, symtable);
+          // is it fn call or just id?
+          if (token.type == T_ID) {
+            token_t* next_token = pa_token_peek(token_stack, lexer);
+
+            // function call:
+            if (next_token->type == T_LPAREN) {
+              // Pop '(' and continue with function call
+              free(stack_pop(token_stack));
+              node = parse_fn_call(lexer, symtable, token_stack, token);
+            }
+
+            // when not a function call, only create node
+            else {
+              node = node_from_token(token, symtable);
+            }
+          }
+          // If token is literal, create node
+          else {
+            node = node_from_token(token, symtable);
+          }
         }
 
+        // Insert '<'
         insert_handle_start(pa_stack);
         if (!pa_stack_push_item(pa_stack, input_type, node)) {
           error_exit(ERR_INTERNAL, "PA stack failed to allocate");
@@ -471,6 +597,8 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
         reducing = false;
         break;
       }
+
+      // '='
       case HANDLE_EQUAL: {
         if (!pa_stack_push_item(pa_stack, input_type, NULL)) {
           error_exit(ERR_INTERNAL, "PA stack failed to allocate");
@@ -478,14 +606,18 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
         reducing = false;
         break;
       }
+
+      // '>'
       case HANDLE_END: {
         reduce(pa_stack);
         reducing = true;
         break;
       }
+
+      // ' '
       case EMPTY: {
+        // analysis was a success
         if (input_type == ENDING_SYM && terminal == ENDING_SYM) {
-          // analysis was a success
           analyzing = false;
           break;
         }
