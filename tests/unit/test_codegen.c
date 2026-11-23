@@ -238,6 +238,7 @@ Test(SUITE_NAME, const_string_spec_example) {
   cr_assert_stdout_eq_str("string@retezec\\032s\\032lomitkem\\032\\092\\032a\\010novym\\035radkem");
 }
 
+// AI-BEGIN 1
 // [AI generated] Claude Opus 5.5
 // Prompt: "Can you generate me a test string that will test all the special characters?"
 // Every character IFJcode escapes: codes 1-32, 35 (#) and 92 (\)
@@ -255,11 +256,11 @@ Test(SUITE_NAME, const_string_all_escapes) {
       "\\031\\032\\035\\092");
 }
 
-// [AI generated] same prompt as `const_string_all_escapes`
 Test(SUITE_NAME, const_string_borders) {
   cg_const_string("!\"$[]");
   cr_assert_stdout_eq_str("string@!\"$[]");
 }
+// AI-END 1
 
 Test(SUITE_NAME, const_string_empty) {
   cg_const_string("");

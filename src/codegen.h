@@ -114,6 +114,14 @@ void cg_while(ast_node_t* while_node);
  */
 void cg_for(ast_node_t* for_node);
 
+/**
+ * @brief Generates guard for FOR loops.
+ *
+ * @param for_stmt for statement to do the guard in
+ * @param for_label_id unique label_id of the guard
+ */
+void cg_for_guard(for_stmt_t for_stmt, const unsigned long for_label_id);
+
 // ===========
 // EXPRESSIONS
 // ===========
@@ -122,7 +130,7 @@ void cg_for(ast_node_t* for_node);
  * @brief Entry point for expression code generation.
  *
  * The result is left on top of the data stack.
- * @param expr_node AST node of the expression, can be NULL
+ * @param expr_node AST node of the expression, cannot be NULL
  */
 void cg_expression(ast_node_t* expr_node);
 
@@ -159,6 +167,14 @@ void cg_call(ast_node_t* call_node);
  */
 void cg_builtin_call(ast_node_t* call_node);
 
+/**
+ * @brief Pops function arguments.
+ *
+ * Reverses the order of the arguments they were pushed onto the stack.
+ * @param param current function parameter
+ */
+void cg_pop_params(param_t* param);
+
 // ==========
 // OPERATIONS
 // ==========
@@ -167,7 +183,7 @@ void cg_builtin_call(ast_node_t* call_node);
  * @brief Generates code for a logical operation.
  *
  * The result is left on top of the data stack.
- * @param blop_node AST node of the logical operation, can be NULL
+ * @param blop_node AST node of the logical operation
  */
 void cg_bin_logic_op(ast_node_t* blop_node);
 
@@ -175,7 +191,7 @@ void cg_bin_logic_op(ast_node_t* blop_node);
  * @brief Generates code for a binary operation.
  *
  * The result is left on top of the data stack.
- * @param bop_node AST binary operation node, can be NULL
+ * @param bop_node AST binary operation node
  */
 void cg_bin_op(ast_node_t* bop_node);
 
@@ -183,9 +199,25 @@ void cg_bin_op(ast_node_t* bop_node);
  * @brief Generates code for a unary operation.
  *
  * The result is left on top of the data stack.
- * @param uop_node AST unary operation node, can be NULL
+ * @param uop_node AST unary operation node
  */
 void cg_unar_op(ast_node_t* uop_node);
+
+/**
+ * @brief Generates code for AND operation.
+ *
+ * The result is left on the top of the data stack.
+ * @param and_node AST node of the AND operation
+ */
+void cg_and(ast_node_t* and_node);
+
+/**
+ * @brief Generates code for OR operation.
+ *
+ * The result is left on the top of the data stack.
+ * @param or_node AST node of the OR operation
+ */
+void cg_or(ast_node_t* or_node);
 
 // ======================
 // MEMBER ACCESS (VALMEM)
@@ -231,6 +263,7 @@ void cg_list_toStr(void);
 /**
  * @brief Generates code for LIST slice.
  *
+ * Expects on the data stack (top last): list, from, until.
  * Leaves the newly sliced LIST at the top of the data stack.
  */
 void cg_list_slice(void);
@@ -238,6 +271,7 @@ void cg_list_slice(void);
 /**
  * @brief Generates code for LIST concatenation.
  *
+ * Expects on the data stack (top last): left list, right list.
  * Leaves the result at the top of the data stack.
  */
 void cg_list_concat(void);
@@ -246,6 +280,7 @@ void cg_list_concat(void);
  * @brief Generates code for LIST range.
  *
  * For both `toList` and `List.range`.
+ * Expects on the data stack (top last): include_end, from, end, step.
  * Leaves the result at the top of the data stack.
  */
 void cg_list_range(void);

@@ -55,31 +55,6 @@ static unsigned long new_id(void) {
   return id++;
 }
 
-/**
- * @brief Pops function arguments.
- *
- * Reverses the order of the arguments they were pushed onto the stack.
- * @param param current function parameter
- */
-static void pop_params(param_t* param) {
-  if (param == NULL) {
-    return;
-  }
-
-  const char* var_name = param->symbol->identifier;
-  const unsigned long scope = param->symbol->symtable_node->id;
-
-  pop_params(param->next);
-
-  printf("DEFVAR ");
-  cg_var(FRAME_T, var_name, scope);
-  printf("\n");
-
-  printf("POPS ");
-  cg_var(FRAME_T, var_name, scope);
-  printf("\n");
-}
-
 // ================
 // PUBLIC FUNCTIONS
 // ================
@@ -345,7 +320,6 @@ void cg_func_defvars(ast_node_t* node) {
 }
 
 void cg_block(ast_node_t* block_node) {
-  // TODO maybe block cannot be null so maybe remove this?
   if (block_node == NULL) {
     return;
   }
@@ -360,7 +334,6 @@ void cg_block(ast_node_t* block_node) {
 }
 
 void cg_statement(ast_node_t* statement_node) {
-  // TODO maybe statement cannote be NULL so remove this?
   if (statement_node == NULL) {
     return;
   }
@@ -609,7 +582,7 @@ void cg_for(ast_node_t* for_node) {
   cg_const_int(0);
   printf("\n");
 
-  // Jump to negative step check the STEP is negative
+  // Jump to negative step check if the STEP is negative
   printf("JUMPIFEQ ");
   cg_internal_label(LABEL_FOR_NEG_STEP_CHECK, current_for_label_id);
   printf(" %s ", GV_TMP1);
@@ -669,21 +642,7 @@ void cg_for(ast_node_t* for_node) {
   // ...Step check completed
 
   // GUARD CHECK
-  // If there are any guards...
-  if (current_for_stmt.guard != NULL) {
-    // Guard is one big expression concatenated with ANDs
-    cg_expression(current_for_stmt.guard);
-
-    // POP the evaluation to the temp variable
-    printf("POPS %s\n", GV_TMP1);
-
-    // Just skip this iteration, don't end the cycle
-    printf("JUMPIFNEQ ");
-    cg_internal_label(LABEL_FOR_NEXT, current_for_label_id);
-    printf(" %s ", GV_TMP1);
-    cg_const_bool(true);
-    printf("\n");
-  }
+  cg_for_guard(current_for_stmt, current_for_label_id);
 
   // BODY
   cg_block(current_for_stmt.body);
@@ -706,14 +665,31 @@ void cg_for(ast_node_t* for_node) {
   cg_def_internal_label(LABEL_FOR_END, current_for_label_id);
 }
 
+void cg_for_guard(for_stmt_t for_stmt, const unsigned long for_label_id) {
+  // If there are any guards...
+  if (for_stmt.guard != NULL) {
+    // Guard is one big expression concatenated with ANDs
+    cg_expression(for_stmt.guard);
+
+    // POP the evaluation to the temp variable
+    printf("POPS %s\n", GV_TMP1);
+
+    // Just skip this iteration, don't end the cycle
+    printf("JUMPIFNEQ ");
+    cg_internal_label(LABEL_FOR_NEXT, for_label_id);
+    printf(" %s ", GV_TMP1);
+    cg_const_bool(true);
+    printf("\n");
+  }
+}
+
 // -----------
 // EXPRESSIONS
 // -----------
 
 void cg_expression(ast_node_t* expr_node) {
-  // TODO maybe expr_node cannot be NULL
   if (expr_node == NULL) {
-    return;
+    error_exit(ERR_INTERNAL, "cg_expression: expr_node is NULL.");
   }
 
   // Every branch must (EXCEPTIONs exist) leave exactly one value on the data stack
@@ -883,7 +859,7 @@ void cg_call(ast_node_t* call_node) {
   printf("CREATEFRAME\n");
 
   // Pop all parameters in reverse order
-  pop_params(current_call.symbol->params);
+  cg_pop_params(current_call.symbol->params);
 
   printf(
       "CALL %s\n"
@@ -981,70 +957,36 @@ void cg_builtin_call(ast_node_t* call_node) {
   }
 }
 
+void cg_pop_params(param_t* param) {
+  if (param == NULL) {
+    return;
+  }
+
+  const char* var_name = param->symbol->identifier;
+  const unsigned long scope = param->symbol->symtable_node->id;
+
+  cg_pop_params(param->next);
+
+  printf("DEFVAR ");
+  cg_var(FRAME_T, var_name, scope);
+  printf("\n");
+
+  printf("POPS ");
+  cg_var(FRAME_T, var_name, scope);
+  printf("\n");
+}
+
 // ----------
 // OPERATIONS
 // ----------
 
 void cg_bin_logic_op(ast_node_t* blop_node) {
-  // TODO should there be NULL guard?
-  if (blop_node == NULL) {
-    return;
-  }
-
-  // TODO comment
   switch (blop_node->data.bin_op.op) {
-    case AST_OP_AND: {
-      // Evaluate left expression
-      cg_expression(blop_node->data.bin_op.left_operand);
-      unsigned long id = new_id();
-      printf("POPS %s\n", GV_TMP1);
-      // If the left expression is FALSE, the whole expression is too.
-      // Skip other checks and evaluate the expression to FALSE immediately.
-      printf("JUMPIFNEQ ");
-      cg_internal_label(LABEL_AND_FALSE, id);
-      printf(" %s ", GV_TMP1);
-      cg_const_bool(true);
-      printf("\n");
-      // Otherwise evaluate right expression
-      cg_expression(blop_node->data.bin_op.right_operand);
-      // Skip the enforcement of FALSE evaluation if everything was evaluated
-      printf("JUMP ");
-      cg_internal_label(LABEL_AND_END, id);
-      printf("\n");
-      // Evaluation to FALSE
-      cg_def_internal_label(LABEL_AND_FALSE, id);
-      printf("PUSHS ");
-      cg_const_bool(false);
-      printf("\n");
-      // End of evaluation
-      cg_def_internal_label(LABEL_AND_END, id);
+    case AST_OP_AND:
+      cg_and(blop_node);
       break;
-    }
     case AST_OP_OR: {
-      // Evaluate left expression
-      cg_expression(blop_node->data.bin_op.left_operand);
-      unsigned long id = new_id();
-      printf("POPS %s\n", GV_TMP1);
-      // If the left expression is TRUE, the whole expression is too.
-      // Skip other checks and evaluate the expression to TRUE immediately.
-      printf("JUMPIFEQ ");
-      cg_internal_label(LABEL_OR_TRUE, id);
-      printf(" %s ", GV_TMP1);
-      cg_const_bool(true);
-      printf("\n");
-      // Otherwise evaluate right expression
-      cg_expression(blop_node->data.bin_op.right_operand);
-      // Skip the enforcement of TRUE evaluation if everything was evaluated
-      printf("JUMP ");
-      cg_internal_label(LABEL_OR_END, id);
-      printf("\n");
-      // Evaluation to TRUE
-      cg_def_internal_label(LABEL_OR_TRUE, id);
-      printf("PUSHS ");
-      cg_const_bool(true);
-      printf("\n");
-      // End of evaluation
-      cg_def_internal_label(LABEL_OR_END, id);
+      cg_or(blop_node);
       break;
     }
     default:
@@ -1054,11 +996,6 @@ void cg_bin_logic_op(ast_node_t* blop_node) {
 }
 
 void cg_bin_op(ast_node_t* bop_node) {
-  // TODO should there be NULL guard?
-  if (bop_node == NULL) {
-    return;
-  }
-
   ast_node_t* left = bop_node->data.bin_op.left_operand;
   ast_node_t* right = bop_node->data.bin_op.right_operand;
 
@@ -1135,11 +1072,6 @@ void cg_bin_op(ast_node_t* bop_node) {
 }
 
 void cg_unar_op(ast_node_t* uop_node) {
-  // TODO should NULL control?
-  if (uop_node == NULL) {
-    return;
-  }
-
   // Evaluate the operand first
   cg_expression(uop_node->data.unary_op.operand);
 
@@ -1169,6 +1101,72 @@ void cg_unar_op(ast_node_t* uop_node) {
   }
 }
 
+void cg_and(ast_node_t* and_node) {
+  unsigned long id = new_id();
+
+  // Evaluate left expression
+  cg_expression(and_node->data.bin_op.left_operand);
+  printf("POPS %s\n", GV_TMP1);
+
+  // If the left expression is FALSE, the whole expression is too.
+  // Skip other checks and evaluate the expression to FALSE immediately.
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_AND_FALSE, id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // Otherwise evaluate right expression
+  cg_expression(and_node->data.bin_op.right_operand);
+
+  // Skip the enforcement of FALSE evaluation if everything was evaluated
+  printf("JUMP ");
+  cg_internal_label(LABEL_AND_END, id);
+  printf("\n");
+
+  // Evaluation to FALSE
+  cg_def_internal_label(LABEL_AND_FALSE, id);
+  printf("PUSHS ");
+  cg_const_bool(false);
+  printf("\n");
+
+  // End of evaluation
+  cg_def_internal_label(LABEL_AND_END, id);
+}
+
+void cg_or(ast_node_t* or_node) {
+  unsigned long id = new_id();
+
+  // Evaluate left expression
+  cg_expression(or_node->data.bin_op.left_operand);
+  printf("POPS %s\n", GV_TMP1);
+
+  // If the left expression is TRUE, the whole expression is too.
+  // Skip other checks and evaluate the expression to TRUE immediately.
+  printf("JUMPIFEQ ");
+  cg_internal_label(LABEL_OR_TRUE, id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(true);
+  printf("\n");
+
+  // Otherwise evaluate right expression
+  cg_expression(or_node->data.bin_op.right_operand);
+
+  // Skip the enforcement of TRUE evaluation if everything was evaluated
+  printf("JUMP ");
+  cg_internal_label(LABEL_OR_END, id);
+  printf("\n");
+
+  // Evaluation to TRUE
+  cg_def_internal_label(LABEL_OR_TRUE, id);
+  printf("PUSHS ");
+  cg_const_bool(true);
+  printf("\n");
+
+  // End of evaluation
+  cg_def_internal_label(LABEL_OR_END, id);
+}
+
 // ----------------------
 // MEMBER ACCESS (VALMEM)
 // ----------------------
@@ -1195,8 +1193,12 @@ void cg_member(ast_node_t* member_node) {
       printf("FLOAT2INTS\n");
       break;
     case AST_MEMBER_FLOOR: {
-      // TODO comment
+      // NOTE: Floor means rounding down
       const unsigned long id = new_id();
+
+      // Get the number we want to floor.
+      // Create the new number with truncating decimal point.
+      // Compare the original number and the new number.
       printf(
           "POPS %s\n"
           "FLOAT2INT %s %s\n"
@@ -1210,10 +1212,14 @@ void cg_member(ast_node_t* member_node) {
       cg_const_bool(true);
       printf("\n");
 
+      // If the truncated number isn't bigger than the original number, then it was non-negative or integer and the
+      // truncation was done properly.
       printf("JUMPIFNEQS ");
       cg_internal_label(LABEL_FLOOR_END, id);
       printf("\n");
 
+      // If the truncated number is bigger than the original number, then it was negative non-integer and the truncation
+      // needs to be adjusted by subtracting 1.
       printf("SUB %s %s ", GV_TMP2, GV_TMP2);
       cg_const_double(1.0);
       printf("\n");
@@ -1231,7 +1237,7 @@ void cg_member(ast_node_t* member_node) {
       break;
     // LISTS
     case AST_MEMBER_HEAD: {
-      // Head accesses the 0 index
+      // Head accesses the first item (index 1, 0 is array length)
       const unsigned long label_id = new_id();
 
       // Get the list
@@ -1376,7 +1382,7 @@ void cg_list(ast_node_t* list_node) {
 
   // Create the LIST
   printf("NEWARRAY %s ", GV_TMP1);
-  cg_const_int(1 + current_list.item_count);
+  cg_const_int(1 + (int)current_list.item_count);
   printf("\n");
 
   int current_item_count = (int)current_list.item_count;
@@ -1675,7 +1681,7 @@ void cg_list_slice(void) {
   const char* list_until = "LF@$list_slice_until";
   const char* new_list_len = "LF@$list_slice_new_len";
   const char* list_i = "LF@$list_slice_i";
-  const char* current_item = "LF@$list_current_item";
+  const char* current_item = "LF@$list_slice_current_item";
   const char* list_bool = "LF@$list_slice_bool";
 
   printf(
@@ -1896,7 +1902,7 @@ void cg_list_concat(void) {
   // Add left LIST to the new one
   printf("LABEL %s\n", lbl_l_cycle_start);
 
-  // Condtion (Until i > len is False || until i <= len True)
+  // Condition (Until i > len is False || until i <= len True)
   printf("GT %s %s %s\n", list_bool, list_i, l_list_len);
 
   printf("JUMPIFNEQ %s %s ", lbl_l_cycle_end, list_bool);
@@ -1924,10 +1930,10 @@ void cg_list_concat(void) {
   printf("\n");
 
   // RIGHT CYCLE
-  // Add left LIST to the new one
+  // Add right LIST to the new one
   printf("LABEL %s\n", lbl_r_cycle_start);
 
-  // Condtion (Until i > len is False || until i <= len True)
+  // Condition (Until i > len is False || until i <= len True)
   printf("GT %s %s %s\n", list_bool, list_j, r_list_len);
 
   printf("JUMPIFNEQ %s %s ", lbl_r_cycle_end, list_bool);
@@ -1976,7 +1982,7 @@ void cg_list_range(void) {
   const char* result = "LF@$list_range_result";
   const char* result_len = "LF@$list_range_result_len";
   const char* list_from = "LF@$list_range_from";
-  const char* list_until = "LF@$list_range_until";
+  const char* list_end = "LF@$list_range_end";
   const char* list_step = "LF@$list_range_step";
   const char* list_include_end = "LF@$list_range_include_end";
   const char* list_i = "LF@$list_range_i";
@@ -1995,7 +2001,7 @@ void cg_list_range(void) {
       "DEFVAR %s\n"
       "DEFVAR %s\n"
       "DEFVAR %s\n",
-      result, result_len, list_from, list_until, list_step, list_include_end, list_i, list_bool);
+      result, result_len, list_from, list_end, list_step, list_include_end, list_i, list_bool);
 
   // POP Step, End, From and bool_include_end
   printf(
@@ -2003,7 +2009,7 @@ void cg_list_range(void) {
       "POPS %s\n"
       "POPS %s\n"
       "POPS %s\n",
-      list_step, list_until, list_from, list_include_end);
+      list_step, list_end, list_from, list_include_end);
 
   // EXIT if the step is zero
   printf("JUMPIFNEQ %s %s ", lbl_step_not_zero, list_step);
@@ -2033,9 +2039,9 @@ void cg_list_range(void) {
   printf(
       "SUB %s %s %s\n"
       "ADD %s %s %s\n",
-      result_len, list_until, list_from, result_len, result_len, list_step);
+      result_len, list_end, list_from, result_len, result_len, list_step);
 
-  // Dont exclude end if it should be included (To)
+  // Don't exclude end if it should be included (To)
   printf("JUMPIFEQ %s %s ", lbl_size_exclude_done, list_include_end);
   cg_const_bool(true);
   printf("\n");
@@ -2064,7 +2070,7 @@ void cg_list_range(void) {
 
   printf("LABEL %s\n", lbl_size_exclude_done);
 
-  // Do the divison that is in both equations
+  // Do the division that is in both equations
   printf("IDIV %s %s %s\n", result_len, result_len, list_step);
 
   printf("LT %s %s ", list_bool, result_len);
@@ -2097,7 +2103,7 @@ void cg_list_range(void) {
   cg_const_int(0);
   printf(" %s\n", result_len);
 
-  // Init item_count set it to one because the cycle should start filling from index 1
+  // Init list_i set it to one because the cycle should start filling from index 1
   printf("MOVE %s ", list_i);
   cg_const_int(1);
   printf("\n");
@@ -2168,7 +2174,7 @@ void cg_list_for(ast_node_t* lfor_node) {
   cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
   printf(" ");
   cg_var(FRAME_L, VAR_NAME_FOR_LIST, current_for_scope_id);
-  printf(" ");                                                                                                            printf(" ");
+  printf(" ");
   cg_const_int(0);
   printf("\n");
 
@@ -2198,21 +2204,7 @@ void cg_list_for(ast_node_t* lfor_node) {
   printf("\n");
 
   // GUARD CHECK
-  // If there are any guards...
-  if (current_for_stmt.guard != NULL) {
-    // Guard is one big expression concatenated with ANDs
-    cg_expression(current_for_stmt.guard);
-
-    // POP the evaluation to the temp variable
-    printf("POPS %s\n", GV_TMP1);
-
-    // Just skip this iteration, don't end the cycle
-    printf("JUMPIFNEQ ");
-    cg_internal_label(LABEL_FOR_NEXT, current_for_label_id);
-    printf(" %s ", GV_TMP1);
-    cg_const_bool(true);
-    printf("\n");
-  }
+  cg_for_guard(current_for_stmt, current_for_label_id);
 
   // BODY
   cg_block(current_for_stmt.body);
@@ -2420,7 +2412,7 @@ void cg_builtin_readNum(symbol_type_t read_type) {
 
   switch (read_type) {
     case DOUBLE:
-      // TODO comment
+      // Read the number
       printf("READ %s float\n", GV_TMP1);
 
       printf("JUMPIFNEQ ");
@@ -2429,6 +2421,7 @@ void cg_builtin_readNum(symbol_type_t read_type) {
       cg_const_unit();
       printf("\n");
 
+      // If no input was provided or the format was wrong set the value to 0
       printf("MOVE %s ", GV_TMP1);
       cg_const_double(0.0);
       printf("\n");
@@ -2437,7 +2430,7 @@ void cg_builtin_readNum(symbol_type_t read_type) {
       printf("PUSHS %s\n", GV_TMP1);
       break;
     case INT:
-      // TODO comment
+      // Read the number
       printf("READ %s int\n", GV_TMP1);
 
       printf("JUMPIFNEQ ");
@@ -2446,6 +2439,7 @@ void cg_builtin_readNum(symbol_type_t read_type) {
       cg_const_unit();
       printf("\n");
 
+      // If no input was provided or the format was wrong set the value to 0
       printf("MOVE %s ", GV_TMP1);
       cg_const_int(0);
       printf("\n");
