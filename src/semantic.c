@@ -17,6 +17,7 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root);
 static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root);
 static symbol_type_t analyze_expression(ast_node_t* expression_node,
                                         ast_node_t* ast_root);  // returns type of the expression
+static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root);
 
 void semantic_analyze(ast_node_t* ast_root) {
   // There has to be exactly one main function.
@@ -127,26 +128,56 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) 
 
       break;
     }
-    case AST_IF:
+    case AST_IF: {
+      if (analyze_expression(statement_node->data.if_stmt.cond, ast_root) != BOOL)
+        error_exit(ERR_SEM_TYPE, "If condition must be bool.");
+
+      analyze_block(statement_node->data.if_stmt.then_branch, ast_root);
+      if (statement_node->data.if_stmt.else_branch != NULL) {
+        if (statement_node->data.if_stmt.else_branch->node_type == AST_BLOCK)
+          analyze_block(statement_node->data.if_stmt.else_branch, ast_root);
+        else if (statement_node->data.if_stmt.else_branch->node_type == AST_IF)
+          analyze_statement(statement_node->data.if_stmt.else_branch, ast_root);
+      }
+
       break;
-    case AST_WHILE:
+    }
+    case AST_WHILE: {
+      if (analyze_expression(statement_node->data.while_stmt.cond, ast_root) != BOOL)
+        error_exit(ERR_SEM_TYPE, "While condition must be bool.");
+
+      analyze_block(statement_node->data.while_stmt.body, ast_root);
       break;
+    }
+    case AST_FOR: {
+      if (statement_node->data.for_stmt.source->node_type == AST_RANGE) {
+        analyze_range(statement_node->data.for_stmt.source, ast_root);
+        statement_node->data.for_stmt.symbol->type = INT;
+      } else {  // LIST
+        if (analyze_expression(statement_node->data.for_stmt.source, ast_root) != LIST)
+          error_exit(ERR_SEM_TYPE, "Invalid for source.");
+
+        if (statement_node->data.for_stmt.source->list_type.depth > 1) {  // List[List[Int]] -> LIST
+          statement_node->data.for_stmt.symbol->type = LIST;
+          statement_node->data.for_stmt.symbol->list_type.type = statement_node->data.for_stmt.source->list_type.type;
+          statement_node->data.for_stmt.symbol->list_type.depth =
+              statement_node->data.for_stmt.source->list_type.depth - 1;
+        } else {  // List[Int] -> INT
+          statement_node->data.for_stmt.symbol->type = statement_node->data.for_stmt.source->list_type.type;
+        }
+      }
+
+      if (statement_node->data.for_stmt.guard != NULL &&
+          analyze_expression(statement_node->data.for_stmt.guard, ast_root) != BOOL)
+        error_exit(ERR_SEM_TYPE, "For guard must be bool.");
+
+      analyze_block(statement_node->data.for_stmt.body, ast_root);
+      break;
+    }
     case AST_RETURN:
       break;
     case AST_EXPR_STMT:
       analyze_expression(statement_node->data.expr_stmt.expr, ast_root);
-      break;
-    case AST_CONVERSION:
-      break;
-    case AST_MEMBER:
-      break;
-    case AST_RANGE:
-      break;
-    case AST_FOR:
-      break;
-    case AST_LIST:
-      break;
-    case AST_LIST_INDEX:
       break;
   }
 }
@@ -192,21 +223,24 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       }
 
       // If the item type is DOUBLE, add conversions.
-      list_t* items = &expression_node->data.list;
-      ast_node_t* prev = NULL;
 
-      for (ast_node_t* curr = items->first; curr != NULL; curr = curr->next) {
-        if (curr->data_type == INT) {
-          if (!ast_insert_conversion(&curr, &items->last))
-            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+      if (item_type.depth == 0 && item_type.type == DOUBLE) {
+        list_t* items = &expression_node->data.list;
+        ast_node_t* prev = NULL;
 
-          if (prev == NULL)
-            items->first = curr;
-          else
-            prev->next = curr;
+        for (ast_node_t* curr = items->first; curr != NULL; curr = curr->next) {
+          if (curr->data_type == INT) {
+            if (!ast_insert_conversion(&curr, &items->last))
+              error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+            if (prev == NULL)
+              items->first = curr;
+            else
+              prev->next = curr;
+          }
+
+          prev = curr;
         }
-
-        prev = curr;
       }
 
       expression_node->data_type = LIST;
@@ -423,6 +457,31 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
     case AST_CONVERSION: {
       return DOUBLE;
     }
+    case AST_MEMBER:
+      break;
+    case AST_LIST_INDEX:
+      break;
+    case AST_IF:  // CONTROL extension
+      break;
   }
   error_exit(ERR_INTERNAL, "Unexpected expression.");
+}
+
+static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root) {
+  if (analyze_expression(range_node->data.range.from, ast_root) != INT) {
+    error_exit(ERR_SEM_TYPE, "Invalid for from.");
+  }
+
+  if (range_node->data.range.step != NULL) {
+    if (analyze_expression(range_node->data.range.step, ast_root) != INT) {
+      error_exit(ERR_SEM_TYPE, "Invalid for step.");
+    }
+    if (range_node->data.range.step->node_type == AST_LIT && range_node->data.range.step->data.lit.int_val == 0) {
+      error_exit(ERR_SEM_OTHER, "Invalid for step.");
+    }
+  }
+
+  if (analyze_expression(range_node->data.range.to, ast_root) != INT) {
+    error_exit(ERR_SEM_TYPE, "Invalid for to.");
+  }
 }
