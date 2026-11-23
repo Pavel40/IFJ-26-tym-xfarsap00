@@ -690,7 +690,7 @@ void cg_expression(ast_node_t* expr_node) {
     return;
   }
 
-  // Every branch must leave exactly one value on the data stack
+  // Every branch must (EXCEPTIONs exist) leave exactly one value on the data stack
   switch (expr_node->node_type) {
     case AST_LIT:
 
@@ -737,6 +737,29 @@ void cg_expression(ast_node_t* expr_node) {
       break;
     case AST_MEMBER:
       cg_member(expr_node);
+      break;
+    case AST_RANGE:
+      // EXCEPTION
+      // This is for AST_MEMBER_TO_LIST and List.range()
+      printf("PUSHS ");
+      if (expr_node->data.range.include_end) {
+        cg_const_bool(true);
+      } else {
+        cg_const_bool(false);
+      }
+      printf("\n");
+
+      cg_expression(expr_node->data.range.from);
+      cg_expression(expr_node->data.range.to);
+
+      // Step doesn't have to be specified
+      if (expr_node->data.range.step != NULL) {
+        cg_expression(expr_node->data.range.step);
+      } else {
+        printf("PUSHS ");
+        cg_const_int(1);
+        printf("\n");
+      }
       break;
     case AST_LIST:
       // This case should be only called when the list is being initialized
@@ -1260,6 +1283,11 @@ void cg_member(ast_node_t* member_node) {
           "CALL $list_slice\n");
       break;
     }
+    case AST_MEMBER_TO_LIST:
+      printf(
+          "CREATEFRAME\n"
+          "CALL $list_range\n");
+      break;
     case AST_MEMBER_SLICE:
       // Evaluate From and Until
       cg_expression(current_member.arguments);
@@ -1899,6 +1927,129 @@ void cg_list_concat(void) {
   printf("JUMP %s\n", lbl_r_cycle_start);
 
   printf("LABEL %s\n", lbl_r_cycle_end);
+
+  // END
+  printf(
+      "PUSHS %s\n"
+      "POPFRAME\n"
+      "RETURN\n"
+      "\n",
+      result);
+}
+
+void cg_list_range(void) {
+  // LABELS
+  const char* lbl_step_not_zero = "$list_range$step_not_zero";
+  const char* lbl_step_include_negative = "$list_range$step_include_negative";
+  const char* lbl_step_include_done = "$list_range$step_include_done";
+  const char* lbl_cycle_start = "$list_range$cycle_start";
+  const char* lbl_cycle_end = "$list_range$cycle_end";
+
+  // VARS
+  const char* result = "LF@$list_range_result";
+  const char* result_len = "LF@$list_range_result_len";
+  const char* list_from = "LF@$list_range_from";
+  const char* list_until = "LF@$list_range_until";
+  const char* list_step = "LF@$list_range_step";
+  const char* list_include_end = "LF@$list_range_include_end";
+  const char* list_item_count = "LF@$list_range_item_count";
+  const char* current_item = "LF@$list_range_current_item";
+  const char* list_bool = "LF@$list_range_bool";
+
+  printf(
+      "## [BUILT-IN FUNCTION $list_range]\n"
+      "LABEL $list_range\n"
+      "PUSHFRAME\n"
+      "# Local variables\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n"
+      "DEFVAR %s\n",
+      result, result_len, list_from, list_until, list_step, list_include_end, list_item_count, current_item, list_bool);
+
+  // POP Step, End, From and bool_include_end
+  printf(
+      "POPS %s\n"
+      "POPS %s\n"
+      "POPS %s\n"
+      "POPS %s\n",
+      list_step, list_until, list_from, list_include_end);
+
+  // EXIT if the step is zero
+  printf("JUMPIFNEQ %s %s ", lbl_step_not_zero, list_step);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("EXIT ");
+  cg_const_int(40);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_step_not_zero);
+
+  // Step and Until/To check
+  // Skip if the end isn't included
+  printf("JUMPIFNEQ %s %s ", lbl_step_include_done, list_include_end);
+  cg_const_bool(true);
+  printf("\n");
+
+  // If Step > 0 => end + 1
+  printf("GT %s %s ", list_bool, list_step);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("JUMPIFNEQ %s %s ", lbl_step_include_negative, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  printf("ADD %s %s ", list_until, list_until);
+  cg_const_int(1);
+  printf("\n");
+
+  printf(
+      "JUMP %s\n"
+      // If Step < 0 => end - 1
+      "LABEL %s\n",
+      lbl_step_include_done, lbl_step_include_negative);
+
+  printf("SUB %s %s ", list_until, list_until);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_step_include_done);
+
+  // Init item_count set it to one because the cycle should start filling from index 1
+  printf("MOVE %s ", list_item_count);
+  cg_const_int(1);
+  printf("\n");
+
+  // CYCLE
+  printf("LABEL %s\n", lbl_cycle_start);
+
+  // Condition check
+
+  // Fill
+  printf("");
+
+  // Keep track of how many items were added
+  printf("ADD %s %s ", list_item_count, list_item_count);
+  cg_const_int(1);
+  printf("\n");
+
+  // Move to the next step
+  printf("ADD %s %s %s\n", list_from, list_from, list_step);
+
+  // CYCLE END
+  printf("LABEL %s\n", lbl_cycle_end);
+
+  // Adjust the item count back
+  printf("SUB %s %s ", list_item_count, list_item_count);
+  cg_const_int(1);
+  printf("\n");
 
   // END
   printf(

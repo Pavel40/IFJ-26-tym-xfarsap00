@@ -242,6 +242,13 @@ void cg_list_slice(void);
  */
 void cg_list_concat(void);
 
+/**
+ * @brief Generates code for LIST range.
+ *
+ * Leaves the result at the top of the data stack.
+ */
+void cg_list_range(void);
+
 // =========
 // VARIABLES
 // =========
