@@ -101,8 +101,32 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) 
       }
       break;
     }
-    case AST_ASSIGN:
+    case AST_ASSIGN: {
+      if (!statement_node->data.assign.symbol->is_mutable)
+        error_exit(ERR_SEM_WRITE, "Assignment to an immutable variable.");
+
+      symbol_type_t expr_type = analyze_expression(statement_node->data.assign.expr, ast_root);
+
+      // List type check
+      if (expr_type == statement_node->data.assign.symbol->type && expr_type == LIST) {
+        list_type_t target_list_type = statement_node->data.assign.symbol->list_type;
+        list_type_t expr_list_type = statement_node->data.assign.expr->list_type;
+        if (target_list_type.depth != expr_list_type.depth || target_list_type.type != expr_list_type.type)
+          error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+      }
+
+      if (expr_type != statement_node->data.assign.symbol->type) {
+        // INT and DOUBLE is allowed
+        if ((expr_type == INT && statement_node->data.assign.symbol->type == DOUBLE)) {
+          if (!ast_insert_conversion(&(statement_node->data.assign.expr), NULL))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+        } else {
+          error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+        }
+      }
+
       break;
+    }
     case AST_IF:
       break;
     case AST_WHILE:
