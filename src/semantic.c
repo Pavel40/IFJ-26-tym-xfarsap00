@@ -12,8 +12,8 @@
 #include "error.h"
 
 // Static helper functions predefinition
-static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root);
-static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root);
+static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root, func_t* curr_func);
+static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, func_t* curr_func);
 static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root);
 static symbol_type_t analyze_expression(ast_node_t* expression_node,
                                         ast_node_t* ast_root);  // returns type of the expression
@@ -64,7 +64,7 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
   }
 
   function_node->data.func.analysis_state = FN_VISITING;
-  analyze_block(function_node->data.func.body, ast_root);
+  analyze_block(function_node->data.func.body, ast_root, &function_node->data.func);
 
   ast_node_t* last_stmt = function_node->data.func.body->data.block.last;
   if (!function_node->data.func.has_explicit_return_type) {
@@ -82,15 +82,15 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
   function_node->data.func.analysis_state = FN_DONE;
 }
 
-static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root) {
+static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root, func_t* curr_func) {
   ast_node_t* curr_statement = block_node->data.block.first;
   while (curr_statement != NULL) {
-    analyze_statement(curr_statement, ast_root);
+    analyze_statement(curr_statement, ast_root, curr_func);
     curr_statement = curr_statement->next;
   }
 }
 
-static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) {
+static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, func_t* curr_func) {
   switch (statement_node->node_type) {
     case AST_DEF_VAR: {
       symbol_type_t type = analyze_expression(statement_node->data.def.init, ast_root);
@@ -132,12 +132,12 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) 
       if (analyze_expression(statement_node->data.if_stmt.cond, ast_root) != BOOL)
         error_exit(ERR_SEM_TYPE, "If condition must be bool.");
 
-      analyze_block(statement_node->data.if_stmt.then_branch, ast_root);
+      analyze_block(statement_node->data.if_stmt.then_branch, ast_root, curr_func);
       if (statement_node->data.if_stmt.else_branch != NULL) {
         if (statement_node->data.if_stmt.else_branch->node_type == AST_BLOCK)
-          analyze_block(statement_node->data.if_stmt.else_branch, ast_root);
+          analyze_block(statement_node->data.if_stmt.else_branch, ast_root, curr_func);
         else if (statement_node->data.if_stmt.else_branch->node_type == AST_IF)
-          analyze_statement(statement_node->data.if_stmt.else_branch, ast_root);
+          analyze_statement(statement_node->data.if_stmt.else_branch, ast_root, curr_func);
       }
 
       break;
@@ -146,7 +146,7 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) 
       if (analyze_expression(statement_node->data.while_stmt.cond, ast_root) != BOOL)
         error_exit(ERR_SEM_TYPE, "While condition must be bool.");
 
-      analyze_block(statement_node->data.while_stmt.body, ast_root);
+      analyze_block(statement_node->data.while_stmt.body, ast_root, curr_func);
       break;
     }
     case AST_FOR: {
@@ -171,11 +171,42 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root) 
           analyze_expression(statement_node->data.for_stmt.guard, ast_root) != BOOL)
         error_exit(ERR_SEM_TYPE, "For guard must be bool.");
 
-      analyze_block(statement_node->data.for_stmt.body, ast_root);
+      analyze_block(statement_node->data.for_stmt.body, ast_root, curr_func);
       break;
     }
-    case AST_RETURN:
+    case AST_RETURN: {
+      // Explicit return type is required when return or recursion is used.
+      if (!curr_func->has_explicit_return_type) error_exit(ERR_SEM_TYPE, "Return with no explicit return type.");
+
+      // If the return type is not unit, return has to return the correct type.
+      if (statement_node->data.return_stmt.value == NULL && curr_func->symbol->type != UNIT)
+        error_exit(ERR_SEM_TYPE, "Invalid return statement.");
+
+      if (statement_node->data.return_stmt.value == NULL) break;
+      symbol_type_t return_type = analyze_expression(statement_node->data.return_stmt.value, ast_root);
+
+      if (curr_func->symbol->type == UNIT) break;  // if the return type is UNIT, any return type is allowed
+
+      // List type check
+      if (return_type == curr_func->symbol->type && return_type == LIST) {
+        list_type_t return_list_type = statement_node->data.return_stmt.value->list_type;
+        if (curr_func->symbol->list_type.depth != return_list_type.depth ||
+            curr_func->symbol->list_type.type != return_list_type.type)
+          error_exit(ERR_SEM_TYPE, "Incompatible return type.");
+      }
+
+      if (return_type != curr_func->symbol->type) {
+        // INT and DOUBLE is allowed
+        if ((return_type == INT && curr_func->symbol->type == DOUBLE)) {
+          if (!ast_insert_conversion(&(statement_node->data.return_stmt.value), NULL))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+        } else {
+          error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+        }
+      }
+
       break;
+    }
     case AST_EXPR_STMT:
       analyze_expression(statement_node->data.expr_stmt.expr, ast_root);
       break;
