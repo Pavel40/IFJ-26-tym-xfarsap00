@@ -137,6 +137,7 @@ void cg_start(ast_node_t* root) {
   cg_list_toStr();
   cg_list_slice();
   cg_list_concat();
+  cg_list_range();
 
   // PROGRAM FUNCTIONS GENERATION
   printf("# [PROGRAM FUNCTIONS]\n");
@@ -1940,8 +1941,9 @@ void cg_list_concat(void) {
 void cg_list_range(void) {
   // LABELS
   const char* lbl_step_not_zero = "$list_range$step_not_zero";
-  const char* lbl_step_include_negative = "$list_range$step_include_negative";
-  const char* lbl_step_include_done = "$list_range$step_include_done";
+  const char* lbl_size_exclude_sign_neg = "$list_range$size_sign_neg";
+  const char* lbl_size_exclude_done = "$list_range$size_exclude_done";
+  const char* lbl_size_done = "$list_range$size_done";
   const char* lbl_cycle_start = "$list_range$cycle_start";
   const char* lbl_cycle_end = "$list_range$cycle_end";
 
@@ -1952,8 +1954,7 @@ void cg_list_range(void) {
   const char* list_until = "LF@$list_range_until";
   const char* list_step = "LF@$list_range_step";
   const char* list_include_end = "LF@$list_range_include_end";
-  const char* list_item_count = "LF@$list_range_item_count";
-  const char* current_item = "LF@$list_range_current_item";
+  const char* list_i = "LF@$list_range_i";
   const char* list_bool = "LF@$list_range_bool";
 
   printf(
@@ -1968,9 +1969,8 @@ void cg_list_range(void) {
       "DEFVAR %s\n"
       "DEFVAR %s\n"
       "DEFVAR %s\n"
-      "DEFVAR %s\n"
       "DEFVAR %s\n",
-      result, result_len, list_from, list_until, list_step, list_include_end, list_item_count, current_item, list_bool);
+      result, result_len, list_from, list_until, list_step, list_include_end, list_i, list_bool);
 
   // POP Step, End, From and bool_include_end
   printf(
@@ -1991,65 +1991,118 @@ void cg_list_range(void) {
 
   printf("LABEL %s\n", lbl_step_not_zero);
 
-  // Step and Until/To check
-  // Skip if the end isn't included
-  printf("JUMPIFNEQ %s %s ", lbl_step_include_done, list_include_end);
+  // Calculate the size before the filling cycle
+  // AI-BEGIN
+  // [AI generated] Claude Opus 5.5
+  // Prompt: "Can you give me a formula that calculates the list size before the filling loop?"
+  // Given formula:
+  // n = (end - from + step) / step               ... `to`    (end included)
+  // n = (end - from + step - sgn(step)) / step   ... `until` (end excluded)
+  // if n < 0 then n = 0                          ... wrong direction → empty list
+  // e.g. range(0, 10, 2): (10 - 0 + 2 - 1) / 2 = 5  → 0, 2, 4, 6, 8
+  // NOTE: AI also suggested the IFJcode26 instruction sequence for the size
+  // calculation and the fill loop; the C implementation was written manually.
+  // AI-END
+
+  // Calculate the shared part of the equation
+  printf(
+      "SUB %s %s %s\n"
+      "ADD %s %s %s\n",
+      result_len, list_until, list_from, result_len, result_len, list_step);
+
+  // Dont exclude end if it should be included (To)
+  printf("JUMPIFEQ %s %s ", lbl_size_exclude_done, list_include_end);
   cg_const_bool(true);
   printf("\n");
 
-  // If Step > 0 => end + 1
-  printf("GT %s %s ", list_bool, list_step);
+  printf("LT %s ", list_bool);
+  cg_const_int(0);
+  printf(" %s\n", list_step);
+
+  // Positive step end exclusion
+  printf("JUMPIFNEQ %s %s ", lbl_size_exclude_sign_neg, list_bool);
+  cg_const_bool(true);
+  printf("\n");
+
+  printf("SUB %s %s ", result_len, result_len);
+  cg_const_int(1);
+  printf("\n");
+
+  printf("JUMP %s\n", lbl_size_exclude_done);
+
+  // Negative step end exclusion
+  printf("LABEL %s\n", lbl_size_exclude_sign_neg);
+
+  printf("SUB %s %s ", result_len, result_len);
+  cg_const_int(-1);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_size_exclude_done);
+
+  // Do the divison that is in both equations
+  printf("IDIV %s %s %s\n", result_len, result_len, list_step);
+
+  printf("LT %s %s ", list_bool, result_len);
   cg_const_int(0);
   printf("\n");
 
-  printf("JUMPIFNEQ %s %s ", lbl_step_include_negative, list_bool);
+  printf("JUMPIFNEQ %s %s ", lbl_size_done, list_bool);
   cg_const_bool(true);
   printf("\n");
 
-  printf("ADD %s %s ", list_until, list_until);
+  printf("MOVE %s ", result_len);
+  cg_const_int(0);
+  printf("\n");
+
+  printf("LABEL %s\n", lbl_size_done);
+
+  // Create the array
+  printf("ADD %s %s ", result_len, result_len);
   cg_const_int(1);
   printf("\n");
 
-  printf(
-      "JUMP %s\n"
-      // If Step < 0 => end - 1
-      "LABEL %s\n",
-      lbl_step_include_done, lbl_step_include_negative);
+  printf("NEWARRAY %s %s\n", result, result_len);
 
-  printf("SUB %s %s ", list_until, list_until);
+  printf("SUB %s %s ", result_len, result_len);
   cg_const_int(1);
   printf("\n");
 
-  printf("LABEL %s\n", lbl_step_include_done);
+  // Set the array size
+  printf("ARRAYSET %s ", result);
+  cg_const_int(0);
+  printf(" %s\n", result_len);
 
   // Init item_count set it to one because the cycle should start filling from index 1
-  printf("MOVE %s ", list_item_count);
+  printf("MOVE %s ", list_i);
   cg_const_int(1);
   printf("\n");
 
-  // CYCLE
+  // FILL CYCLE
   printf("LABEL %s\n", lbl_cycle_start);
 
   // Condition check
+  printf("GT %s %s %s\n", list_bool, list_i, result_len);
+
+  printf("JUMPIFEQ %s %s ", lbl_cycle_end, list_bool);
+  cg_const_bool(true);
+  printf("\n");
 
   // Fill
-  printf("");
+  printf("ARRAYSET %s %s %s\n", result, list_i, list_from);
 
   // Keep track of how many items were added
-  printf("ADD %s %s ", list_item_count, list_item_count);
+  printf("ADD %s %s ", list_i, list_i);
   cg_const_int(1);
   printf("\n");
 
   // Move to the next step
-  printf("ADD %s %s %s\n", list_from, list_from, list_step);
+  printf(
+      "ADD %s %s %s\n"
+      "JUMP %s\n",
+      list_from, list_from, list_step, lbl_cycle_start);
 
   // CYCLE END
   printf("LABEL %s\n", lbl_cycle_end);
-
-  // Adjust the item count back
-  printf("SUB %s %s ", list_item_count, list_item_count);
-  cg_const_int(1);
-  printf("\n");
 
   // END
   printf(

@@ -245,6 +245,7 @@ void cg_list_concat(void);
 /**
  * @brief Generates code for LIST range.
  *
+ * For both `toList` and `List.range`.
  * Leaves the result at the top of the data stack.
  */
 void cg_list_range(void);
