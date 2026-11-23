@@ -7,10 +7,17 @@
 
 #include "semantic.h"
 
+#include <stdbool.h>
+
 #include "error.h"
 
+// Static helper functions predefinition
+static void analyze_block(ast_node_t* block_node);
+static void analyze_statement(ast_node_t* statement_node);
+static symbol_type_t analyze_expression(ast_node_t* expression_node);  // returns type of the expression
+
 void semantic_analyze(ast_node_t* ast_root) {
-  // there has to be exactly one main function
+  // There has to be exactly one main function.
   unsigned main_count = 0;
 
   ast_node_t* curr_node = ast_root->data.program.first;
@@ -18,12 +25,12 @@ void semantic_analyze(ast_node_t* ast_root) {
     if (curr_node->data.func.symbol->is_main_function) {
       main_count++;
 
-      // main has to have zero parameters
+      // Main has to have zero parameters.
       if (curr_node->data.func.symbol->params != NULL) {
         error_exit(ERR_SEM_FN_ARG, "Main function has parameters.");
       }
 
-      // the only allowed explicit return type of main is unit
+      // The only allowed explicit return type of main is unit.
       if (curr_node->data.func.symbol->type != UNIT && curr_node->data.func.symbol->type != TYPE_UNKNOWN) {
         error_exit(ERR_SEM_TYPE, "Invalid explicit main function type.");
       }
@@ -34,4 +41,321 @@ void semantic_analyze(ast_node_t* ast_root) {
 
   if (main_count == 0) error_exit(ERR_SEM_NDEF, "Missing main function.");
   if (main_count != 1) error_exit(ERR_SEM_REDEF, "Main function defined more than once.");
+
+  // Analyze all function bodies.
+  ast_node_t* curr_function = ast_root->data.program.first;
+  while (curr_function != NULL) {
+    analyze_block(curr_function->data.func.body);
+    curr_function = curr_function->next;
+  }
+}
+
+static void analyze_block(ast_node_t* block_node) {
+  ast_node_t* curr_statement = block_node->data.block.first;
+  while (curr_statement != NULL) {
+    analyze_statement(curr_statement);
+    curr_statement = curr_statement->next;
+  }
+}
+
+static void analyze_statement(ast_node_t* statement_node) {
+  switch (statement_node->node_type) {
+    case AST_DEF_VAR: {
+      symbol_type_t type = analyze_expression(statement_node->data.def.init);
+      if (statement_node->data.def.symbol->type == TYPE_UNKNOWN) {
+        statement_node->data.def.symbol->type = type;
+        statement_node->data.def.symbol->list_type = statement_node->data.def.init->list_type;
+      } else if (statement_node->data.def.symbol->type != type) {
+        error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+      }
+      break;
+    }
+    case AST_ASSIGN:
+      break;
+    case AST_IF:
+      break;
+    case AST_WHILE:
+      break;
+    case AST_RETURN:
+      break;
+    case AST_EXPR_STMT:
+      analyze_expression(statement_node->data.expr_stmt.expr);
+      break;
+    case AST_CONVERSION:
+      break;
+    case AST_MEMBER:
+      break;
+    case AST_RANGE:
+      break;
+    case AST_FOR:
+      break;
+    case AST_LIST:
+      break;
+    case AST_LIST_INDEX:
+      break;
+  }
+}
+
+static bool is_numeric_symbol(symbol_type_t symbol) { return symbol == INT || symbol == DOUBLE; }
+
+static symbol_type_t analyze_expression(ast_node_t* expression_node) {
+  switch (expression_node->node_type) {
+    case AST_LIT:
+      return expression_node->data_type;
+    case AST_VAR:
+      expression_node->data_type = expression_node->data.var.symbol->type;
+      expression_node->list_type = expression_node->data.var.symbol->list_type;
+      return expression_node->data_type;
+    case AST_LIST: {
+      // check that all items have the same type
+      list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};
+
+      bool is_first = true;
+      ast_node_t* curr_item = expression_node->data.list.first;
+      while (curr_item != NULL) {
+        symbol_type_t expr_type = analyze_expression(curr_item);
+        list_type_t curr_type = expr_type == LIST ? curr_item->list_type : (list_type_t){.type = expr_type, .depth = 0};
+
+        if (is_first) {
+          item_type = curr_type;
+          is_first = false;
+        } else {  // rest of the list
+          if (curr_type.depth != item_type.depth || curr_type.type != item_type.type) {
+            // If some of the items are INT and some are DOUBLE, DOUBLE conversions will be used.
+            // Only do this on the inner list items, when the depth is 0.
+            if (((curr_type.type == DOUBLE && item_type.type == INT) ||
+                 (curr_type.type == INT && item_type.type == DOUBLE)) &&
+                curr_type.depth == 0 && item_type.depth == 0) {
+              item_type.type = DOUBLE;
+            } else {
+              error_exit(ERR_SEM_TYPE, "List items have incompatible types.");
+            }
+          }
+        }
+
+        curr_item = curr_item->next;
+      }
+
+      // If the item type is DOUBLE, add conversions.
+      list_t* items = &expression_node->data.list;
+      ast_node_t* prev = NULL;
+
+      for (ast_node_t* curr = items->first; curr != NULL; curr = curr->next) {
+        if (curr->data_type == INT) {
+          if (!ast_insert_conversion(&curr, &items->last))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+          if (prev == NULL)
+            items->first = curr;
+          else
+            prev->next = curr;
+        }
+
+        prev = curr;
+      }
+
+      expression_node->data_type = LIST;
+      expression_node->list_type = item_type;
+      expression_node->list_type.depth++;
+      return LIST;
+    }
+    case AST_BIN_OP:
+      switch (expression_node->data.bin_op.op) {
+        case AST_OP_ADD:
+        case AST_OP_SUB:
+        case AST_OP_MUL:
+        case AST_OP_DIV: {
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
+
+          bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
+          bool is_string_concat =
+              left_type == STRING && right_type == STRING && expression_node->data.bin_op.op == AST_OP_ADD;
+
+          if (!both_numeric && !is_string_concat) {
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          if (left_type != right_type) {
+            // Both operands have known types, they are not equal.
+            if (left_type == INT && right_type == DOUBLE) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.left_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+              expression_node->data_type = right_type;
+              return right_type;
+            }
+            if (left_type == DOUBLE && right_type == INT) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.right_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+              expression_node->data_type = left_type;
+              return left_type;
+            }
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          // The operands have equal types.
+          expression_node->data_type = left_type;
+          return left_type;
+        }
+        case AST_OP_LT:
+        case AST_OP_LTE:
+        case AST_OP_GT:
+        case AST_OP_GTE: {
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
+
+          bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
+          bool both_strings = left_type == STRING && right_type == STRING;
+
+          if (!both_numeric && !both_strings) {
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          if (left_type != right_type) {
+            // Both operands have known types, they are not equal.
+            if (left_type == INT && right_type == DOUBLE) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.left_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+            }
+            if (left_type == DOUBLE && right_type == INT) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.right_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+            }
+          }
+
+          // Comparison is always BOOL.
+          expression_node->data_type = BOOL;
+          return BOOL;
+        }
+        case AST_OP_EQ:
+        case AST_OP_NEQ: {
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
+
+          bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
+          bool both_same_known_type =
+              left_type != TYPE_UNKNOWN && right_type != TYPE_UNKNOWN && left_type == right_type;
+
+          if (!both_numeric && !both_same_known_type) {
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          if (left_type != right_type) {
+            // Both operands have known types, they are not equal.
+            if (left_type == INT && right_type == DOUBLE) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.left_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+            }
+            if (left_type == DOUBLE && right_type == INT) {
+              if (!ast_insert_conversion(&expression_node->data.bin_op.right_operand, NULL))
+                error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+            }
+          }
+
+          // Logical operators always return BOOL.
+          expression_node->data_type = BOOL;
+          return BOOL;
+        }
+        case AST_OP_AND:
+        case AST_OP_OR: {
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
+
+          bool both_bool = left_type == BOOL && right_type == BOOL;
+
+          if (!both_bool) {
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          // Comparison is always BOOL.
+          expression_node->data_type = BOOL;
+          return BOOL;
+        }
+        case AST_OP_LIST_CONCAT: {
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
+
+          bool both_list = left_type == LIST && right_type == LIST;
+          bool both_same_list_depth = expression_node->data.bin_op.left_operand->list_type.depth ==
+                                      expression_node->data.bin_op.right_operand->list_type.depth;
+          bool both_same_list_item_type = expression_node->data.bin_op.left_operand->list_type.type ==
+                                          expression_node->data.bin_op.right_operand->list_type.type;
+
+          if (!both_list || !both_same_list_depth || !both_same_list_item_type) {
+            error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
+          }
+
+          expression_node->data_type = LIST;
+          expression_node->list_type = expression_node->data.bin_op.left_operand->list_type;
+          return LIST;
+        }
+      }
+      break;
+    case AST_UNARY_OP: {
+      symbol_type_t expr_type = analyze_expression(expression_node->data.unary_op.operand);
+      if (expression_node->data.unary_op.op == AST_OP_U_NEG) {
+        if (!is_numeric_symbol(expr_type)) {
+          error_exit(ERR_SEM_TYPE, "Incompatible unary operand operator type.");
+        }
+        expression_node->data_type = expr_type;  // double or int
+        return expr_type;
+      } else if (expression_node->data.unary_op.op == AST_OP_U_NOT) {
+        if (expr_type != BOOL) {
+          error_exit(ERR_SEM_TYPE, "Incompatible unary operand operator type.");
+        }
+        expression_node->data_type = BOOL;  // logical negation is bool
+        return BOOL;
+      }
+      error_exit(ERR_INTERNAL, "Unexpected unary operator.");
+    }
+    case AST_CALL: {
+      symbol_t* symbol = expression_node->data.call.symbol;
+
+      // Check if the function is defined.
+      if (!symbol->is_function_defined) error_exit(ERR_SEM_NDEF, "Function undefined.");
+
+      // Check if the args correspond to the params.
+      param_t* curr_param = symbol->params;
+      ast_node_t* curr_arg = expression_node->data.call.first_arg;
+      ast_node_t* prev_arg = NULL;
+
+      while (curr_arg != NULL && curr_param != NULL) {
+        symbol_type_t arg_type = analyze_expression(curr_arg);
+
+        if (curr_param->type == ANY) {
+          // do nothing, ANY allows any type
+        } else if (curr_param->type == DOUBLE && arg_type == INT) {  // INT arg for DOUBLE param allowed
+          if (!ast_insert_conversion(&curr_arg, &expression_node->data.call.last_arg))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+          if (prev_arg == NULL)
+            expression_node->data.call.first_arg = curr_arg;
+          else
+            prev_arg->next = curr_arg;
+        } else if (arg_type == LIST && curr_param->type == LIST) {  // list has to have the same item type and depth
+          if (curr_param->list_type.depth != curr_arg->list_type.depth ||
+              curr_param->list_type.type != curr_arg->list_type.type) {
+            error_exit(ERR_SEM_FN_ARG, "Invalid argument.");
+          }
+        } else if (arg_type != curr_param->type) {
+          error_exit(ERR_SEM_FN_ARG, "Invalid argument.");
+        }
+
+        prev_arg = curr_arg;
+        curr_arg = curr_arg->next;
+        curr_param = curr_param->next;
+      }
+
+      // The count of args and params does not match.
+      if (curr_arg != NULL || curr_param != NULL) error_exit(ERR_SEM_FN_ARG, "Invalid argument.");
+
+      expression_node->data_type = symbol->type;
+      expression_node->list_type = symbol->list_type;
+      return symbol->type;
+    }
+    case AST_CONVERSION: {
+      return DOUBLE;
+    }
+  }
+  error_exit(ERR_INTERNAL, "Unexpected expression.");
 }
