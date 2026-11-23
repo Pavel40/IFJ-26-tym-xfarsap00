@@ -35,6 +35,9 @@ typedef enum {
   L_PAREN,
   R_PAREN,
   ID,
+  NOT,
+  AND,
+  OR,
   ENDING_SYM,    //____________ ↑
   NON_TERMINAL,  // 'E'
   HANDLE_MARKER  // '<'
@@ -60,22 +63,25 @@ typedef enum {
 #define X EMPTY
 
 static const pa_handle_type_t table[ENDING_SYM + 1][ENDING_SYM + 1] = {
-    /*              +  -  *  /  <  <= >  >= == != U- (  )  id $  */
-    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
-    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
-    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
-    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
-    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, X},
-    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
-    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
-    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, X},
+    /*          +  -  *  /  <  <= >  >= == != U- (  )  id !  && || $  */
+    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, E},
+    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, E},
+    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, E},
+    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, E},
+    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, E},
+    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, E},
+    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, S, S, S, X},
+    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E},
+    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E},
+    /* !    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, E},
+    /* &&   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, E, E, E},
+    /* ||   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, E, E},
+    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, S, S, S, X},
 };
 
 #undef S
@@ -132,13 +138,22 @@ static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) 
     case T_RPAREN: {
       return R_PAREN;
     }
+    case T_NOT: {
+      return NOT;
+    }
+    case T_AND: {
+      return AND;
+    }
+    case T_OR: {
+      return OR;
+    }
     case T_ID:
     case T_INT_LIT:
     case T_DOUBLE_LIT:
     case T_STRING_LIT:
-      // case T_INTERP_STRING:
-      // case T_KW_TRUE:
-      // case T_KW_FALSE:
+    case T_KW_TRUE:
+    case T_KW_FALSE:
+      // case T_INTERP_STRING: //TODO Interpolateds
       {
         return ID;
       }
@@ -173,6 +188,10 @@ static ast_operator_t translate_operator(pa_item_type_t type) {
       return AST_OP_EQ;
     case NEQ:
       return AST_OP_NEQ;
+    case AND:
+      return AST_OP_AND;
+    case OR:
+      return AST_OP_OR;
     default:
       error_exit(ERR_SYNTAX, "Syntax error: invalid binary operator in expression");
       return AST_OP_ADD;  // Error exit never returns anything, just to satisfy -Wreturn-type
@@ -298,10 +317,17 @@ static void reduce(stack_t* stack) {
     }
   }
 
-  //  E -> UN-E
-  else if (items_popped == 2 && reduction_arr[1]->type == UN_MINUS && reduction_arr[0]->type == NON_TERMINAL) {
+  //  E -> UN-E or E -> !E
+  else if (items_popped == 2 && (reduction_arr[1]->type == UN_MINUS || reduction_arr[1]->type == NOT) &&
+           reduction_arr[0]->type == NON_TERMINAL) {
     // creating unary operation node
-    ast_node_t* node = ast_unary_op(AST_OP_U_NEG, reduction_arr[0]->node);
+    ast_node_t* node = NULL;
+    if (reduction_arr[1]->type == UN_MINUS) {
+      node = ast_unary_op(AST_OP_U_NEG, reduction_arr[0]->node);
+    } else {
+      node = ast_unary_op(AST_OP_U_NOT, reduction_arr[0]->node);
+    }
+
     if (node == NULL) {
       error_exit(ERR_INTERNAL, "Node allocation in PA failed");
     }
@@ -398,6 +424,23 @@ static ast_node_t* node_from_token(token_t token, symtable_node_t* symtable) {
 
       return node;
     }
+
+    case T_KW_TRUE: {
+      ast_node_t* node = ast_lit_bool(true);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+
+    case T_KW_FALSE: {
+      ast_node_t* node = ast_lit_bool(false);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+
     case T_ID: {
       symbol_t* symbol = symbol_find_traverse_parents(symtable, token.value.string_value);
       free(token.value.string_value);
