@@ -276,7 +276,7 @@ void cg_func_defvars(ast_node_t* node) {
       printf("\n");
 
       // If the source is List...
-      if(node->data.for_stmt.source->node_type != AST_RANGE) {
+      if (node->data.for_stmt.source->node_type != AST_RANGE) {
         // ...then just define the LIST and INDEX variable...
         // List
         printf("DEFVAR ");
@@ -293,7 +293,6 @@ void cg_func_defvars(ast_node_t* node) {
         printf("DEFVAR ");
         cg_var(FRAME_L, VAR_NAME_FOR_STEP, id);
         printf("\n");
-
       }
 
       break;
@@ -407,7 +406,7 @@ void cg_statement(ast_node_t* statement_node) {
     case AST_FOR:
       // Call special function for FOR LOOP handling
       // Decide if it is the normal or list version base on the node_type of the source
-      if(statement_node->data.for_stmt.source->node_type == AST_RANGE) {
+      if (statement_node->data.for_stmt.source->node_type == AST_RANGE) {
         // Normal version
         cg_for(statement_node);
       } else {
