@@ -1,3 +1,10 @@
+// IFJ26 compiler
+/**
+ * @file test_codegen.c
+ * @brief Tests for code generation.
+ * @author Jindřich Šmíd (xsmidji00)
+ */
+
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>
 #include <stdbool.h>
@@ -11,10 +18,6 @@
 
 // Capture stdout for every test
 TestSuite(SUITE_NAME, .init = cr_redirect_stdout);
-
-// Test(SUITE_NAME, test_name) {
-//   // for copying...
-// }
 
 // ---------
 // VARIABLES
