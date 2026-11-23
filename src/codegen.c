@@ -33,6 +33,8 @@
 // FOR special variables
 #define VAR_NAME_FOR_END "%for_end"
 #define VAR_NAME_FOR_STEP "%for_step"
+#define VAR_NAME_FOR_LIST "%for_list"
+#define VAR_NAME_FOR_IDX "%for_idx"
 
 // ================
 // GLOBAL VARIABLES
@@ -293,15 +295,31 @@ void cg_func_defvars(ast_node_t* node) {
       cg_var(FRAME_L, for_stmt.symbol->identifier, for_stmt.symbol->symtable_node->id);
       printf("\n");
 
-      // Step variable
-      printf("DEFVAR ");
-      cg_var(FRAME_L, VAR_NAME_FOR_STEP, id);
-      printf("\n");
-
       // End variable
       printf("DEFVAR ");
       cg_var(FRAME_L, VAR_NAME_FOR_END, id);
       printf("\n");
+
+      // If the source is List...
+      if(node->data.for_stmt.source->node_type != AST_RANGE) {
+        // ...then just define the LIST and INDEX variable...
+        // List
+        printf("DEFVAR ");
+        cg_var(FRAME_L, VAR_NAME_FOR_LIST, id);
+        printf("\n");
+
+        // Idx
+        printf("DEFVAR ");
+        cg_var(FRAME_L, VAR_NAME_FOR_IDX, id);
+        printf("\n");
+      } else {
+        // ...otherwise just define the step variable
+        // Step variable
+        printf("DEFVAR ");
+        cg_var(FRAME_L, VAR_NAME_FOR_STEP, id);
+        printf("\n");
+
+      }
 
       break;
     }
@@ -415,7 +433,14 @@ void cg_statement(ast_node_t* statement_node) {
       break;
     case AST_FOR:
       // Call special function for FOR LOOP handling
-      cg_for(statement_node);
+      // Decide if it is the normal or list version base on the node_type of the source
+      if(statement_node->data.for_stmt.source->node_type == AST_RANGE) {
+        // Normal version
+        cg_for(statement_node);
+      } else {
+        // List version
+        cg_list_for(statement_node);
+      }
       break;
     default:
       // Any other type shouldn't be supported and should exit with an error
@@ -2111,6 +2136,104 @@ void cg_list_range(void) {
       "RETURN\n"
       "\n",
       result);
+}
+
+void cg_list_for(ast_node_t* lfor_node) {
+  for_stmt_t current_for_stmt = lfor_node->data.for_stmt;
+  ast_node_t* current_for_source = current_for_stmt.source;
+
+  const char* control_var_name = current_for_stmt.symbol->identifier;
+  const unsigned long control_var_scope = current_for_stmt.symbol->symtable_node->id;
+
+  const unsigned long current_for_scope_id = current_for_stmt.scope->id;
+  const unsigned long current_for_label_id = new_id();
+
+  // TOP
+  // Get the LIST
+  cg_expression(current_for_source);
+
+  printf("POPS ");
+  cg_var(FRAME_L, VAR_NAME_FOR_LIST, current_for_scope_id);
+  printf("\n");
+
+  // Set the starting index (0 is arr size)
+  printf("MOVE ");
+  cg_var(FRAME_L, VAR_NAME_FOR_IDX, current_for_scope_id);
+  printf(" ");
+  cg_const_int(1);
+  printf("\n");
+
+  // Get the array size and save it as END
+  printf("ARRAYGET ");
+  cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+  printf(" ");
+  cg_var(FRAME_L, VAR_NAME_FOR_LIST, current_for_scope_id);
+  printf(" ");                                                                                                            printf(" ");
+  cg_const_int(0);
+  printf("\n");
+
+  // CYCLE START
+  cg_def_internal_label(LABEL_FOR_STEP_CHECK, current_for_label_id);
+
+  // CONDITIONS CHECK
+  printf("GT %s ", GV_TMP1);
+  cg_var(FRAME_L, VAR_NAME_FOR_IDX, current_for_scope_id);
+  printf(" ");
+  cg_var(FRAME_L, VAR_NAME_FOR_END, current_for_scope_id);
+  printf("\n");
+
+  printf("JUMPIFNEQ ");
+  cg_internal_label(LABEL_FOR_END, current_for_label_id);
+  printf(" %s ", GV_TMP1);
+  cg_const_bool(false);
+  printf("\n");
+
+  // Get the value into the control variable
+  printf("ARRAYGET ");
+  cg_var(FRAME_L, control_var_name, control_var_scope);
+  printf(" ");
+  cg_var(FRAME_L, VAR_NAME_FOR_LIST, current_for_scope_id);
+  printf(" ");
+  cg_var(FRAME_L, VAR_NAME_FOR_IDX, current_for_scope_id);
+  printf("\n");
+
+  // GUARD CHECK
+  // If there are any guards...
+  if (current_for_stmt.guard != NULL) {
+    // Guard is one big expression concatenated with ANDs
+    cg_expression(current_for_stmt.guard);
+
+    // POP the evaluation to the temp variable
+    printf("POPS %s\n", GV_TMP1);
+
+    // Just skip this iteration, don't end the cycle
+    printf("JUMPIFNEQ ");
+    cg_internal_label(LABEL_FOR_NEXT, current_for_label_id);
+    printf(" %s ", GV_TMP1);
+    cg_const_bool(true);
+    printf("\n");
+  }
+
+  // BODY
+  cg_block(current_for_stmt.body);
+
+  // APPLY STEP
+  cg_def_internal_label(LABEL_FOR_NEXT, current_for_label_id);
+
+  printf("ADD ");
+  cg_var(FRAME_L, VAR_NAME_FOR_IDX, current_for_scope_id);
+  printf(" ");
+  cg_var(FRAME_L, VAR_NAME_FOR_IDX, current_for_scope_id);
+  printf(" ");
+  cg_const_int(1);
+  printf("\n");
+
+  // BOTTOM
+  printf("JUMP ");
+  cg_internal_label(LABEL_FOR_STEP_CHECK, current_for_label_id);
+  printf("\n");
+
+  cg_def_internal_label(LABEL_FOR_END, current_for_label_id);
 }
 
 // ---------

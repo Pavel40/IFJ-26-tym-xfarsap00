@@ -250,6 +250,13 @@ void cg_list_concat(void);
  */
 void cg_list_range(void);
 
+/**
+ * @brief Generates FOR statement code for LIST source.
+ *
+ * @param lfor_node AST node with LIST FOR cycle
+ */
+void cg_list_for(ast_node_t* lfor_node);
+
 // =========
 // VARIABLES
 // =========
