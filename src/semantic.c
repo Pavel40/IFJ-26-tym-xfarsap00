@@ -368,6 +368,8 @@ static void analyze_statement(ast_node_t* statement_node) {
         analyze_expression(statement_node->data.expr_stmt.expr);
       }
       break;
+    default:
+      error_exit(ERR_INTERNAL, "Unexpected statement.");
   }
 }
 
@@ -515,6 +517,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node) {
           expression_node->list_type = expression_node->data.bin_op.left_operand->list_type;
           return LIST;
         }
+        default:
+          error_exit(ERR_INTERNAL, "Unexpected binary operator.");
       }
       break;
     case AST_UNARY_OP: {
@@ -533,6 +537,7 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node) {
         return BOOL;
       }
       error_exit(ERR_INTERNAL, "Unexpected unary operator.");
+      return TYPE_UNKNOWN;  // Unreachable. Suppress the fallthrough warning.
     }
     case AST_CALL: {
       symbol_t* symbol = expression_node->data.call.symbol;
@@ -754,8 +759,10 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node) {
 
       break;
     }
+    default:
+      error_exit(ERR_INTERNAL, "Unexpected expression.");
   }
-  error_exit(ERR_INTERNAL, "Unexpected expression.");
+  return TYPE_UNKNOWN;  // Unreachable. Suppress the missing return warning.
 }
 
 static void analyze_range(ast_node_t* range_node, bool reject_step_zero) {
