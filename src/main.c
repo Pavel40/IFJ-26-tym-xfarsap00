@@ -13,6 +13,7 @@
 #include "error.h"
 #include "lexer.h"
 #include "parser.h"
+#include "semantic.h"
 #include "symtable.h"
 
 // Prompt: "Create basic main.c implementation. It should initialize lexer, symtable tree, AST. The filled in AST should
@@ -41,6 +42,7 @@ int main(void) {
   }
 
   parse(&lexer, symtable_tree, ast);
+  semantic_analyze(ast);
   cg_start(ast);
 
   ast_free(ast);

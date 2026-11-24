@@ -82,6 +82,11 @@ typedef enum {
   AST_MEMBER_TAKE
 } ast_member_type_t;
 
+/**
+ * Function analysis state enum, used during semantic analysis.
+ */
+typedef enum { FN_UNVISITED, FN_VISITING, FN_DONE } function_analysis_state_t;
+
 typedef struct ast_node ast_node_t;
 
 /**
@@ -99,6 +104,8 @@ typedef struct {
 typedef struct {
   ast_node_t* body;  ///< Must always be a block (single line bodies are to be wrapped by parser)
   symbol_t* symbol;  ///< Pointer to a symbol from symtable
+  function_analysis_state_t analysis_state;  ///< State of semantic analysis of this function.
+  bool has_explicit_return_type;
 } func_t;
 
 /**

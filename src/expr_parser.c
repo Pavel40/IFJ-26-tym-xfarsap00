@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "ast.h"
 #include "error.h"
@@ -35,6 +36,10 @@ typedef enum {
   L_PAREN,
   R_PAREN,
   ID,
+  NOT,
+  AND,
+  OR,
+  DOT,
   ENDING_SYM,    //____________ ↑
   NON_TERMINAL,  // 'E'
   HANDLE_MARKER  // '<'
@@ -60,22 +65,26 @@ typedef enum {
 #define X EMPTY
 
 static const pa_handle_type_t table[ENDING_SYM + 1][ENDING_SYM + 1] = {
-    /*              +  -  *  /  <  <= >  >= == != U- (  )  id $  */
-    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
-    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, E},
-    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, E},
-    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
-    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, E},
-    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, E},
-    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, X},
-    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
-    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, E},
-    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, X},
+    /*          +  -  *  /  <  <= >  >= == != U- (  )  id !  && || .  $  */
+    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
+    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
+    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
+    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
+    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, E},
+    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, E},
+    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, S, S, S, S, X},
+    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E},
+    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E},
+    /* !    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
+    /* &&   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, E, E, S, E},
+    /* ||   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, E, S, E},
+    /* .    */ {E, E, E, E, E, E, E, E, E, E, E, X, E, S, E, E, E, E, E},
+    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, S, S, S, S, X},
 };
 
 #undef S
@@ -87,8 +96,9 @@ static const pa_handle_type_t table[ENDING_SYM + 1][ENDING_SYM + 1] = {
  * Precedential analysis stack item structure
  */
 typedef struct {
-  pa_item_type_t type;  // Type of the item
-  ast_node_t* node;     // Pointer to item's node , if item is a Nonterminal(E)
+  pa_item_type_t type;            // Type of the item
+  ast_node_t* node;               // Pointer to item's node , if item is a Nonterminal(E)
+  ast_member_type_t member_type;  // Member type if item was following after DOT operator
 } pa_stack_item_t;
 
 static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) {
@@ -132,13 +142,25 @@ static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) 
     case T_RPAREN: {
       return R_PAREN;
     }
+    case T_NOT: {
+      return NOT;
+    }
+    case T_AND: {
+      return AND;
+    }
+    case T_OR: {
+      return OR;
+    }
+    case T_DOT: {
+      return DOT;
+    }
     case T_ID:
     case T_INT_LIT:
     case T_DOUBLE_LIT:
     case T_STRING_LIT:
-      // case T_INTERP_STRING:
-      // case T_KW_TRUE:
-      // case T_KW_FALSE:
+    case T_KW_TRUE:
+    case T_KW_FALSE:
+      // case T_INTERP_STRING: //TODO Interpolateds
       {
         return ID;
       }
@@ -173,6 +195,10 @@ static ast_operator_t translate_operator(pa_item_type_t type) {
       return AST_OP_EQ;
     case NEQ:
       return AST_OP_NEQ;
+    case AND:
+      return AST_OP_AND;
+    case OR:
+      return AST_OP_OR;
     default:
       error_exit(ERR_SYNTAX, "Syntax error: invalid binary operator in expression");
       return AST_OP_ADD;  // Error exit never returns anything, just to satisfy -Wreturn-type
@@ -298,10 +324,17 @@ static void reduce(stack_t* stack) {
     }
   }
 
-  //  E -> UN-E
-  else if (items_popped == 2 && reduction_arr[1]->type == UN_MINUS && reduction_arr[0]->type == NON_TERMINAL) {
+  //  E -> UN-E or E -> !E
+  else if (items_popped == 2 && (reduction_arr[1]->type == UN_MINUS || reduction_arr[1]->type == NOT) &&
+           reduction_arr[0]->type == NON_TERMINAL) {
     // creating unary operation node
-    ast_node_t* node = ast_unary_op(AST_OP_U_NEG, reduction_arr[0]->node);
+    ast_node_t* node = NULL;
+    if (reduction_arr[1]->type == UN_MINUS) {
+      node = ast_unary_op(AST_OP_U_NEG, reduction_arr[0]->node);
+    } else {
+      node = ast_unary_op(AST_OP_U_NOT, reduction_arr[0]->node);
+    }
+
     if (node == NULL) {
       error_exit(ERR_INTERNAL, "Node allocation in PA failed");
     }
@@ -345,7 +378,22 @@ static void reduce(stack_t* stack) {
       free(reduction_arr[0]);
       free(reduction_arr[2]);
     }
+    // E -> E.E
+    else if (reduction_arr[2]->type == NON_TERMINAL && reduction_arr[1]->type == DOT &&
+             reduction_arr[0]->type == NON_TERMINAL) {
+      ast_node_t* node = ast_member(reduction_arr[2]->node, reduction_arr[0]->member_type);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+      }
 
+      reduction_arr[0]->node = node;
+      if (!stack_push(stack, reduction_arr[0])) {
+        error_exit(ERR_INTERNAL, "Stack push allocation fail");
+      }
+      free(reduction_arr[2]);
+      free(reduction_arr[1]);
+
+    }
     // E -> E (binary operator) E
     else if (reduction_arr[2]->type == NON_TERMINAL && reduction_arr[0]->type == NON_TERMINAL) {
       ast_operator_t operator = translate_operator(reduction_arr[1]->type);
@@ -398,6 +446,23 @@ static ast_node_t* node_from_token(token_t token, symtable_node_t* symtable) {
 
       return node;
     }
+
+    case T_KW_TRUE: {
+      ast_node_t* node = ast_lit_bool(true);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+
+    case T_KW_FALSE: {
+      ast_node_t* node = ast_lit_bool(false);
+      if (node == NULL) {
+        error_exit(ERR_INTERNAL, "Allocation of node in PA failed");
+      }
+      return node;
+    }
+
     case T_ID: {
       symbol_t* symbol = symbol_find_traverse_parents(symtable, token.value.string_value);
       free(token.value.string_value);
@@ -531,6 +596,7 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
   int parenthesis_depth = 0;
   pa_item_type_t input_type;
   token_t token;
+  bool after_dot = false;
 
   // sets previous token to be $, in case of unary minus
   pa_item_type_t previous = ENDING_SYM;
@@ -555,6 +621,10 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
       } else if (input_type == R_PAREN) {
         parenthesis_depth--;
       }
+
+      // check if current token is coming after operator '.'
+      after_dot = (previous == DOT);
+
       // sets current token as previous for another repeat
       previous = input_type;
     }
@@ -565,27 +635,51 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
       // '<'
       case HANDLE_START: {
         ast_node_t* node = NULL;
-        if (input_type == ID) {
-          // is it fn call or just id?
-          if (token.type == T_ID) {
-            token_t* next_token = pa_token_peek(token_stack, lexer);
+        ast_member_type_t type = 0;
 
-            // function call:
-            if (next_token->type == T_LPAREN) {
-              // Pop '(' and continue with function call
-              free(stack_pop(token_stack));
-              node = parse_fn_call(lexer, symtable, token_stack, token);
+        if (!after_dot) {
+          if (input_type == ID) {
+            // is it fn call or just id?
+            if (token.type == T_ID) {
+              token_t* next_token = pa_token_peek(token_stack, lexer);
+
+              // function call:
+              if (next_token->type == T_LPAREN) {
+                // Pop '(' and continue with function call
+                free(stack_pop(token_stack));
+                node = parse_fn_call(lexer, symtable, token_stack, token);
+              }
+
+              // when not a function call, only create node
+              else {
+                node = node_from_token(token, symtable);
+              }
             }
-
-            // when not a function call, only create node
+            // If token is literal, create node
             else {
               node = node_from_token(token, symtable);
             }
           }
-          // If token is literal, create node
-          else {
-            node = node_from_token(token, symtable);
+        } else if (after_dot) {
+          if (token.type != T_ID) {
+            error_exit(ERR_SYNTAX, "Syntax error");
           }
+
+          // compare strings to valmem defined functions
+          if (strcmp(token.value.string_value, "toString") == 0) {
+            type = AST_MEMBER_TO_STR;
+          } else if (strcmp(token.value.string_value, "toInt") == 0) {
+            type = AST_MEMBER_TO_INT;
+          } else if (strcmp(token.value.string_value, "floor") == 0) {
+            type = AST_MEMBER_FLOOR;
+          } else if (strcmp(token.value.string_value, "length") == 0) {
+            type = AST_MEMBER_LENGTH;
+          } else {
+            error_exit(ERR_SYNTAX, "Syntax error: Not a valid member after '.' operator ");
+          }
+
+          // Freeing token value after using it
+          free(token.value.string_value);
         }
 
         // Insert '<'
@@ -593,6 +687,10 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
         if (!pa_stack_push_item(pa_stack, input_type, node)) {
           error_exit(ERR_INTERNAL, "PA stack failed to allocate");
         }
+
+        // adding member to the pushed item
+        pa_stack_item_t* top_item = (pa_stack_item_t*)stack_top(pa_stack);
+        top_item->member_type = type;
 
         reducing = false;
         break;
