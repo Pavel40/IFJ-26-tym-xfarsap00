@@ -160,6 +160,7 @@ static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) 
     case T_STRING_LIT:
     case T_KW_TRUE:
     case T_KW_FALSE:
+    case T_KW_IF:
       // case T_INTERP_STRING: //TODO Interpolateds
       {
         return ID;
@@ -576,6 +577,110 @@ static ast_node_t* parse_fn_call(lexer_t* lexer, symtable_node_t* symtable, stac
   }
 }
 
+static bool callback_then(token_t token) { return token.type == T_KW_THEN; }
+static bool callback_else(token_t token) { return (token.type == T_KW_ELSE || token.type == T_EOL); }
+
+static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack,
+                            bool (*is_ending_token)(token_t)) {
+  token_t* token_peeked;
+  // IF:
+  ast_node_t* condition_node = parse_expr(lexer, symtable, token_stack, callback_then);
+
+  // skip 'then' token
+  free(stack_pop(token_stack));
+
+  // THEN:
+  ast_node_t* then_block_node = NULL;
+  token_peeked = pa_token_peek(token_stack, lexer);
+  symtable_node_t* then_block_scope = symtable_node_init(symtable);
+  if (then_block_scope == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to initialize symtable node");
+  }
+
+  // block then
+  if (token_peeked->type == T_EOL) {
+    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+  }
+
+  // inline then expression
+  else {
+    ast_node_t* then_expr_node = parse_expr(lexer, then_block_scope, token_stack, callback_else);
+
+    then_block_node = ast_block(then_block_scope);
+    if (then_block_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    ast_node_t* then_stmt_node = ast_expr_stmt(then_expr_node);
+    if (then_stmt_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    if (!ast_block_append_stmt(then_block_node, then_stmt_node)) {
+      error_exit(ERR_INTERNAL, "PA failed to append statement to AST block");
+    }
+  }
+
+  // If another token is 'else', free it and continue
+  if (((token_t*)stack_top(token_stack))->type == T_KW_ELSE) {
+    free(stack_pop(token_stack));
+  }
+
+  // If another token is T_EOL: if following token is else , then free and continue
+  else if (((token_t*)stack_top(token_stack))->type == T_EOL) {
+    free(stack_pop(token_stack));
+
+    // Compare another token
+    token_peeked = pa_token_peek(token_stack, lexer);
+
+    // if following token is 'else'
+    if (token_peeked->type == T_KW_ELSE) {
+      free(stack_pop(token_stack));
+    } else {
+      error_exit(ERR_SYNTAX, "PA: If expression without else");
+    }
+  }
+
+  // ELSE:
+  ast_node_t* else_block_node = NULL;
+  token_peeked = pa_token_peek(token_stack, lexer);
+  symtable_node_t* else_block_scope = symtable_node_init(symtable);
+  if (else_block_scope == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to initialize symtable node");
+  }
+
+  // block else
+  if (token_peeked->type == T_EOL) {
+    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+  }
+
+  // inline else expression
+  else {
+    ast_node_t* else_expr_node = parse_expr(lexer, else_block_scope, token_stack, is_ending_token);
+
+    else_block_node = ast_block(else_block_scope);
+    if (else_block_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    ast_node_t* else_stmt_node = ast_expr_stmt(else_expr_node);
+    if (else_stmt_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    if (!ast_block_append_stmt(else_block_node, else_stmt_node)) {
+      error_exit(ERR_INTERNAL, "PA failed to append statement to AST block");
+    }
+  }
+
+  // build the if statement node
+  ast_node_t* if_node = ast_if(condition_node, then_block_node, else_block_node);
+  if (if_node == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+  }
+  return if_node;
+}
+
 //_____________________________________________________________________________________
 // PARSE EXPRESSION SHARED FUNCTION
 //_____________________________________________________________________________________
@@ -608,7 +713,8 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
 
       // check if current token is not supposed to end the expression
       // ending symbols are not to be checked in nested expressions
-      if (is_ending_token(token) && parenthesis_depth == 0) {
+      // ')' when depth is 0 means ')' is not owned by parse_expr(), should be managed elsewhere
+      if ((is_ending_token(token) || token.type == T_RPAREN) && parenthesis_depth == 0) {
         input_type = ENDING_SYM;
 
       } else {
@@ -655,11 +761,18 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
                 node = node_from_token(token, symtable);
               }
             }
+
+            // Is token if ?
+            else if (token.type == T_KW_IF) {
+              node = parse_if(lexer, symtable, token_stack, is_ending_token);
+            }
+
             // If token is literal, create node
             else {
               node = node_from_token(token, symtable);
             }
           }
+
         } else if (after_dot) {
           if (token.type != T_ID) {
             error_exit(ERR_SYNTAX, "Syntax error");
