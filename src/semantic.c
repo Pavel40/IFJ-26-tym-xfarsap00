@@ -11,16 +11,20 @@
 
 #include "error.h"
 
-// Static helper functions predefinition
-static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root, func_t* curr_func);
-static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, func_t* curr_func);
-static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root);
-static symbol_type_t analyze_expression(ast_node_t* expression_node,
-                                        ast_node_t* ast_root);  // returns type of the expression
-static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root, bool reject_step_zero);
-static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type, ast_node_t* ast_root);
+static ast_node_t* ast_root;
+static func_t* curr_func;
 
-void semantic_analyze(ast_node_t* ast_root) {
+// Static helper functions predefinition
+static void analyze_block(ast_node_t* block_node);
+static void analyze_statement(ast_node_t* statement_node);
+static void analyze_function(ast_node_t* function_node);
+static symbol_type_t analyze_expression(ast_node_t* expression_node);
+static void analyze_range(ast_node_t* range_node, bool reject_step_zero);
+static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type);
+
+void semantic_analyze(ast_node_t* root) {
+  ast_root = root;
+
   // There has to be exactly one main function.
   unsigned main_count = 0;
 
@@ -53,7 +57,7 @@ void semantic_analyze(ast_node_t* ast_root) {
   if (main_count != 1) error_exit(ERR_SEM_REDEF, "Main function defined more than once.");
 
   // Check implicit main function return type, it has to be UNIT.
-  analyze_function(main_function, ast_root);
+  analyze_function(main_function);
   if (main_function->data.func.symbol->type != UNIT) {
     error_exit(ERR_SEM_TYPE, "Invalid implicit main function type.");
   }
@@ -61,9 +65,11 @@ void semantic_analyze(ast_node_t* ast_root) {
   // Analyze all function bodies.
   ast_node_t* curr_function = ast_root->data.program.first;
   while (curr_function != NULL) {
-    analyze_function(curr_function, ast_root);
+    analyze_function(curr_function);
     curr_function = curr_function->next;
   }
+
+  ast_root = NULL;
 }
 
 // Checks whether the block body can finish without executing a return.
@@ -111,7 +117,7 @@ static bool has_unit_result(ast_node_t* node) {
   }
 }
 
-static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
+static void analyze_function(ast_node_t* function_node) {
   if (function_node->data.func.analysis_state == FN_DONE) return;
   if (function_node->data.func.analysis_state == FN_VISITING) {
     // visiting twice means `def f() = f()` is being processed
@@ -119,7 +125,11 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
   }
 
   function_node->data.func.analysis_state = FN_VISITING;
-  analyze_block(function_node->data.func.body, ast_root, &function_node->data.func);
+  // Restore the caller's context after analyzing a forward call.
+  func_t* previous_func = curr_func;
+  curr_func = &function_node->data.func;
+  analyze_block(curr_func->body);
+  curr_func = previous_func;
 
   if (!block_can_fall_through(function_node->data.func.body)) {
     // All paths return before the end of the function.
@@ -193,23 +203,23 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
   function_node->data.func.analysis_state = FN_DONE;
 }
 
-static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root, func_t* curr_func) {
+static void analyze_block(ast_node_t* block_node) {
   ast_node_t* curr_statement = block_node->data.block.first;
   while (curr_statement != NULL) {
-    analyze_statement(curr_statement, ast_root, curr_func);
+    analyze_statement(curr_statement);
     curr_statement = curr_statement->next;
   }
 }
 
-static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, func_t* curr_func) {
+static void analyze_statement(ast_node_t* statement_node) {
   switch (statement_node->node_type) {
     case AST_DEF_VAR: {
       symbol_type_t type;
       // analyze List literal type
       if (statement_node->data.def.symbol->type == LIST && statement_node->data.def.init->node_type == AST_LIST)
-        type = analyze_list(statement_node->data.def.init, &(statement_node->data.def.symbol->list_type), ast_root);
+        type = analyze_list(statement_node->data.def.init, &(statement_node->data.def.symbol->list_type));
       else
-        type = analyze_expression(statement_node->data.def.init, ast_root);
+        type = analyze_expression(statement_node->data.def.init);
 
       if (statement_node->data.def.symbol->type == TYPE_UNKNOWN) {
         statement_node->data.def.symbol->type = type;
@@ -240,10 +250,9 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
 
       symbol_type_t expr_type;
       if (statement_node->data.assign.symbol->type == LIST && statement_node->data.assign.expr->node_type == AST_LIST) {
-        expr_type =
-            analyze_list(statement_node->data.assign.expr, &(statement_node->data.assign.symbol->list_type), ast_root);
+        expr_type = analyze_list(statement_node->data.assign.expr, &(statement_node->data.assign.symbol->list_type));
       } else {
-        expr_type = analyze_expression(statement_node->data.assign.expr, ast_root);
+        expr_type = analyze_expression(statement_node->data.assign.expr);
       }
 
       // List type check
@@ -267,32 +276,32 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
       break;
     }
     case AST_IF: {
-      if (analyze_expression(statement_node->data.if_stmt.cond, ast_root) != BOOL)
+      if (analyze_expression(statement_node->data.if_stmt.cond) != BOOL)
         error_exit(ERR_SEM_TYPE, "If condition must be bool.");
 
-      analyze_block(statement_node->data.if_stmt.then_branch, ast_root, curr_func);
+      analyze_block(statement_node->data.if_stmt.then_branch);
       if (statement_node->data.if_stmt.else_branch != NULL) {
         if (statement_node->data.if_stmt.else_branch->node_type == AST_BLOCK)
-          analyze_block(statement_node->data.if_stmt.else_branch, ast_root, curr_func);
+          analyze_block(statement_node->data.if_stmt.else_branch);
         else if (statement_node->data.if_stmt.else_branch->node_type == AST_IF)
-          analyze_statement(statement_node->data.if_stmt.else_branch, ast_root, curr_func);
+          analyze_statement(statement_node->data.if_stmt.else_branch);
       }
 
       break;
     }
     case AST_WHILE: {
-      if (analyze_expression(statement_node->data.while_stmt.cond, ast_root) != BOOL)
+      if (analyze_expression(statement_node->data.while_stmt.cond) != BOOL)
         error_exit(ERR_SEM_TYPE, "While condition must be bool.");
 
-      analyze_block(statement_node->data.while_stmt.body, ast_root, curr_func);
+      analyze_block(statement_node->data.while_stmt.body);
       break;
     }
     case AST_FOR: {
       if (statement_node->data.for_stmt.source->node_type == AST_RANGE) {
-        analyze_range(statement_node->data.for_stmt.source, ast_root, true);
+        analyze_range(statement_node->data.for_stmt.source, true);
         statement_node->data.for_stmt.symbol->type = INT;
       } else {  // LIST
-        if (analyze_expression(statement_node->data.for_stmt.source, ast_root) != LIST)
+        if (analyze_expression(statement_node->data.for_stmt.source) != LIST)
           error_exit(ERR_SEM_TYPE, "Invalid for source.");
 
         if (statement_node->data.for_stmt.source->list_type.depth > 1) {  // List[List[Int]] -> LIST
@@ -306,10 +315,10 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
       }
 
       if (statement_node->data.for_stmt.guard != NULL &&
-          analyze_expression(statement_node->data.for_stmt.guard, ast_root) != BOOL)
+          analyze_expression(statement_node->data.for_stmt.guard) != BOOL)
         error_exit(ERR_SEM_TYPE, "For guard must be bool.");
 
-      analyze_block(statement_node->data.for_stmt.body, ast_root, curr_func);
+      analyze_block(statement_node->data.for_stmt.body);
       break;
     }
     case AST_RETURN: {
@@ -324,9 +333,9 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
       symbol_type_t return_type;
 
       if (statement_node->data.return_stmt.value->node_type == AST_LIST && curr_func->symbol->type == LIST) {
-        return_type = analyze_list(statement_node->data.return_stmt.value, &(curr_func->symbol->list_type), ast_root);
+        return_type = analyze_list(statement_node->data.return_stmt.value, &(curr_func->symbol->list_type));
       } else
-        return_type = analyze_expression(statement_node->data.return_stmt.value, ast_root);
+        return_type = analyze_expression(statement_node->data.return_stmt.value);
 
       if (curr_func->symbol->type == UNIT) break;  // if the return type is UNIT, any return type is allowed
 
@@ -354,9 +363,9 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
       // Use the declared return type for an implicitly returned list literal.
       if (statement_node == curr_func->body->data.block.last && curr_func->symbol->type == LIST &&
           statement_node->data.expr_stmt.expr->node_type == AST_LIST) {
-        analyze_list(statement_node->data.expr_stmt.expr, &(curr_func->symbol->list_type), ast_root);
+        analyze_list(statement_node->data.expr_stmt.expr, &(curr_func->symbol->list_type));
       } else {
-        analyze_expression(statement_node->data.expr_stmt.expr, ast_root);
+        analyze_expression(statement_node->data.expr_stmt.expr);
       }
       break;
   }
@@ -364,7 +373,7 @@ static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, 
 
 static bool is_numeric_symbol(symbol_type_t symbol) { return symbol == INT || symbol == DOUBLE; }
 
-static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t* ast_root) {
+static symbol_type_t analyze_expression(ast_node_t* expression_node) {
   switch (expression_node->node_type) {
     case AST_LIT:
       return expression_node->data_type;
@@ -373,15 +382,15 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       expression_node->list_type = expression_node->data.var.symbol->list_type;
       return expression_node->data_type;
     case AST_LIST:
-      return analyze_list(expression_node, NULL, ast_root);
+      return analyze_list(expression_node, NULL);
     case AST_BIN_OP:
       switch (expression_node->data.bin_op.op) {
         case AST_OP_ADD:
         case AST_OP_SUB:
         case AST_OP_MUL:
         case AST_OP_DIV: {
-          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand, ast_root);
-          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand, ast_root);
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
 
           bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
           bool is_string_concat =
@@ -416,8 +425,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
         case AST_OP_LTE:
         case AST_OP_GT:
         case AST_OP_GTE: {
-          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand, ast_root);
-          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand, ast_root);
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
 
           bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
           bool both_strings = left_type == STRING && right_type == STRING;
@@ -444,8 +453,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
         }
         case AST_OP_EQ:
         case AST_OP_NEQ: {
-          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand, ast_root);
-          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand, ast_root);
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
 
           bool both_numeric = is_numeric_symbol(left_type) && is_numeric_symbol(right_type);
           bool both_same_known_type =
@@ -454,6 +463,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
           if (!both_numeric && !both_same_known_type) {
             error_exit(ERR_SEM_TYPE, "Incompatible binary operand types.");
           }
+
+          if (left_type == right_type && left_type == LIST) error_exit(ERR_SEM_TYPE, "List comparison is not allowed.");
 
           if (left_type != right_type) {
             // Both operands have known types, they are not equal.
@@ -473,8 +484,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
         }
         case AST_OP_AND:
         case AST_OP_OR: {
-          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand, ast_root);
-          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand, ast_root);
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
 
           bool both_bool = left_type == BOOL && right_type == BOOL;
 
@@ -487,8 +498,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
           return BOOL;
         }
         case AST_OP_LIST_CONCAT: {
-          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand, ast_root);
-          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand, ast_root);
+          symbol_type_t left_type = analyze_expression(expression_node->data.bin_op.left_operand);
+          symbol_type_t right_type = analyze_expression(expression_node->data.bin_op.right_operand);
 
           bool both_list = left_type == LIST && right_type == LIST;
           bool both_same_list_depth = expression_node->data.bin_op.left_operand->list_type.depth ==
@@ -507,7 +518,7 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       }
       break;
     case AST_UNARY_OP: {
-      symbol_type_t expr_type = analyze_expression(expression_node->data.unary_op.operand, ast_root);
+      symbol_type_t expr_type = analyze_expression(expression_node->data.unary_op.operand);
       if (expression_node->data.unary_op.op == AST_OP_U_NEG) {
         if (!is_numeric_symbol(expr_type)) {
           error_exit(ERR_SEM_TYPE, "Incompatible unary operand operator type.");
@@ -537,9 +548,9 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       while (curr_arg != NULL && curr_param != NULL) {
         symbol_type_t arg_type;
         if (curr_arg->node_type == AST_LIST && curr_param->type == LIST) {
-          arg_type = analyze_list(curr_arg, &(curr_param->list_type), ast_root);
+          arg_type = analyze_list(curr_arg, &(curr_param->list_type));
         } else {
-          arg_type = analyze_expression(curr_arg, ast_root);
+          arg_type = analyze_expression(curr_arg);
         }
 
         if (curr_param->type == ANY) {
@@ -578,7 +589,7 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
         }
         if (found == NULL) error_exit(ERR_INTERNAL, "Function definition missing from AST.");
 
-        analyze_function(found, ast_root);
+        analyze_function(found);
       }
 
       expression_node->data_type = symbol->type;
@@ -593,14 +604,14 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       if (member->member == AST_MEMBER_TO_LIST) {  // target is range, can't analyze with analyze_expression
         if (member->expr->node_type != AST_RANGE) error_exit(ERR_SEM_TYPE, "Invalid member target type.");
 
-        analyze_range(member->expr, ast_root, false);
+        analyze_range(member->expr, false);
 
         expression_node->data_type = LIST;
         expression_node->list_type = (list_type_t){.type = INT, .depth = 1};
         return LIST;
       }
 
-      symbol_type_t target_type = analyze_expression(expression_node->data.member.expr, ast_root);
+      symbol_type_t target_type = analyze_expression(expression_node->data.member.expr);
 
       // Check if the member target has the correct type based on the member.
       switch (expression_node->data.member.member) {
@@ -645,7 +656,7 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
 
           if (expression_node->data.member.argument_count != 1)
             error_exit(ERR_SEM_FN_ARG, "Invalid member argument count.");
-          symbol_type_t arg_type = analyze_expression(expression_node->data.member.arguments, ast_root);
+          symbol_type_t arg_type = analyze_expression(expression_node->data.member.arguments);
           if (arg_type != INT) error_exit(ERR_SEM_FN_ARG, "Invalid member argument type.");
 
           expression_node->data_type = LIST;
@@ -657,10 +668,10 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
 
           if (expression_node->data.member.argument_count != 2)
             error_exit(ERR_SEM_FN_ARG, "Invalid member argument count.");
-          symbol_type_t arg_type = analyze_expression(expression_node->data.member.arguments, ast_root);
+          symbol_type_t arg_type = analyze_expression(expression_node->data.member.arguments);
           if (arg_type != INT) error_exit(ERR_SEM_FN_ARG, "Invalid member argument type.");
 
-          arg_type = analyze_expression(expression_node->data.member.arguments->next, ast_root);
+          arg_type = analyze_expression(expression_node->data.member.arguments->next);
           if (arg_type != INT) error_exit(ERR_SEM_FN_ARG, "Invalid member argument type.");
 
           expression_node->data_type = LIST;
@@ -675,10 +686,10 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       return expression_node->data_type;
     }
     case AST_LIST_INDEX: {
-      symbol_type_t index_type = analyze_expression(expression_node->data.list_index.index, ast_root);
+      symbol_type_t index_type = analyze_expression(expression_node->data.list_index.index);
       if (index_type != INT) error_exit(ERR_SEM_TYPE, "Invalid index type.");
 
-      symbol_type_t target_type = analyze_expression(expression_node->data.list_index.list, ast_root);
+      symbol_type_t target_type = analyze_expression(expression_node->data.list_index.list);
       if (target_type != LIST) error_exit(ERR_SEM_TYPE, "Invalid index target.");
 
       if (expression_node->data.list_index.list->list_type.depth == 1) {
@@ -691,19 +702,69 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
         return LIST;
       }
     }
-    case AST_IF:  // CONTROL extension
+    case AST_IF: {  // CONTROL extension
+      if (analyze_expression(expression_node->data.if_stmt.cond) != BOOL)
+        error_exit(ERR_SEM_TYPE, "If condition must be bool.");
+
+      // Check both branches before determining the result type.
+      analyze_block(expression_node->data.if_stmt.then_branch);
+      analyze_block(expression_node->data.if_stmt.else_branch);
+
+      // A final expression supplies the branch result.
+      ast_node_t* then_last = expression_node->data.if_stmt.then_branch->data.block.last;
+      ast_node_t* else_last = expression_node->data.if_stmt.else_branch->data.block.last;
+
+      ast_node_t* then_expr = then_last->node_type == AST_EXPR_STMT ? then_last->data.expr_stmt.expr : NULL;
+      ast_node_t* else_expr = else_last->node_type == AST_EXPR_STMT ? else_last->data.expr_stmt.expr : NULL;
+
+      symbol_type_t then_type = then_expr != NULL ? then_expr->data_type : UNIT;
+      symbol_type_t else_type = else_expr != NULL ? else_expr->data_type : UNIT;
+
+      if (then_type == else_type) {
+        if (then_type == LIST) {
+          // List types must also match in element type and depth.
+          if (then_expr->list_type.depth != else_expr->list_type.depth ||
+              then_expr->list_type.type != else_expr->list_type.type)
+            error_exit(ERR_SEM_TYPE, "Invalid if expression branch type.");
+
+          expression_node->data_type = LIST;
+          expression_node->list_type = then_expr->list_type;
+          return LIST;
+        } else {
+          expression_node->data_type = then_type;
+          return then_type;
+        }
+      } else {
+        if (then_type == INT && else_type == DOUBLE) {
+          if (!ast_insert_conversion(&then_last->data.expr_stmt.expr, NULL))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+          expression_node->data_type = DOUBLE;
+          return DOUBLE;
+        } else if (then_type == DOUBLE && else_type == INT) {
+          if (!ast_insert_conversion(&else_last->data.expr_stmt.expr, NULL))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+          expression_node->data_type = DOUBLE;
+          return DOUBLE;
+        }
+
+        error_exit(ERR_SEM_TYPE, "Invalid if expression branch type.");
+      }
+
       break;
+    }
   }
   error_exit(ERR_INTERNAL, "Unexpected expression.");
 }
 
-static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root, bool reject_step_zero) {
-  if (analyze_expression(range_node->data.range.from, ast_root) != INT) {
+static void analyze_range(ast_node_t* range_node, bool reject_step_zero) {
+  if (analyze_expression(range_node->data.range.from) != INT) {
     error_exit(ERR_SEM_TYPE, "Invalid for from.");
   }
 
   if (range_node->data.range.step != NULL) {
-    if (analyze_expression(range_node->data.range.step, ast_root) != INT) {
+    if (analyze_expression(range_node->data.range.step) != INT) {
       error_exit(ERR_SEM_TYPE, "Invalid for step.");
     }
     if (reject_step_zero) {  // List.range(1, 5, 0) should lead to a runtime error
@@ -713,12 +774,12 @@ static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root, bool rej
     }
   }
 
-  if (analyze_expression(range_node->data.range.to, ast_root) != INT) {
+  if (analyze_expression(range_node->data.range.to) != INT) {
     error_exit(ERR_SEM_TYPE, "Invalid for to.");
   }
 }
 
-static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type, ast_node_t* ast_root) {
+static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type) {
   // check that all items have the same type
   list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};
 
@@ -738,9 +799,9 @@ static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_l
     if (curr_item->node_type == AST_LIST && expected_list_type != NULL && expected_list_type->depth > 1) {
       list_type_t new_expected = *expected_list_type;
       new_expected.depth--;
-      expr_type = analyze_list(curr_item, &new_expected, ast_root);
+      expr_type = analyze_list(curr_item, &new_expected);
     } else {
-      expr_type = analyze_expression(curr_item, ast_root);
+      expr_type = analyze_expression(curr_item);
     }
     list_type_t curr_type = expr_type == LIST ? curr_item->list_type : (list_type_t){.type = expr_type, .depth = 0};
 
