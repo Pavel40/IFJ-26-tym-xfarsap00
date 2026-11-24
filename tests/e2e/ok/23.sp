@@ -2,7 +2,7 @@ import ifj26.*
 
 def factorial(n: Int): Int =
   var result = 1
-  var i: Int = n // uvedení typu je nepovinné
+  var i: Int = n // the type is optional
   while i > 1 do
     result = result * i
     i = i - 1
