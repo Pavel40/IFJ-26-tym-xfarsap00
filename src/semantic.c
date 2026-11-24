@@ -18,6 +18,7 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root);
 static symbol_type_t analyze_expression(ast_node_t* expression_node,
                                         ast_node_t* ast_root);  // returns type of the expression
 static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root);
+static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type, ast_node_t* ast_root);
 
 void semantic_analyze(ast_node_t* ast_root) {
   // There has to be exactly one main function.
@@ -203,13 +204,34 @@ static void analyze_block(ast_node_t* block_node, ast_node_t* ast_root, func_t* 
 static void analyze_statement(ast_node_t* statement_node, ast_node_t* ast_root, func_t* curr_func) {
   switch (statement_node->node_type) {
     case AST_DEF_VAR: {
-      symbol_type_t type = analyze_expression(statement_node->data.def.init, ast_root);
+      symbol_type_t type;
+      // analyze List literal type
+      if (statement_node->data.def.symbol->type == LIST && statement_node->data.def.init->node_type == AST_LIST)
+        type = analyze_list(statement_node->data.def.init, &(statement_node->data.def.symbol->list_type), ast_root);
+      else
+        type = analyze_expression(statement_node->data.def.init, ast_root);
+
       if (statement_node->data.def.symbol->type == TYPE_UNKNOWN) {
         statement_node->data.def.symbol->type = type;
         statement_node->data.def.symbol->list_type = statement_node->data.def.init->list_type;
       } else if (statement_node->data.def.symbol->type != type) {
-        error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+        // INT and DOUBLE is allowed
+        if ((type == INT && statement_node->data.def.symbol->type == DOUBLE)) {
+          if (!ast_insert_conversion(&(statement_node->data.def.init), NULL))
+            error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+        } else {
+          error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+        }
       }
+
+      // List type check
+      if (type == statement_node->data.def.symbol->type && type == LIST) {
+        list_type_t target_list_type = statement_node->data.def.symbol->list_type;
+        list_type_t expr_list_type = statement_node->data.def.init->list_type;
+        if (target_list_type.depth != expr_list_type.depth || target_list_type.type != expr_list_type.type)
+          error_exit(ERR_SEM_TYPE, "Var type incompatible with assigned expression.");
+      }
+
       break;
     }
     case AST_ASSIGN: {
@@ -333,62 +355,8 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
       expression_node->data_type = expression_node->data.var.symbol->type;
       expression_node->list_type = expression_node->data.var.symbol->list_type;
       return expression_node->data_type;
-    case AST_LIST: {
-      // check that all items have the same type
-      list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};
-
-      bool is_first = true;
-      ast_node_t* curr_item = expression_node->data.list.first;
-      while (curr_item != NULL) {
-        symbol_type_t expr_type = analyze_expression(curr_item, ast_root);
-        list_type_t curr_type = expr_type == LIST ? curr_item->list_type : (list_type_t){.type = expr_type, .depth = 0};
-
-        if (is_first) {
-          item_type = curr_type;
-          is_first = false;
-        } else {  // rest of the list
-          if (curr_type.depth != item_type.depth || curr_type.type != item_type.type) {
-            // If some of the items are INT and some are DOUBLE, DOUBLE conversions will be used.
-            // Only do this on the inner list items, when the depth is 0.
-            if (((curr_type.type == DOUBLE && item_type.type == INT) ||
-                 (curr_type.type == INT && item_type.type == DOUBLE)) &&
-                curr_type.depth == 0 && item_type.depth == 0) {
-              item_type.type = DOUBLE;
-            } else {
-              error_exit(ERR_SEM_TYPE, "List items have incompatible types.");
-            }
-          }
-        }
-
-        curr_item = curr_item->next;
-      }
-
-      // If the item type is DOUBLE, add conversions.
-
-      if (item_type.depth == 0 && item_type.type == DOUBLE) {
-        list_t* items = &expression_node->data.list;
-        ast_node_t* prev = NULL;
-
-        for (ast_node_t* curr = items->first; curr != NULL; curr = curr->next) {
-          if (curr->data_type == INT) {
-            if (!ast_insert_conversion(&curr, &items->last))
-              error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
-
-            if (prev == NULL)
-              items->first = curr;
-            else
-              prev->next = curr;
-          }
-
-          prev = curr;
-        }
-      }
-
-      expression_node->data_type = LIST;
-      expression_node->list_type = item_type;
-      expression_node->list_type.depth++;
-      return LIST;
-    }
+    case AST_LIST:
+      return analyze_list(expression_node, NULL, ast_root);
     case AST_BIN_OP:
       switch (expression_node->data.bin_op.op) {
         case AST_OP_ADD:
@@ -650,4 +618,81 @@ static void analyze_range(ast_node_t* range_node, ast_node_t* ast_root) {
   if (analyze_expression(range_node->data.range.to, ast_root) != INT) {
     error_exit(ERR_SEM_TYPE, "Invalid for to.");
   }
+}
+
+static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type, ast_node_t* ast_root) {
+  // check that all items have the same type
+  list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};
+
+  if (list_node->data.list.first == NULL) {
+    if (expected_list_type == NULL || expected_list_type->type == TYPE_UNKNOWN)
+      error_exit(ERR_SEM_TYPE, "Empty list requires an explicit type.");
+
+    list_node->data_type = LIST;
+    list_node->list_type = *expected_list_type;
+    return LIST;
+  }
+
+  bool is_first = true;
+  ast_node_t* curr_item = list_node->data.list.first;
+  while (curr_item != NULL) {
+    symbol_type_t expr_type;
+    if (curr_item->node_type == AST_LIST && expected_list_type != NULL && expected_list_type->depth > 1) {
+      list_type_t new_expected = *expected_list_type;
+      new_expected.depth--;
+      expr_type = analyze_list(curr_item, &new_expected, ast_root);
+    } else {
+      expr_type = analyze_expression(curr_item, ast_root);
+    }
+    list_type_t curr_type = expr_type == LIST ? curr_item->list_type : (list_type_t){.type = expr_type, .depth = 0};
+
+    if (is_first) {
+      item_type = curr_type;
+      is_first = false;
+    } else {  // rest of the list
+      if (curr_type.depth != item_type.depth || curr_type.type != item_type.type) {
+        // If some of the items are INT and some are DOUBLE, DOUBLE conversions will be used.
+        // Only do this on the inner list items, when the depth is 0.
+        if (((curr_type.type == DOUBLE && item_type.type == INT) ||
+             (curr_type.type == INT && item_type.type == DOUBLE)) &&
+            curr_type.depth == 0 && item_type.depth == 0) {
+          item_type.type = DOUBLE;
+        } else {
+          error_exit(ERR_SEM_TYPE, "List items have incompatible types.");
+        }
+      }
+    }
+
+    curr_item = curr_item->next;
+  }
+
+  // When expected type is List[Double] and the actual type is List[Int], add conversions
+  if (expected_list_type != NULL && expected_list_type->depth == 1 && expected_list_type->type == DOUBLE &&
+      item_type.depth == 0 && item_type.type == INT)
+    item_type.type = DOUBLE;
+
+  // If the item type is DOUBLE, add conversions.
+  if (item_type.depth == 0 && item_type.type == DOUBLE) {
+    list_t* items = &list_node->data.list;
+    ast_node_t* prev = NULL;
+
+    for (ast_node_t* curr = items->first; curr != NULL; curr = curr->next) {
+      if (curr->data_type == INT) {
+        if (!ast_insert_conversion(&curr, &items->last))
+          error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+
+        if (prev == NULL)
+          items->first = curr;
+        else
+          prev->next = curr;
+      }
+
+      prev = curr;
+    }
+  }
+
+  list_node->data_type = LIST;
+  list_node->list_type = item_type;
+  list_node->list_type.depth++;
+  return LIST;
 }
