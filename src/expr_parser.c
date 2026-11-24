@@ -40,6 +40,10 @@ typedef enum {
   AND,
   OR,
   DOT,
+  PLUS_PLUS,
+  TO,
+  UNTIL,
+  BY,
   ENDING_SYM,    //____________ ↑
   NON_TERMINAL,  // 'E'
   HANDLE_MARKER  // '<'
@@ -65,26 +69,30 @@ typedef enum {
 #define X EMPTY
 
 static const pa_handle_type_t table[ENDING_SYM + 1][ENDING_SYM + 1] = {
-    /*          +  -  *  /  <  <= >  >= == != U- (  )  id !  && || .  $  */
-    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
-    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
-    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
-    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, E},
-    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, E},
-    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, E},
-    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, S, S, S, S, X},
-    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E},
-    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E},
-    /* !    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E},
-    /* &&   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, E, E, S, E},
-    /* ||   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, E, S, E},
-    /* .    */ {E, E, E, E, E, E, E, E, E, E, E, X, E, S, E, E, E, E, E},
-    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, S, S, S, S, X},
+    /*          +  -  *  /  <  <= >  >= == != U- (  )  id !  && || .  ++ to un by $  */
+    /* +    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* -    */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* *    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* /    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* <    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* <=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* >    */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* >=   */ {S, S, S, S, X, X, X, X, E, E, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* ==   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* !=   */ {S, S, S, S, S, S, S, S, X, X, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* UN-  */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* (    */ {S, S, S, S, S, S, S, S, S, S, S, S, Q, S, S, S, S, S, S, S, S, S, X},
+    /* )    */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E, E, E, E, E},
+    /* id   */ {E, E, E, E, E, E, E, E, E, E, X, X, E, X, X, E, E, E, E, E, E, E, E},
+    /* !    */ {E, E, E, E, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* &&   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, E, E, S, S, E, E, E, E},
+    /* ||   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, E, S, S, E, E, E, E},
+    /* .    */ {E, E, E, E, E, E, E, E, E, E, E, X, E, S, E, E, E, E, E, E, E, E, E},
+    /* ++   */ {E, E, S, S, E, E, E, E, E, E, S, S, E, S, S, E, E, S, E, E, E, E, E},
+    /* to   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, S, S, S, X, X, E, E},
+    /* until*/ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, S, S, S, X, X, X, E},
+    /* by   */ {S, S, S, S, S, S, S, S, S, S, S, S, E, S, S, S, S, S, S, X, X, X, E},
+    /* $    */ {S, S, S, S, S, S, S, S, S, S, S, S, X, S, S, S, S, S, S, S, S, S, X},
 };
 
 #undef S
@@ -99,6 +107,7 @@ typedef struct {
   pa_item_type_t type;            // Type of the item
   ast_node_t* node;               // Pointer to item's node , if item is a Nonterminal(E)
   ast_member_type_t member_type;  // Member type if item was following after DOT operator
+  bool is_index;                  // In case dot '.' is index
 } pa_stack_item_t;
 
 static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) {
@@ -154,18 +163,45 @@ static pa_item_type_t translate_token(pa_item_type_t previous, token_t current) 
     case T_DOT: {
       return DOT;
     }
-    case T_ID:
+    case T_PLUS_PLUS: {
+      return PLUS_PLUS;
+    }
+
     case T_INT_LIT:
     case T_DOUBLE_LIT:
     case T_STRING_LIT:
     case T_KW_TRUE:
     case T_KW_FALSE:
-      // case T_INTERP_STRING: //TODO Interpolateds
-      {
-        return ID;
+    case T_KW_IF:
+    case T_KW_LIST: {
+      return ID;
+    }
+
+    case T_ID: {
+      // check for 'to', 'until', 'by'
+
+      // Previous needs to be processed operand
+      if ((previous == ID || previous == R_PAREN)) {
+        if (strcmp(current.value.string_value, "to") == 0) {
+          free(current.value.string_value);
+          return TO;
+        }
+        if (strcmp(current.value.string_value, "until") == 0) {
+          free(current.value.string_value);
+          return UNTIL;
+        }
+
+        if (strcmp(current.value.string_value, "by") == 0) {
+          free(current.value.string_value);
+          return BY;
+        }
       }
-    default:  // TODO extensions cases
-    {
+
+      // If not, return basic ID
+      return ID;
+    }
+
+    default: {
       error_exit(ERR_SYNTAX, "Invalid token found in PA");
       return ENDING_SYM;  // just to satisfy -Wreturn-type
     }
@@ -199,6 +235,8 @@ static ast_operator_t translate_operator(pa_item_type_t type) {
       return AST_OP_AND;
     case OR:
       return AST_OP_OR;
+    case PLUS_PLUS:
+      return AST_OP_LIST_CONCAT;
     default:
       error_exit(ERR_SYNTAX, "Syntax error: invalid binary operator in expression");
       return AST_OP_ADD;  // Error exit never returns anything, just to satisfy -Wreturn-type
@@ -215,6 +253,8 @@ static bool pa_stack_push_item(stack_t* stack, pa_item_type_t type, ast_node_t* 
 
   item->type = type;
   item->node = node;
+  item->member_type = 0;
+  item->is_index = false;
 
   if (!stack_push(stack, item)) {
     free(item);
@@ -381,12 +421,34 @@ static void reduce(stack_t* stack) {
     // E -> E.E
     else if (reduction_arr[2]->type == NON_TERMINAL && reduction_arr[1]->type == DOT &&
              reduction_arr[0]->type == NON_TERMINAL) {
-      ast_node_t* node = ast_member(reduction_arr[2]->node, reduction_arr[0]->member_type);
-      if (node == NULL) {
-        error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+      // E.E, when '.' is index not a dot member
+      if (reduction_arr[0]->is_index) {
+        ast_node_t* node = ast_list_index(reduction_arr[2]->node, reduction_arr[0]->node);
+        if (node == NULL) {
+          error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+        }
+        reduction_arr[0]->node = node;
+        reduction_arr[0]->is_index = false;
       }
 
-      reduction_arr[0]->node = node;
+      // Basic member without any arguments such as .toStr , ...
+      else if (reduction_arr[0]->node == NULL) {
+        ast_node_t* node = ast_member(reduction_arr[2]->node, reduction_arr[0]->member_type);
+        if (node == NULL) {
+          error_exit(ERR_INTERNAL, "Node allocation in PA failed");
+        }
+
+        reduction_arr[0]->node = node;
+      }
+
+      else {
+        // free temporary ast node
+        ast_free(reduction_arr[0]->node->data.member.expr);
+
+        // rewrite node with actual member
+        reduction_arr[0]->node->data.member.expr = reduction_arr[2]->node;
+      }
+
       if (!stack_push(stack, reduction_arr[0])) {
         error_exit(ERR_INTERNAL, "Stack push allocation fail");
       }
@@ -396,9 +458,31 @@ static void reduce(stack_t* stack) {
     }
     // E -> E (binary operator) E
     else if (reduction_arr[2]->type == NON_TERMINAL && reduction_arr[0]->type == NON_TERMINAL) {
-      ast_operator_t operator = translate_operator(reduction_arr[1]->type);
+      ast_node_t* node = NULL;
 
-      ast_node_t* node = ast_bin_op(operator, reduction_arr[2]->node, reduction_arr[0]->node);
+      // If to or until operator, create ast_range node
+      if (reduction_arr[1]->type == TO || reduction_arr[1]->type == UNTIL) {
+        node = ast_range(reduction_arr[2]->node, reduction_arr[0]->node, NULL, reduction_arr[1]->type == TO);
+      }
+
+      // E 'by' E
+      else if (reduction_arr[1]->type == BY) {
+        ast_node_t* range_node = reduction_arr[2]->node;
+
+        if (range_node->node_type != AST_RANGE || !range_node->data.range.include_end ||
+            range_node->data.range.step != NULL) {
+          error_exit(ERR_SYNTAX, "Syntax error: 'by' can only follow in range");
+        }
+        range_node->data.range.step = reduction_arr[0]->node;
+        node = range_node;
+      }
+
+      // binary operators such as +, -, etc...
+      else {
+        ast_operator_t operator = translate_operator(reduction_arr[1]->type);
+
+        node = ast_bin_op(operator, reduction_arr[2]->node, reduction_arr[0]->node);
+      }
 
       if (node == NULL) {
         error_exit(ERR_INTERNAL, "Node allocation in PA failed");
@@ -509,6 +593,46 @@ static token_t* pa_token_peek(stack_t* token_stack, lexer_t* lexer) {
   return stack_top(token_stack);
 }
 
+static void parse_args(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack, ast_node_t* node,
+                       bool (*add_arg)(ast_node_t*, ast_node_t*)) {
+  token_t* token_peeked = pa_token_peek(token_stack, lexer);
+
+  // If empty call f()
+  if (token_peeked->type == T_RPAREN) {
+    free(stack_pop(token_stack));
+    return;
+  }
+
+  // recursive parsing of arguments
+  while (true) {
+    ast_node_t* argument = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+    if (!add_arg(node, argument)) {
+      error_exit(ERR_INTERNAL, "PA failed to add arguments into AST");
+    }
+
+    token_t* another_token_ptr = (token_t*)stack_pop(token_stack);
+
+    // IF ',' , parse another argument
+    if (another_token_ptr->type == T_COMMA) {
+      free(another_token_ptr);
+
+      // f(a,\n) is allowed
+      token_peeked = pa_token_peek(token_stack, lexer);
+      if (token_peeked->type == T_RPAREN && token_peeked->newline_before == true) {
+        free(stack_pop(token_stack));
+        return;
+      }
+
+      continue;
+    } else if (another_token_ptr->type == T_RPAREN) {
+      free(another_token_ptr);
+      return;
+    } else {
+      error_exit(ERR_SYNTAX, "PA found invalid syntax in argument list");
+    }
+  }
+}
+
 static ast_node_t* parse_fn_call(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack, token_t token) {
   // pointer used for getting to global scope
   symtable_node_t* global_scope = symtable;
@@ -533,46 +657,137 @@ static ast_node_t* parse_fn_call(lexer_t* lexer, symtable_node_t* symtable, stac
   free(token.value.string_value);
 
   // ARGUMENTS PARSING
-
-  ast_node_t* node_fn = ast_fn_call(function);
-  if (node_fn == NULL) {
+  ast_node_t* node = ast_fn_call(function);
+  if (node == NULL) {
     error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
   }
 
-  token_t* token_peeked = pa_token_peek(token_stack, lexer);
+  parse_args(lexer, symtable, token_stack, node, ast_fn_call_add_arg);
+  return node;
+}
 
-  // If empty call f()
-  if (token_peeked->type == T_RPAREN) {
-    free(stack_pop(token_stack));
-    return node_fn;
+static bool callback_then(token_t token) { return token.type == T_KW_THEN; }
+static bool callback_else(token_t token) { return (token.type == T_KW_ELSE || token.type == T_EOL); }
+
+static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack,
+                            bool (*is_ending_token)(token_t)) {
+  token_t* token_peeked;
+  // IF:
+  ast_node_t* condition_node = parse_expr(lexer, symtable, token_stack, callback_then);
+
+  // skip 'then' token
+  free(stack_pop(token_stack));
+
+  // THEN:
+  ast_node_t* then_block_node = NULL;
+  token_peeked = pa_token_peek(token_stack, lexer);
+  symtable_node_t* then_block_scope = symtable_node_init(symtable);
+  if (then_block_scope == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to initialize symtable node");
   }
 
-  // recursive parsing of arguments
-  while (true) {
-    ast_node_t* argument = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
-    if (!ast_fn_call_add_arg(node_fn, argument)) {
-      error_exit(ERR_INTERNAL, "PA failed add function arguments into AST");
+  // block then
+  if (token_peeked->type == T_EOL) {
+    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+  }
+
+  // inline then expression
+  else {
+    ast_node_t* then_expr_node = parse_expr(lexer, then_block_scope, token_stack, callback_else);
+
+    then_block_node = ast_block(then_block_scope);
+    if (then_block_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
     }
-    token_t* another_token_ptr = (token_t*)stack_pop(token_stack);
 
-    // IF ',' , parse another argument
-    if (another_token_ptr->type == T_COMMA) {
-      free(another_token_ptr);
+    ast_node_t* then_stmt_node = ast_expr_stmt(then_expr_node);
+    if (then_stmt_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
 
-      // f(a,\n) is allowed
-      token_peeked = pa_token_peek(token_stack, lexer);
-      if (token_peeked->type == T_RPAREN && token_peeked->newline_before == true) {
-        free(stack_pop(token_stack));
-        return node_fn;
-      }
+    if (!ast_block_append_stmt(then_block_node, then_stmt_node)) {
+      error_exit(ERR_INTERNAL, "PA failed to append statement to AST block");
+    }
+  }
 
-      continue;
-    } else if (another_token_ptr->type == T_RPAREN) {
-      free(another_token_ptr);
-      return node_fn;
+  // If another token is 'else', free it and continue
+  if (((token_t*)stack_top(token_stack))->type == T_KW_ELSE) {
+    free(stack_pop(token_stack));
+  }
+
+  // If another token is T_EOL: if following token is else , then free and continue
+  else if (((token_t*)stack_top(token_stack))->type == T_EOL) {
+    free(stack_pop(token_stack));
+
+    // Compare another token
+    token_peeked = pa_token_peek(token_stack, lexer);
+
+    // if following token is 'else'
+    if (token_peeked->type == T_KW_ELSE) {
+      free(stack_pop(token_stack));
     } else {
-      error_exit(ERR_SYNTAX, "PA found invalid syntax in function call");
+      error_exit(ERR_SYNTAX, "PA: If expression without else");
     }
+  }
+
+  // ELSE:
+  ast_node_t* else_block_node = NULL;
+  token_peeked = pa_token_peek(token_stack, lexer);
+  symtable_node_t* else_block_scope = symtable_node_init(symtable);
+  if (else_block_scope == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to initialize symtable node");
+  }
+
+  // block else
+  if (token_peeked->type == T_EOL) {
+    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+  }
+
+  // inline else expression
+  else {
+    ast_node_t* else_expr_node = parse_expr(lexer, else_block_scope, token_stack, is_ending_token);
+
+    else_block_node = ast_block(else_block_scope);
+    if (else_block_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    ast_node_t* else_stmt_node = ast_expr_stmt(else_expr_node);
+    if (else_stmt_node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+
+    if (!ast_block_append_stmt(else_block_node, else_stmt_node)) {
+      error_exit(ERR_INTERNAL, "PA failed to append statement to AST block");
+    }
+  }
+
+  // build the if statement node
+  ast_node_t* if_node = ast_if(condition_node, then_block_node, else_block_node);
+  if (if_node == NULL) {
+    error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+  }
+  return if_node;
+}
+
+static ast_node_t* parse_index(lexer_t* lexer, symtable_node_t* symtable, stack_t* token_stack, ast_node_t* operand) {
+  // free '('
+  free(stack_pop(token_stack));
+
+  ast_node_t* index_node = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+
+  token_t* ending_token = stack_pop(token_stack);
+
+  if (ending_token->type == T_RPAREN) {
+    free(ending_token);
+    ast_node_t* node = ast_list_index(operand, index_node);
+    if (node == NULL) {
+      error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+    }
+    return node;
+  } else {
+    error_exit(ERR_SYNTAX, "Syntax error: Wrong index parsing ");
+    return NULL;  // just to satify -Wreturn-type
   }
 }
 
@@ -597,6 +812,7 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
   pa_item_type_t input_type;
   token_t token;
   bool after_dot = false;
+  bool index_pending = false;
 
   // sets previous token to be $, in case of unary minus
   pa_item_type_t previous = ENDING_SYM;
@@ -608,11 +824,18 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
 
       // check if current token is not supposed to end the expression
       // ending symbols are not to be checked in nested expressions
-      if (is_ending_token(token) && parenthesis_depth == 0) {
+      // ')' when depth is 0 means ')' is not owned by parse_expr(), should be managed elsewhere
+      if ((is_ending_token(token) || token.type == T_RPAREN) && parenthesis_depth == 0) {
         input_type = ENDING_SYM;
 
       } else {
         input_type = translate_token(previous, token);
+      }
+
+      // Check for '.' or ')' that is part of indexing
+      if (input_type == L_PAREN && (previous == ID || previous == R_PAREN)) {
+        input_type = DOT;
+        index_pending = true;
       }
 
       // Controlling depth of nested expression
@@ -640,11 +863,13 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
         if (!after_dot) {
           if (input_type == ID) {
             // is it fn call or just id?
+
             if (token.type == T_ID) {
               token_t* next_token = pa_token_peek(token_stack, lexer);
 
-              // function call:
-              if (next_token->type == T_LPAREN) {
+              symbol_t* symbol = symbol_find_traverse_parents(symtable, token.value.string_value);
+              // function only when symbol does not exists or it is not a variable
+              if (next_token->type == T_LPAREN && (symbol == NULL || symbol->kind != VARIABLE)) {
                 // Pop '(' and continue with function call
                 free(stack_pop(token_stack));
                 node = parse_fn_call(lexer, symtable, token_stack, token);
@@ -655,17 +880,129 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
                 node = node_from_token(token, symtable);
               }
             }
+
+            // Is token if ?
+            else if (token.type == T_KW_IF) {
+              node = parse_if(lexer, symtable, token_stack, is_ending_token);
+            }
+
+            // Is token List ?
+            else if (token.type == T_KW_LIST) {
+              // List(...
+              if (pa_token_peek(token_stack, lexer)->type == T_LPAREN) {
+                free(stack_pop(token_stack));
+                node = ast_list();
+                if (node == NULL) {
+                  error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+                }
+                parse_args(lexer, symtable, token_stack, node, ast_list_append_item);
+
+              }
+
+              // List.range
+              else if (pa_token_peek(token_stack, lexer)->type == T_DOT) {
+                // free '.'
+                free(stack_pop(token_stack));
+                // check if following token is 'range'
+                token_t* token_peeked = pa_token_peek(token_stack, lexer);
+
+                // must be ID to be range
+                if (token_peeked->type != T_ID) {
+                  error_exit(ERR_SYNTAX, "Syntax error: Invalid List syntax");
+                }
+
+                if (strcmp(token_peeked->value.string_value, "range") != 0) {
+                  error_exit(ERR_SYNTAX, "Syntax error: Invalid List syntax");
+                }
+                free(token_peeked->value.string_value);
+                free(stack_pop(token_stack));
+
+                // range'('
+                if (pa_token_peek(token_stack, lexer)->type == T_LPAREN) {
+                  free(stack_pop(token_stack));
+                } else {
+                  error_exit(ERR_SYNTAX, "Syntax error: Invalid range syntax");
+                }
+
+                // 'start'
+                ast_node_t* start = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+                token_t* ending_token = stack_pop(token_stack);
+                if (ending_token->type == T_COMMA) {
+                  free(ending_token);
+                } else {
+                  error_exit(ERR_SYNTAX, "Syntax error in 'start' in range arguments");
+                }
+
+                // 'end'
+                ast_node_t* end = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+                ast_node_t* step = NULL;
+                ending_token = stack_pop(token_stack);
+
+                // step is not mandatory, can be present only if next token is ','
+                if (ending_token->type == T_COMMA) {
+                  free(ending_token);
+
+                  // if comma is at the end (x,x,')'
+                  token_peeked = pa_token_peek(token_stack, lexer);
+                  if (token_peeked->type == T_RPAREN && token_peeked->newline_before == true) {
+                    free(stack_pop(token_stack));
+                  }
+
+                  // 'step'
+                  else {
+                    step = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+                    // ending token is either ')'  or ','
+                    ending_token = stack_pop(token_stack);
+
+                    // if ending token is another comma (x,x,x','
+                    if (ending_token->type == T_COMMA) {
+                      error_exit(ERR_SYNTAX, "Syntax error: fourth argument entered in range");
+                    }
+                    free(ending_token);
+                  }
+
+                }
+
+                // step ommited, ')' present:
+                else if (ending_token->type == T_RPAREN) {
+                  free(ending_token);
+                } else {
+                  error_exit(ERR_SYNTAX, "Syntax error in 'end' in range arguments");
+                }
+
+                ast_node_t* range = ast_range(start, end, step, false);
+                if (range == NULL) {
+                  error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+                }
+                node = ast_member(range, AST_MEMBER_TO_LIST);
+                if (node == NULL) {
+                  error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+                }
+              }
+
+              else {
+                error_exit(ERR_SYNTAX, "Syntax error: Invalid List syntax");
+              }
+
+            }
+
             // If token is literal, create node
             else {
               node = node_from_token(token, symtable);
             }
+
+            // loop for indexing
+            while (pa_token_peek(token_stack, lexer)->type == T_LPAREN) {
+              node = parse_index(lexer, symtable, token_stack, node);
+            }
           }
+
         } else if (after_dot) {
           if (token.type != T_ID) {
             error_exit(ERR_SYNTAX, "Syntax error");
           }
 
-          // compare strings to valmem defined functions
+          // compare strings to VALMEM and LISTS defined functions
           if (strcmp(token.value.string_value, "toString") == 0) {
             type = AST_MEMBER_TO_STR;
           } else if (strcmp(token.value.string_value, "toInt") == 0) {
@@ -674,12 +1011,46 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
             type = AST_MEMBER_FLOOR;
           } else if (strcmp(token.value.string_value, "length") == 0) {
             type = AST_MEMBER_LENGTH;
+          } else if (strcmp(token.value.string_value, "head") == 0) {
+            type = AST_MEMBER_HEAD;
+          } else if (strcmp(token.value.string_value, "tail") == 0) {
+            type = AST_MEMBER_TAIL;
+          } else if (strcmp(token.value.string_value, "drop") == 0) {
+            type = AST_MEMBER_DROP;
+          } else if (strcmp(token.value.string_value, "take") == 0) {
+            type = AST_MEMBER_TAKE;
+          } else if (strcmp(token.value.string_value, "slice") == 0) {
+            type = AST_MEMBER_SLICE;
+          } else if (strcmp(token.value.string_value, "toList") == 0) {
+            type = AST_MEMBER_TO_LIST;
           } else {
             error_exit(ERR_SYNTAX, "Syntax error: Not a valid member after '.' operator ");
           }
 
           // Freeing token value after using it
           free(token.value.string_value);
+
+          // Special '.' members with arguments
+          if (type == AST_MEMBER_DROP || type == AST_MEMBER_TAKE || type == AST_MEMBER_SLICE) {
+            if (pa_token_peek(token_stack, lexer)->type != T_LPAREN) {
+              error_exit(ERR_SYNTAX, "Syntax error in member arguments");
+            }
+
+            // free '('
+            free(stack_pop(token_stack));
+
+            // temporary ast node:
+            ast_node_t* temp_node = ast_lit_unit();
+            if (temp_node == NULL) {
+              error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+            }
+
+            node = ast_member(temp_node, type);
+            if (node == NULL) {
+              error_exit(ERR_INTERNAL, "PA failed to allocate AST node");
+            }
+            parse_args(lexer, symtable, token_stack, node, ast_member_append_arg);
+          }
         }
 
         // Insert '<'
@@ -688,9 +1059,33 @@ ast_node_t* parse_expr(lexer_t* lexer, symtable_node_t* symtable, stack_t* token
           error_exit(ERR_INTERNAL, "PA stack failed to allocate");
         }
 
-        // adding member to the pushed item
         pa_stack_item_t* top_item = (pa_stack_item_t*)stack_top(pa_stack);
         top_item->member_type = type;
+
+        if (index_pending) {
+          // create node for index item
+          ast_node_t* index_node = parse_expr(lexer, symtable, token_stack, is_end_arg_token);
+
+          // check if ending token is ')'
+          token_t* ending_token = stack_pop(token_stack);
+          if (ending_token->type != T_RPAREN) {
+            error_exit(ERR_SYNTAX, "Syntax error in indexing");
+          }
+          free(ending_token);
+
+          // indexing starts another handle expression, insert HANDLE_START:
+          insert_handle_start(pa_stack);
+
+          // push index item directly to PA stack
+          if (!pa_stack_push_item(pa_stack, ID, index_node)) {
+            error_exit(ERR_INTERNAL, "PA stack failed to allocate item");
+          }
+
+          top_item = (pa_stack_item_t*)stack_top(pa_stack);
+          top_item->is_index = true;
+          index_pending = false;
+          previous = ID;
+        }
 
         reducing = false;
         break;
