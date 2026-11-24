@@ -1,10 +1,10 @@
 ---
-title: "IFJ26 Documentation"
+title: "IFJ26 Project Documentation"
 author:
-  - "**Farsa Pavel (xfarsap00)**"
-  - "Gregor Kubacka (xkubacg00)"
-  - "Jindřich Šmíd (xsmidji00)"
-  - "Dominik Vattai (xvattad00)"
+  - "**Farsa Pavel (xfarsap00, 281884)**"
+  - "Gregor Kubacka (xkubacg00, 282024)"
+  - "Jindřich Šmíd (xsmidji00, 282385)"
+  - "Dominik Vattai (xvattad00, 282251)"
 date: "27th November 2026"
 lang: en
 toc: true
@@ -13,19 +13,22 @@ numbersections: true
 mainfont: "Liberation Serif"
 fontsize: 12pt
 geometry: margin=2.5cm
-colorlinks: true
-linkcolor: Maroon
-urlcolor: NavyBlue
+colorlinks: false
+urlstyle: tt
 header-includes: |
+  \usepackage{float}
+  \floatplacement{figure}{H}
+  \let\oldsection\section
+  \renewcommand{\section}{\clearpage\oldsection}
   \newcommand{\points}{25/25/25/25 (\%)}
   \newcommand{\variant}{TRP-izp}
-  \newcommand{\extensions}{ext1}
+  \newcommand{\extensions}{FUNEXP, BOOLTHEN, CONTROL, VALMEM, INTERPOLATEDS, LISTS}
   \newcommand{\repo}{https://github.com/Pavel40/IFJ-26-tym-xfarsap00}
   \makeatletter
   \renewcommand{\maketitle}{
     \begin{titlepage}
       \centering
-      \vspace*{4cm}
+      \vspace*{5cm}
       {\Huge\bfseries \@title \par}
       \vspace{1.5cm}
       {\large \def\and{\\} \@author \par}
@@ -43,4 +46,3 @@ header-includes: |
   }
   \makeatother
 ---
-
