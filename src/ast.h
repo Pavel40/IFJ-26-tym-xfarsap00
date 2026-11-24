@@ -169,7 +169,7 @@ typedef struct {
  *  Union for different types of literal nodes
  */
 typedef union {
-  int32_t int_val;
+  long long int_val;
   double double_val;
   char* str_val;  ///< Owned copy of string literal, freed together with node
   bool bool_val;
