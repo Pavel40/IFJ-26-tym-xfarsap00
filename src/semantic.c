@@ -598,8 +598,33 @@ static symbol_type_t analyze_expression(ast_node_t* expression_node, ast_node_t*
     case AST_CONVERSION: {
       return DOUBLE;
     }
-    case AST_MEMBER:
-      break;
+    case AST_MEMBER: {
+      symbol_type_t target_type = analyze_expression(expression_node->data.member.expr, ast_root);
+
+      // Check if the member target has the correct type based on the member.
+      switch (expression_node->data.member.member) {
+        case AST_MEMBER_TO_STR:
+          expression_node->data_type = STRING;
+          break;
+        case AST_MEMBER_TO_INT:
+          if (target_type != DOUBLE) error_exit(ERR_SEM_TYPE, "Invalid member target type.");
+          expression_node->data_type = INT;
+          break;
+        case AST_MEMBER_FLOOR:
+          if (target_type != DOUBLE) error_exit(ERR_SEM_TYPE, "Invalid member target type.");
+          expression_node->data_type = DOUBLE;
+          break;
+        case AST_MEMBER_LENGTH:
+          if (target_type != STRING) error_exit(ERR_SEM_TYPE, "Invalid member target type.");
+          expression_node->data_type = INT;
+          break;
+        default:
+          error_exit(ERR_INTERNAL, "Unsupported member.");
+          break;
+      }
+
+      return expression_node->data_type;
+    }
     case AST_LIST_INDEX:
       break;
     case AST_IF:  // CONTROL extension
