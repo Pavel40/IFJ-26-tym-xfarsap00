@@ -295,6 +295,33 @@ void parse(lexer_t* lexer, symtable_node_t* symtable_tree, ast_node_t* ast) {
   stack_free(parser.read_tokens);
 }
 
+ast_node_t* parse_block(lexer_t* lexer_struct, symtable_node_t* block_scope, stack_t* read_tokens) {
+  parser_t backup = parser;
+  parser.lexer = lexer_struct;
+  parser.curr_scope = block_scope;
+  parser.read_tokens = read_tokens;
+  parser.token = (token_t){.type = T_EOL};  // just to make sure next_token does not free the backed up token's string
+
+  next_token();  // loads the expected T_EOL from the stack
+  if (CURR_TYPE != T_EOL) error_exit(ERR_SYNTAX, SYNTAX_ERR_MSG);
+  next_token();
+
+  // 30. <block> -> T_INDENT <statements> T_DEDENT
+  ast_node_t* block = ast_block(block_scope);
+  if (block == NULL) error_exit(ERR_INTERNAL, AST_NODE_ERR_MSG);
+
+  if (CURR_TYPE != T_INDENT) error_exit(ERR_SYNTAX, SYNTAX_ERR_MSG);
+  next_token();
+
+  bool result = statements(block);
+  if (!result) error_exit(ERR_SYNTAX, "Syntax error.");
+
+  if (CURR_TYPE != T_DEDENT) error_exit(ERR_SYNTAX, SYNTAX_ERR_MSG);
+
+  parser = backup;
+  return block;
+}
+
 static bool program() {
   // First = (T_KW_IMPORT)
   // 1. <program> -> <import> <functions> T_EOF
