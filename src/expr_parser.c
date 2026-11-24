@@ -15,6 +15,7 @@
 #include "ast.h"
 #include "error.h"
 #include "lexer.h"
+#include "parser.h"
 #include "stack.h"
 #include "symtable.h"
 
@@ -688,7 +689,9 @@ static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* 
 
   // block then
   if (token_peeked->type == T_EOL) {
-    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+    // Call LL parser
+    then_block_node = parse_block(lexer, then_block_scope, token_stack);
+
   }
 
   // inline then expression
@@ -710,6 +713,9 @@ static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* 
     }
   }
 
+  // In case stack is empty, insert next value
+  pa_token_peek(token_stack, lexer);
+
   // If another token is 'else', free it and continue
   if (((token_t*)stack_top(token_stack))->type == T_KW_ELSE) {
     free(stack_pop(token_stack));
@@ -728,6 +734,8 @@ static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* 
     } else {
       error_exit(ERR_SYNTAX, "PA: If expression without else");
     }
+  } else {
+    error_exit(ERR_SYNTAX, "Syntax error: If expression without else statement");
   }
 
   // ELSE:
@@ -740,7 +748,24 @@ static ast_node_t* parse_if(lexer_t* lexer, symtable_node_t* symtable, stack_t* 
 
   // block else
   if (token_peeked->type == T_EOL) {
-    error_exit(ERR_INTERNAL, "WIP, TO BE REPLACED");  // TODO replace by parse block fn
+    // Call LL parser function
+    else_block_node = parse_block(lexer, else_block_scope, token_stack);
+
+    token_peeked = pa_token_peek(token_stack, lexer);
+
+    if (!is_ending_token(*token_peeked)) {
+      // Fake EOL because parse_block is hungry :P (parse_expr needs it to recognize end of expression)
+      token_t* token_eol = malloc(sizeof(token_t));
+      if (token_eol == NULL) {
+        error_exit(ERR_INTERNAL, "PA failed to allocate token");
+      }
+
+      token_eol->type = T_EOL;
+
+      if (!stack_push(token_stack, token_eol)) {
+        error_exit(ERR_INTERNAL, "PA failed to push fake EOL to token stack");
+      }
+    }
   }
 
   // inline else expression
