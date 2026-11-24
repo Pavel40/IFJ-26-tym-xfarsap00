@@ -1,0 +1,20 @@
+import ifj26.*
+
+@main def main(): Unit =
+  val lst = List(1, 2, 3, 4)
+  val empty: List[Int] = List()
+  print(lst.drop(1).toString)
+  print("|")
+  print(lst.take(2).toString)
+  print("|")
+  print(lst.slice(1, 3).toString)
+  print("|")
+  print(lst.head)
+  print("|")
+  print(lst.tail.toString)
+  print("|")
+  print(empty.take(0).toString)
+  print("|")
+  print(empty.drop(10).toString)
+  print("|")
+  print(empty.toString)
