@@ -1,3 +1,10 @@
+// IFJ26 compiler
+/**
+ * @file test_codegen.c
+ * @brief Tests for code generation.
+ * @author Jindřich Šmíd (xsmidji00)
+ */
+
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>
 #include <stdbool.h>
@@ -11,10 +18,6 @@
 
 // Capture stdout for every test
 TestSuite(SUITE_NAME, .init = cr_redirect_stdout);
-
-// Test(SUITE_NAME, test_name) {
-//   // for copying...
-// }
 
 // ---------
 // VARIABLES
@@ -141,6 +144,16 @@ Test(SUITE_NAME, internal_label_floor_end) {
   cr_assert_stdout_eq_str("floor_end$11");
 }
 
+Test(SUITE_NAME, internal_label_lists_idx_err) {
+  cg_internal_label(LABEL_LIST_IDX_ERR, 17);
+  cr_assert_stdout_eq_str("list_index_err$17");
+}
+
+Test(SUITE_NAME, internal_label_lists_idx_ok) {
+  cg_internal_label(LABEL_LIST_IDX_OK, 18);
+  cr_assert_stdout_eq_str("list_index_ok$18");
+}
+
 Test(SUITE_NAME, internal_label_wrong_enum, .exit_code = ERR_INTERNAL) { cg_internal_label(420, 24); }
 
 // ---------
@@ -225,6 +238,7 @@ Test(SUITE_NAME, const_string_spec_example) {
   cr_assert_stdout_eq_str("string@retezec\\032s\\032lomitkem\\032\\092\\032a\\010novym\\035radkem");
 }
 
+// AI-BEGIN 1
 // [AI generated] Claude Opus 5.5
 // Prompt: "Can you generate me a test string that will test all the special characters?"
 // Every character IFJcode escapes: codes 1-32, 35 (#) and 92 (\)
@@ -242,11 +256,11 @@ Test(SUITE_NAME, const_string_all_escapes) {
       "\\031\\032\\035\\092");
 }
 
-// [AI generated] same prompt as `const_string_all_escapes`
 Test(SUITE_NAME, const_string_borders) {
   cg_const_string("!\"$[]");
   cr_assert_stdout_eq_str("string@!\"$[]");
 }
+// AI-END 1
 
 Test(SUITE_NAME, const_string_empty) {
   cg_const_string("");
