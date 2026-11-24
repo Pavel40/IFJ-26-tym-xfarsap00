@@ -24,6 +24,7 @@ void semantic_analyze(ast_node_t* ast_root) {
   unsigned main_count = 0;
 
   ast_node_t* curr_node = ast_root->data.program.first;
+  ast_node_t* main_function;
   while (curr_node != NULL) {
     // If type is not known, the function does not have explicit return type.
     curr_node->data.func.has_explicit_return_type = curr_node->data.func.symbol->type != TYPE_UNKNOWN;
@@ -40,6 +41,8 @@ void semantic_analyze(ast_node_t* ast_root) {
       if (curr_node->data.func.symbol->type != UNIT && curr_node->data.func.symbol->type != TYPE_UNKNOWN) {
         error_exit(ERR_SEM_TYPE, "Invalid explicit main function type.");
       }
+
+      main_function = curr_node;
     }
 
     curr_node = curr_node->next;
@@ -48,11 +51,62 @@ void semantic_analyze(ast_node_t* ast_root) {
   if (main_count == 0) error_exit(ERR_SEM_NDEF, "Missing main function.");
   if (main_count != 1) error_exit(ERR_SEM_REDEF, "Main function defined more than once.");
 
+  // Check implicit main function return type, it has to be UNIT.
+  analyze_function(main_function, ast_root);
+  if (main_function->data.func.symbol->type != UNIT) {
+    error_exit(ERR_SEM_TYPE, "Invalid implicit main function type.");
+  }
+
   // Analyze all function bodies.
   ast_node_t* curr_function = ast_root->data.program.first;
   while (curr_function != NULL) {
     analyze_function(curr_function, ast_root);
     curr_function = curr_function->next;
+  }
+}
+
+// Checks whether the block body can finish without executing a return.
+static bool block_can_fall_through(const ast_node_t* block_node);
+
+static bool statement_can_fall_through(const ast_node_t* stmt) {
+  switch (stmt->node_type) {
+    case AST_RETURN:
+      return false;
+    case AST_BLOCK:
+      return block_can_fall_through(stmt);
+    case AST_IF:
+      return statement_can_fall_through(stmt->data.if_stmt.then_branch) || stmt->data.if_stmt.else_branch == NULL ||
+             statement_can_fall_through(stmt->data.if_stmt.else_branch);
+    default:
+      return true;
+  }
+}
+
+static bool block_can_fall_through(const ast_node_t* block_node) {
+  for (ast_node_t* stmt = block_node->data.block.first; stmt != NULL; stmt = stmt->next) {
+    if (!statement_can_fall_through(stmt)) return false;
+  }
+  return true;
+}
+
+// Checks whether a block/statement ends with a statement of type Unit
+static bool has_unit_result(ast_node_t* node) {
+  switch (node->node_type) {
+    case AST_BLOCK:
+      return has_unit_result(node->data.block.last);
+    case AST_IF:
+      return has_unit_result(node->data.if_stmt.then_branch) &&
+             (node->data.if_stmt.else_branch != NULL ? has_unit_result(node->data.if_stmt.else_branch)
+                                                     : true);  // else branch is optional
+    case AST_EXPR_STMT:
+      return node->data.expr_stmt.expr->data_type == UNIT;
+    case AST_DEF_VAR:
+    case AST_ASSIGN:
+    case AST_WHILE:
+    case AST_FOR:
+      return true;
+    default:
+      return false;
   }
 }
 
@@ -66,9 +120,37 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
   function_node->data.func.analysis_state = FN_VISITING;
   analyze_block(function_node->data.func.body, ast_root, &function_node->data.func);
 
+  if (!block_can_fall_through(function_node->data.func.body)) {
+    // All paths return before the end of the function.
+    function_node->data.func.analysis_state = FN_DONE;
+    return;
+  }
+
+  // Check last statement's return type
   ast_node_t* last_stmt = function_node->data.func.body->data.block.last;
-  if (!function_node->data.func.has_explicit_return_type) {
-    // If the last statement is an expression, it has the return type of the function
+  symbol_t* fn_symbol = function_node->data.func.symbol;
+
+  if (function_node->data.func.has_explicit_return_type) {
+    if (fn_symbol->type != UNIT && last_stmt->node_type == AST_EXPR_STMT) {
+      ast_node_t* expr = last_stmt->data.expr_stmt.expr;
+      symbol_type_t expected = fn_symbol->type;
+      symbol_type_t actual = expr->data_type;
+
+      if (actual == INT && expected == DOUBLE) {  // convert last statement to double
+        if (!ast_insert_conversion(&last_stmt->data.expr_stmt.expr, NULL))
+          error_exit(ERR_INTERNAL, "Failed to insert a conversion node.");
+      } else if (actual != expected || (actual == LIST && (expr->list_type.type != fn_symbol->list_type.type ||
+                                                           expr->list_type.depth != fn_symbol->list_type.depth))) {
+        error_exit(ERR_SEM_TYPE, "Incompatible implicit return type.");
+      }
+    }
+    // Var def, assign, loop are of type Unit
+    if (last_stmt->node_type == AST_DEF_VAR || last_stmt->node_type == AST_ASSIGN ||
+        last_stmt->node_type == AST_WHILE || last_stmt->node_type == AST_FOR) {
+      if (fn_symbol->type != UNIT) error_exit(ERR_SEM_TYPE, "Incompatible implicit return type.");
+    }
+  } else {
+    // If the last statement is an expression, it has the return type of the function.
     if (last_stmt->node_type == AST_EXPR_STMT) {
       function_node->data_type = last_stmt->data.expr_stmt.expr->data_type;
       function_node->data.func.symbol->type = function_node->data_type;
@@ -76,6 +158,34 @@ static void analyze_function(ast_node_t* function_node, ast_node_t* ast_root) {
         function_node->list_type = last_stmt->data.expr_stmt.expr->list_type;
         function_node->data.func.symbol->list_type = function_node->list_type;
       }
+    }
+    // Var def, assign, loop are of type Unit.
+    if (last_stmt->node_type == AST_DEF_VAR || last_stmt->node_type == AST_ASSIGN ||
+        last_stmt->node_type == AST_WHILE || last_stmt->node_type == AST_FOR) {
+      function_node->data_type = UNIT;
+      function_node->data.func.symbol->type = UNIT;
+    }
+  }
+
+  // Check last statement IF.
+  if (last_stmt->node_type == AST_IF) {
+    // If at the end of a function that returns Unit explicitly is allowed.
+    if (function_node->data.func.has_explicit_return_type && fn_symbol->type == UNIT) {
+      function_node->data.func.analysis_state = FN_DONE;
+      return;
+    }
+
+    // Other explicit return types don't allow if as the last statement.
+    if (function_node->data.func.has_explicit_return_type) {
+      error_exit(ERR_SEM_TYPE, "If as the last statement of a function that is not of explicit type Unit.");
+    }
+
+    if (has_unit_result(last_stmt)) {
+      function_node->data_type = UNIT;
+      function_node->data.func.symbol->type = UNIT;
+    } else {
+      error_exit(ERR_SEM_TYPE,
+                 "If without a Unit result as the last statement of a function without an explicit type.");
     }
   }
 
