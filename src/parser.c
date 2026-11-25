@@ -1,7 +1,7 @@
 // IFJ26 compiler
 /**
  * @file parser.c
- * @brief Implementation of the parser.
+ * @brief Implementation of the LL parser.
  * @author Pavel Farsa (xfarsap00)
  */
 
@@ -14,6 +14,7 @@
 #include "expr_parser.h"
 #include "stack.h"
 
+// Helper structure for the global private parser var.
 typedef struct {
   lexer_t* lexer;
   symtable_node_t* global_scope;
@@ -22,13 +23,16 @@ typedef struct {
   ast_node_t* ast;
   token_t token;
   bool is_at_line_start;
-  stack_t* read_tokens;
+  stack_t* read_tokens;  ///< Stack of tokens read from the lexer that the expression parser still needs.
 } parser_t;
 
+// Private global parser state variable for convenience.
 static parser_t parser;
 
+// Macro for convenience. This is checked in every single rule.
 #define CURR_TYPE (parser.token.type)
 
+// Common error messages.
 #define AST_NODE_ERR_MSG "AST node allocation failed."
 #define STMT_APPEND_ERR_MSG "Statement append failed."
 #define TOKEN_COPY_ERR_MSG "Token copy allocation failed."
@@ -44,7 +48,9 @@ static parser_t parser;
 #define SAME_SCOPE_REDEF_MSG "Same scope redefinition not allowed."
 #define SAME_NAME_PARAMS_MSG "Two parameters of the same name are not allowed."
 
-// Rule declarations
+// Rule declarations. These implement the LL grammar rules.
+// Recursive descent is used. The functions return true on parse success, false on syntax error.
+// AST is built when possible, symtable scopes and symbols are inserted as well.
 static bool program(void);
 static bool functions(void);
 static bool function(void);
@@ -84,6 +90,8 @@ static bool for_step(ast_node_t* range_node);
 static bool after_for_do(ast_node_t* parent_block);
 static bool for_guard(ast_node_t** guard);
 
+// Fetches the next token from the lexer. If a token is on the read tokens stack, pops and returns it instead.
+// Expression parser may leave tokens it fetched from the lexer there.
 static void next_token() {
   parser.is_at_line_start = CURR_TYPE == T_EOL || CURR_TYPE == T_INDENT || CURR_TYPE == T_DEDENT;
 
@@ -100,6 +108,7 @@ static void next_token() {
   }
 }
 
+// Creates a deep copy of a token.
 static token_t* token_copy(token_t orig_token) {
   token_t* new_token = malloc(sizeof(token_t));
   if (new_token == NULL) error_exit(ERR_INTERNAL, TOKEN_COPY_ERR_MSG);
@@ -114,6 +123,7 @@ static token_t* token_copy(token_t orig_token) {
   return new_token;
 }
 
+// Frees a token, including string value.
 void free_token(void* pointer) {
   if (pointer == NULL) return;
   token_t* token = (token_t*)pointer;
@@ -123,6 +133,7 @@ void free_token(void* pointer) {
   free(token);
 }
 
+// Creates a deep copy of a token and pushes it to the read_tokens stack for the expression parser.
 static void push_read_token(token_t token) {
   token_t* copy = token_copy(token);
   if (!stack_push(parser.read_tokens, copy)) {
@@ -133,6 +144,7 @@ static void push_read_token(token_t token) {
 
 typedef bool (*is_valid_end_token_callback_t)(token_t);
 
+// Convenience wrapper around the expression parser's public function.
 static ast_node_t* parse_expression(is_valid_end_token_callback_t is_valid_end_token_callback) {
   ast_node_t* expression = parse_expr(parser.lexer, parser.curr_scope, parser.read_tokens, is_valid_end_token_callback);
   return expression;
@@ -159,6 +171,7 @@ static bool is_control_statement_start() {
   return false;
 }
 
+// Fills the global symtable with builtin function symbols.
 static void builtin_functions_symtable_fill(symtable_node_t* root_symtable_node) {
   // codegen does not need param symbols for built in functions
 
