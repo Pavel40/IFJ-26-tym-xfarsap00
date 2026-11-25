@@ -11,6 +11,7 @@
 
 #include "error.h"
 
+// Private global variables for convenience
 static ast_node_t* ast_root;
 static func_t* curr_func;
 
@@ -70,6 +71,7 @@ void semantic_analyze(ast_node_t* root) {
   }
 
   ast_root = NULL;
+  curr_func = NULL;
 }
 
 // Checks whether the block body can finish without executing a return.
@@ -235,7 +237,7 @@ static void analyze_statement(ast_node_t* statement_node) {
       }
 
       // List type check
-      if (type == statement_node->data.def.symbol->type && type == LIST) {
+      if (type == LIST) {
         list_type_t target_list_type = statement_node->data.def.symbol->list_type;
         list_type_t expr_list_type = statement_node->data.def.init->list_type;
         if (target_list_type.depth != expr_list_type.depth || target_list_type.type != expr_list_type.type)
@@ -280,10 +282,10 @@ static void analyze_statement(ast_node_t* statement_node) {
         error_exit(ERR_SEM_TYPE, "If condition must be bool.");
 
       analyze_block(statement_node->data.if_stmt.then_branch);
-      if (statement_node->data.if_stmt.else_branch != NULL) {
+      if (statement_node->data.if_stmt.else_branch != NULL) {  // optional else
         if (statement_node->data.if_stmt.else_branch->node_type == AST_BLOCK)
           analyze_block(statement_node->data.if_stmt.else_branch);
-        else if (statement_node->data.if_stmt.else_branch->node_type == AST_IF)
+        else if (statement_node->data.if_stmt.else_branch->node_type == AST_IF)  // can be else if
           analyze_statement(statement_node->data.if_stmt.else_branch);
       }
 
@@ -297,7 +299,7 @@ static void analyze_statement(ast_node_t* statement_node) {
       break;
     }
     case AST_FOR: {
-      if (statement_node->data.for_stmt.source->node_type == AST_RANGE) {
+      if (statement_node->data.for_stmt.source->node_type == AST_RANGE) {  // Range, is of type INT
         analyze_range(statement_node->data.for_stmt.source, true);
         statement_node->data.for_stmt.symbol->type = INT;
       } else {  // LIST
@@ -787,9 +789,7 @@ static void analyze_range(ast_node_t* range_node, bool reject_step_zero) {
 }
 
 static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_list_type) {
-  // check that all items have the same type
-  list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};
-
+  // Set empty list type to the expected list type based on the var declaration.
   if (list_node->data.list.first == NULL) {
     if (expected_list_type == NULL || expected_list_type->type == TYPE_UNKNOWN)
       error_exit(ERR_SEM_TYPE, "Empty list requires an explicit type.");
@@ -799,15 +799,19 @@ static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_l
     return LIST;
   }
 
+  // Check that all items have the same type.
+  list_type_t item_type = {.type = TYPE_UNKNOWN, .depth = 0};  // initial type, depth 0 means it is the inner item type
+
   bool is_first = true;
   ast_node_t* curr_item = list_node->data.list.first;
   while (curr_item != NULL) {
     symbol_type_t expr_type;
-    if (curr_item->node_type == AST_LIST && expected_list_type != NULL && expected_list_type->depth > 1) {
+    if (curr_item->node_type == AST_LIST && expected_list_type != NULL &&
+        expected_list_type->depth > 1) {  // analyze inner list
       list_type_t new_expected = *expected_list_type;
       new_expected.depth--;
       expr_type = analyze_list(curr_item, &new_expected);
-    } else {
+    } else {  // analyze the items of the most inner list
       expr_type = analyze_expression(curr_item);
     }
     list_type_t curr_type = expr_type == LIST ? curr_item->list_type : (list_type_t){.type = expr_type, .depth = 0};
@@ -859,6 +863,7 @@ static symbol_type_t analyze_list(ast_node_t* list_node, list_type_t* expected_l
 
   list_node->data_type = LIST;
   list_node->list_type = item_type;
-  list_node->list_type.depth++;
+  list_node->list_type
+      .depth++;  // because the depth is set to the depth of the item, which is 1 lower than the depth of the list
   return LIST;
 }

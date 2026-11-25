@@ -1,7 +1,7 @@
 // IFJ26 compiler
 /**
  * @file parser.h
- * @brief Main parser header.
+ * @brief LL parser header.
  * @author Pavel Farsa (xfarsap00)
  */
 
