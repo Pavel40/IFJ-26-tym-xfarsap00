@@ -16,6 +16,7 @@ geometry: margin=2.5cm
 colorlinks: false
 urlstyle: tt
 header-includes: |
+  \usepackage{caption}
   \usepackage{float}
   \floatplacement{figure}{H}
   \let\oldsection\section
