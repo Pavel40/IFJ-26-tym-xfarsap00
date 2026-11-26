@@ -94,6 +94,12 @@
 
 ## LL table
 
+```{=latex}
+\begingroup
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+```
+
 |                                | `T_KW_IMPORT` | `T_AT_MAIN` | `T_KW_DEF` | `T_EOF` |
 | ------------------------------ | ------------- | ----------- | ---------- | ------- |
 | `<program>`                    | 1             |             |            |         |
@@ -261,6 +267,10 @@
 |                                | `T_PLUS_PLUS` | `T_GT` | `T_GTE` | `T_AND` | `T_OR` | `T_DOT` |
 | ------------------------------ | ------------- | ------ | ------- | ------- | ------ | ------- |
 | `<after statement id>`         | 47            | 47     | 47      | 47      | 47     | 47      |
+
+```{=latex}
+\endgroup
+```
 
 ## Precedence analysis
 
