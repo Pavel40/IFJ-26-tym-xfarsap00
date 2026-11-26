@@ -1,14 +1,14 @@
 # Syntax and semantic analysis
 
-The parser module is split into three parts: LL grammar based structure parser, precedential analysis based expression parser, and semantic analyzer.
+The analysis is split into three parts: LL grammar based structure parser, precedential analysis based expression parser, and semantic analyzer.
 
-The parser fetches tokens from the lexer, and builds a tree of symbol tables. It also creates an internal representation of the source code in the form of an abstract syntax tree. After the LL and expression parser finishes parsing the source code, the semantic analyzer goes over the AST and symbol table tree. After successful semantic analysis, the AST is passed to the code generator module.
+The parser fetches tokens from the lexer, and builds a tree of symbol tables. It also creates an internal representation of the source code in the form of an abstract syntax tree. After the LL and expression parser finishes parsing the source code, the semantic analyzer goes over the AST and symbol table tree. The semantic analyzer checks for semantic rule violations. After successful semantic analysis, the AST is passed to the code generator module.
 
 ## LL grammar
 
 The following rules are implemented in `parser.c` using the recursive descent approach. Each non-terminal has a corresponding boolean function implemented. Each function returns `false` on syntax error, `true` otherwise. Whenever needed, nodes of the AST are built. When entering a block, a node in the tree of symbol tables is created. Each node in the symbol tables tree represents a scope.
 
-The LL parser fetches tokens from the lexer. When it encounters the `<expression>` non-terminal in the rules, it passes the control over the parsing process to the expression parser. Tokens that were already read by the LL parser are pushed onto a stack of tokens which is passed to the expression parser. A boolean predicate callback function is also passed to the expression parser. The predicate tells the expression parser whether the current token is a valid expression ending token based on the current LL rule. When the expression parser successfully finishes parsing an expression, it returns an AST subtree along with a stack of already read tokens from the lexer, which are needed for the LL parser rules.
+The LL parser fetches tokens from the lexer. When it encounters the `<expression>` non-terminal in the rules, it passes the control over the parsing process to the expression parser. Tokens needed by the expression parser, that have already been read by the LL parser, are pushed onto a stack of tokens, which is passed to the expression parser. A boolean predicate callback function is also passed to the expression parser. The result of the predicate function tells the expression parser whether the current token is a valid expression ending token based on the current LL rule. When the expression parser successfully finishes parsing an expression, it returns an AST subtree along with a stack of already read tokens from the lexer, which are needed for the LL parser rules.
 
 1. `<program>` → `<import>` `<functions>` `T_EOF`
 2. `<functions>` → `<function>` `<after function>`
