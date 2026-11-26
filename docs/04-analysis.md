@@ -280,9 +280,57 @@ The LL parser fetches tokens from the lexer. When it encounters the `<expression
 \endgroup
 ```
 
+```{=latex}
+\newpage
+```
+
 ## Precedence analysis
 
-TODO ?
+
+```{=latex}
+\begin{table}[htbp]
+\centering
+\small
+\newlength{\pacell}\setlength{\pacell}{20pt}
+\newcommand{\pc}[1]{\parbox[c][\pacell][c]{\pacell}{\centering #1}}
+\newcommand{\pb}[1]{{\boldmath\bfseries #1}}
+\newcommand{\ph}[1]{#1}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0}
+\makebox[\textwidth][c]{%
+\begin{tabular}{|c||c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\pc{} & \pc{\ph{$+$}} & \pc{\ph{$-$}} & \pc{\ph{$*$}} & \pc{\ph{$/$}} & \pc{\ph{$<$}} & \pc{\ph{$<=$}} & \pc{\ph{$>$}} & \pc{\ph{$>=$}} & \pc{\ph{$==$}} & \pc{\ph{!$=$}} & \pc{\ph{U$-$}} & \pc{\ph{$($}} & \pc{\ph{$)$}} & \pc{\ph{id}} & \pc{\ph{!}} & \pc{\ph{\&\&}} & \pc{\ph{$\vert\vert$}} & \pc{\ph{.}} & \pc{\ph{$+$\kern0pt$+$}} & \pc{\ph{to}} & \pc{\ph{\footnotesize until}} & \pc{\ph{by}} & \pc{\ph{\$}} \\
+\hline\hline
+\pc{\ph{$+$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$-$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$*$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$/$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$<$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$<=$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$>$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$>=$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$==$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{!$=$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{U$-$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$($}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$=$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} \\ \hline
+\pc{\ph{$)$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{id}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{!}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{\&\&}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$\vert\vert$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{.}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{$+$\kern0pt$+$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{$<$} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{to}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{\pb{$>$}} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{\footnotesize until}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{by}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{\pb{$>$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{} & \pc{} & \pc{\pb{$>$}} \\ \hline
+\pc{\ph{\$}} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{$<$} & \pc{} \\ \hline
+\end{tabular}}
+\caption{Precedence table}
+\end{table}
+```
+
+The precedence table is constructed based on the default operators from the IFJ26 language, as defined in the IFJ26 language specification. Their priority and asociativity decides where the handle start marks (<), and the handle end marks(>) were placed. The table was then filled using rules for identificators (id), brackets, and the ending symbol($). The implementation of the expression parser is constructed based on this table and the use of reduction rules for nonterminals. These rules enable the simplification of whole expressions down to one nonterminal item. The analyser is successful when only one nonterminal is present on its stack and when the token received is the ending token confirmed by an LL parser callback function. The ending token is then pushed back into the shared token stack, and the LL parser continues the parsing process. During the whole process of analysing, the expression parser works with a token stack, which is passed by the LL parser, and its own stack, where it stores its terminals and nonterminals. During analysing, an abstract syntax tree is being created, resulting in the final nonterminal having an entire subtree, which is then passed along to the LL parser. If the expression parser comes across a statement block, control of the parsing process is passed back to the LL parser. In the case of the extensions, either operator entries were added to the table, or a custom set of rules, conditions, or bool variables were implemented in the algorithm to enable their functionalities.
 
 ## Semantic analysis
 
