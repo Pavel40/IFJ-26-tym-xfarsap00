@@ -5,7 +5,7 @@
 - `error.{h, c}` - error handling
 - `expr_parser.{h, c}` - TODO ?
 - `hashtable.{h, c}` - hashtable ADT
-- `lexer.{h, c}` - lexical analysator
+- `lexer.{h, c}` - lexical analyzer
 - `main.c` - entry point of the compiler
 - `parser.{h, c}` - TODO ?
 - `semantic.{h, c}` - semantic analysis

@@ -1,6 +1,14 @@
 # Syntax and semantic analysis
 
+The parser module is split into three parts: LL grammar based structure parser, precedential analysis based expression parser, and semantic analyzer.
+
+The parser fetches tokens from the lexer, and builds a tree of symbol tables. It also creates an internal representation of the source code in the form of an abstract syntax tree. After the LL and expression parser finishes parsing the source code, the semantic analyzer goes over the AST and symbol table tree. After successful semantic analysis, the AST is passed to the code generator module.
+
 ## LL grammar
+
+The following rules are implemented in `parser.c` using the recursive descent approach. Each non-terminal has a corresponding boolean function implemented. Each function returns `false` on syntax error, `true` otherwise. Whenever needed, nodes of the AST are built. When entering a block, a node in the tree of symbol tables is created. Each node in the symbol tables tree represents a scope.
+
+The LL parser fetches tokens from the lexer. When it encounters the `<expression>` non-terminal in the rules, it passes the control over the parsing process to the expression parser. Tokens that were already read by the LL parser are pushed onto a stack of tokens which is passed to the expression parser. A boolean predicate callback function is also passed to the expression parser. The predicate tells the expression parser whether the current token is a valid expression ending token based on the current LL rule. When the expression parser successfully finishes parsing an expression, it returns an AST subtree along with a stack of already read tokens from the lexer, which are needed for the LL parser rules.
 
 1. `<program>` → `<import>` `<functions>` `T_EOF`
 2. `<functions>` → `<function>` `<after function>`
@@ -51,18 +59,18 @@
 45. `<statement>` → `<expression>`\
     When the current token is one of `T_INT_LIT`, `T_DOUBLE_LIT`, `T_STRING_LIT`, `T_LPAREN`, `T_KW_TRUE`, `T_KW_FALSE`, `T_KW_LIST`, or `T_INTERP_STRING`. If `is_at_line_start == false`, `T_PLUS`, `T_MINUS`, and `T_NOT` are also allowed.
 46. `<statement>` → `T_ID` `<after statement id>`
-47. `<after statement id>` → [expression parser]\
+47. `<after statement id>` → `<expression>`\
     When the current token is one of `T_PLUS`, `T_MINUS`, `T_MUL`, `T_DIV`, `T_EQ`, `T_NEQ`, `T_LT`, `T_LTE`, `T_GT`, `T_GTE`, `T_AND`, `T_OR`, `T_DOT`, or `T_PLUS_PLUS`. Pass expression parser the leading `T_ID`.
 48. `<after statement id>` → `<fn call>`\
     When the current token is `T_LPAREN`, pass the leading `T_ID` and the opening parenthesis to the expression parser. This may also be indexing, the expression parser can recognize that.
 49. `<after statement id>` → `<assign existing>`\
     Pass only the expression after `T_ASSIGN` to the expression parser.
-50. `<after statement id>` → ε [expression parser]\
+50. `<after statement id>` → ε `<expression>`\
     When the current token is `T_EOL`, `T_SEMICOLON`, or `T_KW_ELSE`, pass the previously read `T_ID` to the expression parser.
 51. `<after statement line>` → ε\
     When the current token is `T_DEDENT`.
 52. `<after statement line>` → `<statements>`
-53. `<fn call>` → [expression parser]\
+53. `<fn call>` → `<expression>`\
     Pass the previously read `T_ID` and the opening `T_LPAREN` to the expression parser.
 54. `<statement>` → `T_KW_VAR` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`
 55. `<statement>` → `T_KW_VAL` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`
@@ -277,3 +285,5 @@
 TODO ?
 
 ## Semantic analysis
+
+After the LL parser and expression parser finish fetching tokens from the lexer, the AST root is passed to the semantic analyzer. The semantic analyzer recursively travels the AST, checking for semantic rule violations, and inferring types when explicit type declarations are not used. When the semantic analysis finishes successfully, the now complete AST is passed to the code generator.
