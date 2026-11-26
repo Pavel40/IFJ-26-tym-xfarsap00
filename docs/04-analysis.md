@@ -102,6 +102,8 @@ The LL parser fetches tokens from the lexer. When it encounters the `<expression
 
 ## LL table
 
+The same conditions mentioned in the rules above apply in the LL table.
+
 ```{=latex}
 \begingroup
 \setlength{\LTpre}{4pt}
@@ -334,4 +336,4 @@ The precedence table is constructed based on the default operators from the IFJ2
 
 ## Semantic analysis
 
-After the LL parser and expression parser finish fetching tokens from the lexer, the AST root is passed to the semantic analyzer. The semantic analyzer recursively travels the AST, checking for semantic rule violations, and inferring types when explicit type declarations are not used. When the semantic analysis finishes successfully, the now complete AST is passed to the code generator.
+Declaration semantic checks are done during parsing. After the LL parser and expression parser finish fetching tokens from the lexer, the AST root is passed to the semantic analyzer. The semantic analyzer recursively travels the AST, checking for semantic rule violations, and inferring types when explicit type declarations are not used. When the semantic analysis finishes successfully, the now complete AST is passed to the code generator.
