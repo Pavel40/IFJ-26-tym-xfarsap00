@@ -2,94 +2,94 @@
 
 ## LL grammar
 
-1. `<program>` → `<import>` `<functions>` `T_EOF`  
-2. `<functions>` → `<function>` `<after function>`  
-3. `<function>` → `<main>`  
-4. `<function>` → `T_KW_DEF` `T_ID` `T_LPAREN` `<fn params>` `T_RPAREN` `<optional data type>` `T_ASSIGN` `<after function definition>`  
-5. `<after function definition>` → `T_EOL` `<block>`  
-6. `<after function definition>` → `<expression>` `T_EOL`  
-7. `<after function>` → ε  
-8. `<after function>` → `<functions>`  
-9. `<import>` → `T_KW_IMPORT` `T_ID="ifj26"` `T_DOT` `T_MUL` `T_EOL`  
-10. `<main>` → `T_AT_MAIN` `<optional eol>` `T_KW_DEF` `T_ID` `T_LPAREN` `<fn params>` `T_RPAREN` `<optional data type>` `T_ASSIGN` `<after function definition>`  
-11. `<optional eol>` → ε  
-12. `<optional eol>` → `T_EOL`  
+1. `<program>` → `<import>` `<functions>` `T_EOF`
+2. `<functions>` → `<function>` `<after function>`
+3. `<function>` → `<main>`
+4. `<function>` → `T_KW_DEF` `T_ID` `T_LPAREN` `<fn params>` `T_RPAREN` `<optional data type>` `T_ASSIGN` `<after function definition>`
+5. `<after function definition>` → `T_EOL` `<block>`
+6. `<after function definition>` → `<expression>` `T_EOL`
+7. `<after function>` → ε
+8. `<after function>` → `<functions>`
+9. `<import>` → `T_KW_IMPORT` `T_ID="ifj26"` `T_DOT` `T_MUL` `T_EOL`
+10. `<main>` → `T_AT_MAIN` `<optional eol>` `T_KW_DEF` `T_ID` `T_LPAREN` `<fn params>` `T_RPAREN` `<optional data type>` `T_ASSIGN` `<after function definition>`
+11. `<optional eol>` → ε
+12. `<optional eol>` → `T_EOL`
 
 <!-- Numbers missing because I did changes to the grammar and did not want to renumber all the rules here and in the code. -->
 
-15. `<optional data type>` → ε  
-16. `<optional data type>` → `T_COLON` `<data type>`  
-17. `<fn params>` → ε  
-18. `<fn params>` → `<fn param>`  
-19. `<fn param>` → `T_ID` `T_COLON` `<data type>` `<fn param separator>`  
-20. `<fn param separator>` → ε  
-21. `<fn param separator>` → `T_COMMA` `<after comma fn param>`  
-22. `<after comma fn param>` → `<fn param>`  
-23. `<after comma fn param>` → ε  
-    When the current token is `T_RPAREN` and `newline_before == true`.  
-24. `<data type>` → `T_KW_INT`  
-25. `<data type>` → `T_KW_DOUBLE`  
-26. `<data type>` → `T_KW_STRING`  
-27. `<data type>` → `T_KW_UNIT`  
-28. `<data type>` → `T_KW_BOOLEAN`  
-29. `<data type>` → `T_KW_LIST` `T_LBRACKET` `<data type>` `T_RBRACKET`  
-30. `<block>` → `T_INDENT` `<statements>` `T_DEDENT`  
-31. `<statements>` → `<line in block>` `<after statement line>`  
-32. `<statements>` → `<control statement line>` `<after statement line>`  
-33. `<statement line>` → `<statement>` `<after statement semicolon>`  
-34. `<after statement semicolon>` → ε  
-35. `<after statement semicolon>` → `T_SEMICOLON` `<statement line>`  
-36. `<statement or control line>` → `<line in block>`  
-37. `<statement or control line>` → `<control statement line>`  
-38. `<control statement line>` → `<control statement>`  
-39. `<line in block>` → `<statement>` `<after statement in block>`  
-40. `<after statement in block>` → `T_EOL`  
-41. `<after statement in block>` → `T_SEMICOLON` `<statement or control line>`  
-42. `<statement>` → `T_KW_RETURN` `<return expression>`  
-43. `<return expression>` → ε  
-44. `<return expression>` → `<expression>`  
-45. `<statement>` → `<expression>`  
+15. `<optional data type>` → ε
+16. `<optional data type>` → `T_COLON` `<data type>`
+17. `<fn params>` → ε
+18. `<fn params>` → `<fn param>`
+19. `<fn param>` → `T_ID` `T_COLON` `<data type>` `<fn param separator>`
+20. `<fn param separator>` → ε
+21. `<fn param separator>` → `T_COMMA` `<after comma fn param>`
+22. `<after comma fn param>` → `<fn param>`
+23. `<after comma fn param>` → ε\
+    When the current token is `T_RPAREN` and `newline_before == true`.
+24. `<data type>` → `T_KW_INT`
+25. `<data type>` → `T_KW_DOUBLE`
+26. `<data type>` → `T_KW_STRING`
+27. `<data type>` → `T_KW_UNIT`
+28. `<data type>` → `T_KW_BOOLEAN`
+29. `<data type>` → `T_KW_LIST` `T_LBRACKET` `<data type>` `T_RBRACKET`
+30. `<block>` → `T_INDENT` `<statements>` `T_DEDENT`
+31. `<statements>` → `<line in block>` `<after statement line>`
+32. `<statements>` → `<control statement line>` `<after statement line>`
+33. `<statement line>` → `<statement>` `<after statement semicolon>`
+34. `<after statement semicolon>` → ε
+35. `<after statement semicolon>` → `T_SEMICOLON` `<statement line>`
+36. `<statement or control line>` → `<line in block>`
+37. `<statement or control line>` → `<control statement line>`
+38. `<control statement line>` → `<control statement>`
+39. `<line in block>` → `<statement>` `<after statement in block>`
+40. `<after statement in block>` → `T_EOL`
+41. `<after statement in block>` → `T_SEMICOLON` `<statement or control line>`
+42. `<statement>` → `T_KW_RETURN` `<return expression>`
+43. `<return expression>` → ε
+44. `<return expression>` → `<expression>`
+45. `<statement>` → `<expression>`\
     When the current token is one of `T_INT_LIT`, `T_DOUBLE_LIT`, `T_STRING_LIT`, `T_LPAREN`, `T_KW_TRUE`, `T_KW_FALSE`, `T_KW_LIST`, or `T_INTERP_STRING`. If `is_at_line_start == false`, `T_PLUS`, `T_MINUS`, and `T_NOT` are also allowed.
-46. `<statement>` → `T_ID` `<after statement id>`  
-47. `<after statement id>` → [expression parser]  
+46. `<statement>` → `T_ID` `<after statement id>`
+47. `<after statement id>` → [expression parser]\
     When the current token is one of `T_PLUS`, `T_MINUS`, `T_MUL`, `T_DIV`, `T_EQ`, `T_NEQ`, `T_LT`, `T_LTE`, `T_GT`, `T_GTE`, `T_AND`, `T_OR`, `T_DOT`, or `T_PLUS_PLUS`. Pass expression parser the leading `T_ID`.
-48. `<after statement id>` → `<fn call>`  
+48. `<after statement id>` → `<fn call>`\
     When the current token is `T_LPAREN`, pass the leading `T_ID` and the opening parenthesis to the expression parser. This may also be indexing, the expression parser can recognize that.
-49. `<after statement id>` → `<assign existing>`  
+49. `<after statement id>` → `<assign existing>`\
     Pass only the expression after `T_ASSIGN` to the expression parser.
-50. `<after statement id>` → ε [expression parser]
+50. `<after statement id>` → ε [expression parser]\
     When the current token is `T_EOL`, `T_SEMICOLON`, or `T_KW_ELSE`, pass the previously read `T_ID` to the expression parser.
-51. `<after statement line>` → ε  
+51. `<after statement line>` → ε\
     When the current token is `T_DEDENT`.
-52. `<after statement line>` → `<statements>`  
-53. `<fn call>` → [expression parser]  
+52. `<after statement line>` → `<statements>`
+53. `<fn call>` → [expression parser]\
     Pass the previously read `T_ID` and the opening `T_LPAREN` to the expression parser.
-54. `<statement>` → `T_KW_VAR` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`  
-55. `<statement>` → `T_KW_VAL` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`  
-56. `<assign existing>` → `T_ASSIGN` `<expression>`  
-57. `<control statement>` → `T_KW_WHILE` `<expression>` `T_KW_DO` `T_EOL` `<block>`  
-58. `<control statement>` → `T_KW_IF` `<expression>` `T_KW_THEN` `<if then>` `<else>`  
-59. `<if then>` → `T_EOL` `<block>`  
-60. `<if then>` → `<statement line>` `<after if inline>`  
-61. `<after if inline>` → ε  
-    When the current token is `T_KW_ELSE`.  
-62. `<after if inline>` → `T_EOL`  
-63. `<else>` → ε  
-64. `<else>` → `T_KW_ELSE` `<after else>`  
-65. `<after else>` → `T_EOL` `<block>`  
-66. `<after else>` → `<statement line>` `T_EOL`  
-67. `<after else>` → `T_KW_IF` `<expression>` `T_KW_THEN` `<if then>` `<else>`  
-68. `<control statement>` → `T_KW_FOR` `<for header>`  
-69. `<for header>` → `T_ID` `T_LEFT_ARROW` `<expression>` `<for limit>` `T_KW_DO` `<after for do>`  
-70. `<for header>` → `T_EOL` `T_INDENT` `T_ID` `T_LEFT_ARROW` `<expression>` `<for limit>` `T_EOL` `<for guard>` `T_DEDENT` `T_KW_DO` `<after for do>`  
-71. `<for limit>` → `T_ID="to"` `<expression>` `<for step>`  
-72. `<for limit>` → `T_ID="until"` `<expression>`  
-73. `<for limit>` → ε  
-74. `<for step>` → ε  
-75. `<for step>` → `T_ID="by"` `<expression>`  
-76. `<after for do>` → `T_EOL` `<block>`  
-77. `<after for do>` → `<line in block>`  
-78. `<for guard>` → ε  
+54. `<statement>` → `T_KW_VAR` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`
+55. `<statement>` → `T_KW_VAL` `T_ID` `<optional data type>` `T_ASSIGN` `<expression>`
+56. `<assign existing>` → `T_ASSIGN` `<expression>`
+57. `<control statement>` → `T_KW_WHILE` `<expression>` `T_KW_DO` `T_EOL` `<block>`
+58. `<control statement>` → `T_KW_IF` `<expression>` `T_KW_THEN` `<if then>` `<else>`
+59. `<if then>` → `T_EOL` `<block>`
+60. `<if then>` → `<statement line>` `<after if inline>`
+61. `<after if inline>` → ε\
+    When the current token is `T_KW_ELSE`.
+62. `<after if inline>` → `T_EOL`
+63. `<else>` → ε
+64. `<else>` → `T_KW_ELSE` `<after else>`
+65. `<after else>` → `T_EOL` `<block>`
+66. `<after else>` → `<statement line>` `T_EOL`
+67. `<after else>` → `T_KW_IF` `<expression>` `T_KW_THEN` `<if then>` `<else>`
+68. `<control statement>` → `T_KW_FOR` `<for header>`
+69. `<for header>` → `T_ID` `T_LEFT_ARROW` `<expression>` `<for limit>` `T_KW_DO` `<after for do>`
+70. `<for header>` → `T_EOL` `T_INDENT` `T_ID` `T_LEFT_ARROW` `<expression>` `<for limit>` `T_EOL` `<for guard>` `T_DEDENT` `T_KW_DO` `<after for do>`
+71. `<for limit>` → `T_ID="to"` `<expression>` `<for step>`
+72. `<for limit>` → `T_ID="until"` `<expression>`
+73. `<for limit>` → ε
+74. `<for step>` → ε
+75. `<for step>` → `T_ID="by"` `<expression>`
+76. `<after for do>` → `T_EOL` `<block>`
+77. `<after for do>` → `<line in block>`
+78. `<for guard>` → ε
 79. `<for guard>` → `T_KW_IF` `<expression>` `T_EOL` `<for guard>`
 
 ## LL table
