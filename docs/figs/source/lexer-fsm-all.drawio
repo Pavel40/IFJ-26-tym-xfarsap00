@@ -1,0 +1,1614 @@
+<mxfile host="app.diagrams.net" pages="7">
+  <diagram name="1 Overview — start state S" id="0P9B8fKBtRF6FJBclc3l">
+    <mxGraphModel dx="884" dy="610" grid="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="629.9" pageHeight="905.5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Overview and Start state&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="34" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34" y="58.38" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="ellipse;fillColor=none;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="39.37000000000001" y="526.36" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;S&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="78.11000000000003" y="510.36" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;EOL&lt;/span&gt;&lt;br&gt;&lt;font&gt;T_EOL&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="531.02" y="265.75" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;EOF&lt;/span&gt;&lt;br&gt;&lt;font&gt;T_EOF&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="531.02" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;pg. 2&lt;/span&gt;&lt;br&gt;Identifiers&lt;br&gt;and keywords" vertex="1">
+          <mxGeometry height="57" width="117" x="478.02000000000004" y="424" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;pg. 3&lt;/span&gt;&lt;br&gt;Int and Double&lt;br&gt;literals" vertex="1">
+          <mxGeometry height="57" width="117" x="478.02" y="501.86" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;pg. 4&lt;/span&gt;&lt;br&gt;String literals&lt;br&gt;&quot;…&quot; and &quot;&quot;&quot;…&quot;&quot;&quot;" vertex="1">
+          <mxGeometry height="57" width="117" x="478.02" y="590.55" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;pg. 5&lt;/span&gt;&lt;br&gt;Slash and comments&lt;br&gt;/  //  /* */" vertex="1">
+          <mxGeometry height="57" width="132.9" x="462.12" y="669" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;pg. 6&lt;/span&gt;&lt;br&gt;Operators&lt;br&gt;and punctuation" vertex="1">
+          <mxGeometry height="57" width="117" x="478.02" y="748" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=none;fontStyle=0;startSize=9.8425;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;startSize=9.8425;" target="c6" value="\n">
+          <mxGeometry relative="1" x="-0.2637" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="98.42" y="297.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c17" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;exitX=1;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="c7" value="EOF">
+          <mxGeometry relative="1" x="-0.3417" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="157.48" y="374.01" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c18" value="other&#xa;(e.g. { } # $)">
+          <mxGeometry relative="1" x="-0.0699" y="23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="98.42" y="840.27" />
+            </Array>
+            <mxPoint x="49.21" y="679.13" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;exitX=1;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="c9" value="[a-zA-Z_]">
+          <mxGeometry relative="1" x="-0.2805" y="-11" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="196.85" y="451.31" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;labelBorderColor=none;startSize=9.8425;" target="c10" value="[0-9]">
+          <mxGeometry relative="1" x="-0.0056" y="-11" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;fontStyle=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c11" value="&quot;">
+          <mxGeometry relative="1" x="-0.375" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="196.85" y="620.08" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c12" value="/">
+          <mxGeometry relative="1" x="-0.3769" y="15" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="157.48" y="697.79" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;fontStyle=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c13" value="+ - * = ! &lt; &gt; &amp; |&#xa;( ) [ ] , ; : . @">
+          <mxGeometry relative="1" x="0.0278" y="29" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="157.48" y="777.56" />
+            </Array>
+            <mxPoint x="108.27" y="551.18" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;strokeWidth=1.9685;fontStyle=1;labelBackgroundColor=none;" value="&lt;span&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;LEGEND&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="29.52" width="200" x="34.00000000000001" y="68.99999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="1" style="ellipse;aspect=fixed;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36" width="36" x="101" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="1" style="ellipse;aspect=fixed;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;" value="&lt;b&gt;?&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36" width="36" x="237.95" y="109" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="1" style="ellipse;shape=doubleEllipse;aspect=fixed;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;" value="&lt;b&gt;F&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="399.95" y="107" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="32" width="54" x="184" y="160.00000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;" value="&lt;b&gt;pg. N&lt;/b&gt;" vertex="1">
+          <mxGeometry height="32" width="62" x="141" y="212.69" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;whiteSpace=wrap;strokeWidth=1.9685;labelBackgroundColor=default;" value="Non-final state" vertex="1">
+          <mxGeometry height="44" width="117" x="282.95" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;whiteSpace=wrap;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Lexical error (error code 1)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="44" width="200" x="246" y="154.00000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;whiteSpace=wrap;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Connector (a link to another diagram)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="44" width="279.27" x="209.06" y="206.69" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c18" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=none;fontStyle=0" value="&lt;span&gt;ERR&lt;/span&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="516.52" y="826.9999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="gho3jsRmOuUeOsPS61R_-5" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;whiteSpace=wrap;strokeWidth=1.9685;labelBackgroundColor=default;" value="Start state" vertex="1">
+          <mxGeometry height="44" width="82.96" x="146" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="gho3jsRmOuUeOsPS61R_-6" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;whiteSpace=wrap;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Final state&lt;/font&gt;" vertex="1">
+          <mxGeometry height="40" width="82.96" x="445.49" y="107" as="geometry" />
+        </mxCell>
+        <mxCell id="gho3jsRmOuUeOsPS61R_-12" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;fontStyle=0;entryX=0;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c5" value="&#39; &#39;, \t, \r">
+          <mxGeometry height="50" relative="1" width="50" x="-0.2223" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="83.97" y="472.44" />
+              <mxPoint x="39.37" y="472.44" />
+              <mxPoint x="39.37" y="511.81" />
+            </Array>
+            <mxPoint x="78.74" y="492.13" as="sourcePoint" />
+            <mxPoint x="306" y="610" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="2 Identifiers and keywords" id="2F8iFSVgsZ_SD1hGOkca">
+    <mxGraphModel dx="803" dy="554" grid="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="629.9" pageHeight="472.4" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4" parent="1" style="ellipse;fontSize=12;strokeWidth=1.9685;" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="310.99999999999994" y="98.43000000000004" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="294.60999999999996" y="157.48000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;" value="&lt;b&gt;UNDERSCORE&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;T_UNDERSCORE&lt;/font&gt;" vertex="1">
+          <mxGeometry height="117.48" width="117" x="34" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;" value="&lt;b&gt;ID&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;T_ID / T_KW_*&lt;/font&gt;" vertex="1">
+          <mxGeometry height="117.48" width="117" x="34" y="314.96" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;startSize=9.8425;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;startSize=9.8425;" target="c6" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.1552" y="10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;startSize=9.8425;" target="c7" value="[a-zA-Z] except s">
+          <mxGeometry relative="1" x="-0.9508" y="43" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c13" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;startSize=9.8425;" target="c7" value="[a-zA-Z0-9_]">
+          <mxGeometry relative="1" y="40" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n_ids" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;" value="&lt;b&gt;ID_S&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;T_ID&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="497.29999999999995" y="147.48000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="n_open" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;" value="&lt;b&gt;OPEN&lt;/b&gt;&lt;br&gt;on pg. 4, then pg. 7" vertex="1">
+          <mxGeometry height="42" width="124.9" x="464.85" y="352.70000000000005" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="n_ids" value="s">
+          <mxGeometry relative="1" x="-0.0625" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ids_id" edge="1" parent="1" source="n_ids" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="c7" value="[a-zA-Z0-9_]">
+          <mxGeometry relative="1" x="-0.067" y="23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ids_open" edge="1" parent="1" source="n_ids" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="n_open" value="&quot; / interpolated">
+          <mxGeometry relative="1" x="-0.0043" y="-50" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="RKFJZ-7zvzKBFOnBr7Vx-1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Identifiers and keywords&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="33.999999999999964" y="19.679999999999975" as="geometry" />
+        </mxCell>
+        <mxCell id="RKFJZ-7zvzKBFOnBr7Vx-2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="4" width="555.75" x="34" y="59.06" as="geometry" />
+        </mxCell>
+        <mxCell id="_Puct9NQRDAizfQA7Ajx-1" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c7" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.2662" as="geometry">
+            <Array as="points">
+              <mxPoint x="196.9" y="373.7" />
+              <mxPoint x="196.9" y="413.4" />
+              <mxPoint x="142.08121294744222" y="420.9010729791048" />
+            </Array>
+            <mxPoint x="256" y="247" as="sourcePoint" />
+            <mxPoint x="156.37" y="433.07" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_Puct9NQRDAizfQA7Ajx-2" connectable="0" parent="_Puct9NQRDAizfQA7Ajx-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;fontColor=#1a1a1a;labelBackgroundColor=#ffffff;" value="[a-Z, 0-9, _]" vertex="1">
+          <mxGeometry relative="1" x="-0.2" y="-3" as="geometry">
+            <mxPoint x="42" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="3 Integer and floating-point literals" id="Vz108Sh8nUoJ3hR61GGo">
+    <mxGraphModel dx="1190" dy="821" grid="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="629.9" pageHeight="905.5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4" parent="1" style="ellipse;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="311" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="295" y="137.79" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ZERO&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_INT_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="96.21" width="96" x="34" y="109.68" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;INT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_INT_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="96.21" width="96" x="442.91" y="109.68" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;INT_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SEP&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="466.99999999999994" y="354.33" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ZEROS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;0…&lt;/font&gt;" vertex="1">
+          <mxGeometry height="59" width="59" x="206.69000000000003" y="295.33" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ZEROS_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SEP&lt;/b&gt;" vertex="1">
+          <mxGeometry height="67" width="70" x="78.74" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;INT_DOT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;n.&lt;/font&gt;" vertex="1">
+          <mxGeometry height="46" width="78" x="226.39999999999998" y="196.85" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ZEROS_DOT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;0n.&lt;/font&gt;" vertex="1">
+          <mxGeometry height="87.83" width="85.93" x="274.44000000000005" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;INT_BACK&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_INT_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78.33" width="80.99" x="361.40000000000003" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;FRAC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_DOUBLE_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118.11" width="117" x="421.90999999999997" y="508.95" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;FRAC_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SEP&lt;/b&gt;" vertex="1">
+          <mxGeometry height="59" width="59" x="362.90999999999997" y="709" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;T_DOT&lt;/b&gt;&lt;br&gt;from pg. 6" vertex="1">
+          <mxGeometry height="42" width="80.99" x="503.01000000000005" y="422.83" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;EXP_E&lt;/b&gt;" vertex="1">
+          <mxGeometry height="59" width="59" x="319" y="538.81" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;EXP_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SIGN&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="34.00000000000001" y="587.3100000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;EXP_DIGITS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_DOUBLE_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118.11" width="117" x="178" y="688.9700000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;EXP_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SEP&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="34.00000000000001" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;SUFFIX&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_DOUBLE_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="114.82" width="117" x="467.00000000000006" y="748.79" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="c6" value="0">
+          <mxGeometry relative="1" x="0.0021" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="[1-9]">
+          <mxGeometry relative="1" x="-0.0945" y="20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="[0-9]">
+          <mxGeometry relative="1" x="-0.0184" y="-20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c10" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.0217" as="geometry">
+            <mxPoint x="17.2" y="0.2" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;" target="c11" value=".">
+          <mxGeometry relative="1" x="-0.0837" y="-8" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c17" value="e, E">
+          <mxGeometry relative="1" x="0.1822" y="13" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="48.02" y="531.49" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="[0-9]">
+          <mxGeometry relative="1" x="-0.3254" y="16" as="geometry">
+            <mxPoint x="-4" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c8" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.8623" y="24" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="531.49" y="226.38" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c11" value=".">
+          <mxGeometry relative="1" x="-0.2483" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c17" value="e, E">
+          <mxGeometry relative="1" x="0.2325" y="16" as="geometry">
+            <mxPoint x="16" y="-16" as="offset" />
+            <Array as="points">
+              <mxPoint x="456.93" y="472.44" />
+              <mxPoint x="348.5" y="472.44" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="[0-9]">
+          <mxGeometry relative="1" x="0.5886" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c8" value="&#39;_&#39;">
+          <mxGeometry relative="1" y="18" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c36" value="other">
+          <mxGeometry relative="1" x="0.1924" y="-17" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="564" y="334.65" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="[0-9]">
+          <mxGeometry relative="1" y="20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.0938" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c12" value=".">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="21.1" y="5.6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c17" value="e, E">
+          <mxGeometry relative="1" x="-0.8009" y="16" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="265.75" y="511.81" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c41" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c41" value="other">
+          <mxGeometry relative="1" x="0.2446" y="21" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="c9" value="[0-9]">
+          <mxGeometry relative="1" x="0.0507" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="113.74" y="324.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c43" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="0.3232" y="15" as="geometry">
+            <mxPoint x="11" y="-2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c44" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c41" value="other">
+          <mxGeometry relative="1" x="-0.5486" y="-20" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c45" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c13" value="other / unget 2&#xa;(&#39;.&#39; and the char)">
+          <mxGeometry relative="1" x="0.5328" y="41" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c46" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="[0-9]">
+          <mxGeometry relative="1" x="-0.9675" y="-19" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c47" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="[0-9]">
+          <mxGeometry relative="1" x="-0.7724" y="22" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c48" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c41" value="other">
+          <mxGeometry relative="1" x="-0.6781" y="22" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c49" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="[0-9]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14.8" y="3.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c50" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c15" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="0.1462" y="15" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c51" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c17" value="e, E">
+          <mxGeometry relative="1" x="-0.4012" y="11" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c52" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c21" value="d, D">
+          <mxGeometry relative="1" x="0.0254" y="23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c53" edge="1" parent="1" source="c15" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="c14" value="[0-9]">
+          <mxGeometry relative="1" x="-0.0039" y="18" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="393.7" y="655.43" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c54" edge="1" parent="1" source="c15" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c15" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.3226" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c55" edge="1" parent="1" source="c15" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c67" value="other">
+          <mxGeometry relative="1" x="0.2573" y="20" as="geometry">
+            <mxPoint x="20" y="-20" as="offset" />
+            <Array as="points">
+              <mxPoint x="393.7" y="833.5" />
+            </Array>
+            <mxPoint x="374.01" y="767.71" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c56" edge="1" parent="1" source="c16" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="[0-9]">
+          <mxGeometry relative="1" x="-0.2534" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="541.34" y="507.07" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c57" edge="1" parent="1" source="c17" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c18" value="+, -">
+          <mxGeometry relative="1" x="0.1041" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c58" edge="1" parent="1" source="c17" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c19" value="[0-9]">
+          <mxGeometry relative="1" x="-0.3145" y="26" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c59" edge="1" parent="1" source="c17" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="err_c59" value="other">
+          <mxGeometry relative="1" x="-0.1147" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c60" edge="1" parent="1" source="c18" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c19" value="[0-9]">
+          <mxGeometry relative="1" x="-0.1677" y="-16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c61" edge="1" parent="1" source="c18" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c59" value="other">
+          <mxGeometry relative="1" x="-0.073" y="-15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c62" edge="1" parent="1" source="c19" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c19" value="[0-9]">
+          <mxGeometry relative="1" y="23" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c63" edge="1" parent="1" source="c19" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c20" value="&#39;_&#39;">
+          <mxGeometry relative="1" x="-0.7712" y="18" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c64" edge="1" parent="1" source="c19" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c21" value="d, D">
+          <mxGeometry relative="1" x="-0.8971" y="-16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c65" edge="1" parent="1" source="c20" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c19" value="[0-9]">
+          <mxGeometry relative="1" x="0.2269" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="59.06" y="748.03" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c66" edge="1" parent="1" source="c20" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c20" value="&#39;_&#39;">
+          <mxGeometry relative="1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c67" edge="1" parent="1" source="c20" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c67" value="other">
+          <mxGeometry relative="1" x="0.0512" y="9" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="60" y="856.3" />
+              <mxPoint x="137.8" y="856.3" />
+              <mxPoint x="137.8" y="833.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="err_c36" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="544.0000000000001" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c41" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="177.17000000000002" y="481.95" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c59" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="177.17000000000002" y="627.0600000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c67" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="315" y="819.9999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="p9RT30vMTHXGzxmM2_y--1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Integer and floating points literals&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="34.00000000000001" y="19.68" as="geometry" />
+        </mxCell>
+        <mxCell id="p9RT30vMTHXGzxmM2_y--2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=none;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34" y="59.06" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="4 String literals" id="GSUreGENIc6Xh4euY809">
+    <mxGraphModel dx="824" dy="568" grid="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="629.9" pageHeight="826.8" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4" parent="1" style="ellipse;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="311" y="98.43" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="294.51" y="137.79" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;OPEN&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&quot;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="288.51" y="216.52999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;EMPTY&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_STRING_LIT &quot;&quot;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118.11" width="117" x="37.49999999999999" y="183.48" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;STR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="288.51" y="348.33" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ESCAPE&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;\&lt;/font&gt;" vertex="1">
+          <mxGeometry height="63" width="63" x="517.01" y="342.83" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;STR_END&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_STRING_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118.11" width="117" x="414.01" y="663.2" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ML_BODY&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&quot;&quot;&quot;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78.67" width="78" x="57" y="354.33" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ML_&lt;/b&gt;&lt;br&gt;&lt;b&gt;QUOTE&lt;/b&gt;" vertex="1">
+          <mxGeometry height="63" width="63" x="64.5" y="600.2" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ML_&lt;/b&gt;&lt;br&gt;&lt;b&gt;QUOTES&lt;/b&gt;" vertex="1">
+          <mxGeometry height="63" width="63" x="331.33000000000004" y="600.2" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ML_CLOSE&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_STRING_LIT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118.11" width="117" x="154.5" y="663.2" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c6" value="&quot;">
+          <mxGeometry relative="1" x="-0.5241" y="10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="&quot;">
+          <mxGeometry relative="1" x="-0.0671" y="-14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c8" value="other *">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="20.9" y="1.7" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c9" value="\">
+          <mxGeometry relative="1" x="0.0975" y="-14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="374.01" y="183.03" />
+              <mxPoint x="549" y="183.03" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c26" value="\n, EOF">
+          <mxGeometry relative="1" x="1" y="26" as="geometry">
+            <mxPoint x="9" y="8" as="offset" />
+            <mxPoint x="414.0074369743147" y="85.63027450936033" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;" target="c11" value="&quot;">
+          <mxGeometry relative="1" x="-0.493" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="\">
+          <mxGeometry relative="1" x="0.4074" y="-19" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="&quot;">
+          <mxGeometry relative="1" x="0.1363" y="-10" as="geometry">
+            <mxPoint x="10" y="-10" as="offset" />
+            <Array as="points">
+              <mxPoint x="314.96" y="501.97" />
+              <mxPoint x="472.51" y="501.97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c26" value="\n, EOF">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="23.4" y="8.9" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c8" value="\  &quot;  n  r  t&#xa;/ append decoded char">
+          <mxGeometry relative="1" x="-0.0046" y="-23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="549" y="456" />
+              <mxPoint x="364.17" y="456" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c9" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c26" value="other">
+          <mxGeometry relative="1" x="-0.083" y="-18" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;entryX=1;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c11" value="other&#xa;(incl. \n and \)">
+          <mxGeometry relative="1" y="35" as="geometry">
+            <mxPoint x="-15" y="-30" as="offset" />
+            <Array as="points">
+              <mxPoint x="123.8" y="324.8" />
+              <mxPoint x="177.2" y="324.8" />
+              <mxPoint x="177.2" y="364.6" />
+            </Array>
+            <mxPoint x="246.06" y="364.58" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=none;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startArrow=classic;startFill=1;startSize=9.8425;endFill=0;" target="c12" value="other /&#xa; append &quot;&#xa;+ char">
+          <mxGeometry relative="1" x="-0.0573" y="32" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c34" value="EOF">
+          <mxGeometry relative="1" x="-0.147" y="-17" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=none;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0;exitY=0;exitDx=0;exitDy=0;endFill=0;startArrow=classic;startFill=1;startSize=9.8425;" target="c11" value="&quot;">
+          <mxGeometry relative="1" x="0.0015" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="49.21" y="609.43" />
+              <mxPoint x="49.21" y="393.7" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c13" value="&quot;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="7" y="3.3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="err_c34" value="EOF">
+          <mxGeometry relative="1" x="-0.2328" y="19" as="geometry">
+            <mxPoint x="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="206.69" y="570.87" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="c11" value="other / append &quot;&quot; + char">
+          <mxGeometry relative="1" x="-0.8302" y="-49" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="265.75" y="531.5" />
+              <mxPoint x="265.75" y="393.7" />
+            </Array>
+            <mxPoint x="275.59" y="531.5" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="&quot;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="3.3" y="5.3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c34" value="EOF">
+          <mxGeometry relative="1" x="-0.2526" y="17" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="246.06" y="570.87" />
+              <mxPoint x="246.06" y="446.57" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="&quot; / append &quot;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34.7" y="1.9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n_ids" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ID_S&lt;/b&gt;&lt;br&gt;from pg. 2" vertex="1">
+          <mxGeometry height="42" width="103" x="414.01" y="221.54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ids_open" edge="1" parent="1" source="n_ids" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="c6" value="&quot;">
+          <mxGeometry relative="1" x="-0.0374" y="-16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="err_c26" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="423.22999999999996" y="301.59" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c34" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;fontColor=default;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="187.01" y="433.06999999999994" as="geometry" />
+        </mxCell>
+        <mxCell id="A1G-TwkTCkLm6r9oAKNv-1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1;fontColor=default;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;String literals&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="34" y="19.69" as="geometry" />
+        </mxCell>
+        <mxCell id="A1G-TwkTCkLm6r9oAKNv-2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=default;fontColor=default;fontSize=12;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34" y="59.06" as="geometry" />
+        </mxCell>
+        <mxCell id="2f_ghPOvOR3ChyRHfP6T-7" edge="1" parent="1" source="c8" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;startSize=9.8425;" target="c8" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.4044" as="geometry">
+            <Array as="points">
+              <mxPoint x="288.51" y="344.49" />
+              <mxPoint x="246.06" y="344.49" />
+              <mxPoint x="246.06" y="374.01" />
+            </Array>
+            <mxPoint x="275.59" y="364.17" as="sourcePoint" />
+            <mxPoint x="237" y="394" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="2f_ghPOvOR3ChyRHfP6T-8" connectable="0" parent="2f_ghPOvOR3ChyRHfP6T-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelPadding;labelBackgroundColor=default;fontSize=12;" value="other" vertex="1">
+          <mxGeometry relative="1" x="-0.3147" y="3" as="geometry">
+            <mxPoint x="-4" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="5 Slash and comments" id="lLhVODKyvqeaeuS_VWHx">
+    <mxGraphModel dx="1161" dy="801" grid="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="629.9" pageHeight="804" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4" parent="1" style="ellipse;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="311" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="295" y="133.8" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;SLASH&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_DIV&lt;/font&gt;" vertex="1">
+          <mxGeometry height="67" width="67" x="528.02" y="120.30000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;LINE_CMT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;//&lt;/font&gt;" vertex="1">
+          <mxGeometry height="46" width="85" x="41.71000000000001" y="590.55" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;EOL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_EOL&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="108.89999999999999" y="669.29" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;EOF&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_EOF&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="246.69" y="629.84" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;BLOCK_CMT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;/* …&lt;/font&gt;" vertex="1">
+          <mxGeometry height="46" width="93" x="79.9" y="338" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;BLOCK_&lt;/b&gt;&lt;br&gt;&lt;b&gt;STAR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="69.905372" width="70" x="435.73" y="446.39" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;BLOCK_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SLASH&lt;/b&gt;" vertex="1">
+          <mxGeometry height="68.968366" width="70" x="206.69000000000003" y="206.69000000000005" as="geometry" />
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-12" edge="1" parent="1" source="c13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="c9" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;AFTER_CMT&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;expect EOL&lt;/font&gt;" vertex="1">
+          <mxGeometry height="93.318711" width="95" x="393.70000000000005" y="615.18" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;AFTER_&lt;/b&gt;&lt;br&gt;&lt;b&gt;SLASH&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="70" x="49.21000000000001" y="479.8" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;S&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;back&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="444.73" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c6" value="/">
+          <mxGeometry relative="1" x="-0.3872" y="10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="/">
+          <mxGeometry relative="1" x="0.0741" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="561.02" y="748.03" />
+              <mxPoint x="84.21" y="748.03" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="*  / depth=1, nl=0">
+          <mxGeometry relative="1" x="-0.3418" y="28" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="344.49" y="246.06" />
+              <mxPoint x="344.49" y="361" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c8" value="\n">
+          <mxGeometry relative="1" x="0.2081" y="17" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="EOF">
+          <mxGeometry relative="1" x="0.4124" y="12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="196.85" y="661.84" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="c11" value="*">
+          <mxGeometry relative="1" x="0.1036" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="172.9" y="393.7" />
+              <mxPoint x="314.96" y="393.7" />
+              <mxPoint x="314.96" y="456.97" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c12" value="/">
+          <mxGeometry relative="1" x="0.4355" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="167.32" y="275.59" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="err_c27" value="EOF">
+          <mxGeometry relative="1" x="0.4203" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="c10" value="other&#xa;\n / nl=1&#xa;/ [depth&gt;1] / depth--">
+          <mxGeometry relative="1" x="0.2521" y="-30" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="275.59" y="482.28" />
+              <mxPoint x="275.59" y="462.6" />
+              <mxPoint x="159.1" y="462.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c13" value="/ [depth=1 ∧ nl=1]">
+          <mxGeometry relative="1" x="-0.1139" y="-55" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="c15" value="/ [depth=1 ∧ nl=0]&#xa;(= one whitespace)">
+          <mxGeometry relative="1" x="0.3355" y="57" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c32" value="EOF">
+          <mxGeometry relative="1" x="-0.2027" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="* / depth++&#xa;other&#xa;\n / nl=1">
+          <mxGeometry relative="1" x="-0.5431" y="47" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="196.85" y="324.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c27" value="EOF">
+          <mxGeometry relative="1" x="0.0464" y="-23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="157.48" y="148.91" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startSize=9.8425;" target="c8" value="\n">
+          <mxGeometry relative="1" x="0.554" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="442.91" y="728.34" />
+              <mxPoint x="206.69" y="728.34" />
+              <mxPoint x="206.69" y="701.29" />
+            </Array>
+            <mxPoint x="314.96" y="551.18" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="EOF">
+          <mxGeometry relative="1" x="-0.2886" y="7" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="/">
+          <mxGeometry relative="1" x="0.0003" y="12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=1;entryDx=0;entryDy=0;exitX=0;exitY=0;exitDx=0;exitDy=0;startSize=9.8425;" target="err_c32" value="other">
+          <mxGeometry relative="1" x="-0.5905" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="393.699332807397" y="636.5471978682356" as="sourcePoint" />
+            <mxPoint x="266.82" y="538.13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c41" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="c7" value="/">
+          <mxGeometry relative="1" x="-0.0756" y="14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="59.05" y="561.03" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c32" value="other">
+          <mxGeometry relative="1" x="-0.0142" y="11" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="620.08" y="539.3" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_after_block" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="c10" value="* / depth=1,&#xa;nl=1">
+          <mxGeometry relative="1" x="0.1565" y="39" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="127.95" y="482.28" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="err_c27" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="106.39999999999998" y="140.30000000000004" as="geometry" />
+        </mxCell>
+        <mxCell id="err_c32" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="196.85" y="489.3" as="geometry" />
+        </mxCell>
+        <mxCell id="tsmme8f9AGX9H1-7QwYb-1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1;fontColor=default;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Slash and comments&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="33.999999999999964" y="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tsmme8f9AGX9H1-7QwYb-2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=default;fontSize=12;fontColor=default;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34" y="60.37" as="geometry" />
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-2" edge="1" parent="1" source="c7" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c7" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.4219" as="geometry">
+            <Array as="points">
+              <mxPoint x="167.32" y="587.35" />
+              <mxPoint x="167.32" y="561.02" />
+              <mxPoint x="114.08" y="561.02" />
+            </Array>
+            <mxPoint x="276" y="522" as="sourcePoint" />
+            <mxPoint x="114.08" y="574.9" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-3" connectable="0" parent="vaHzKEP_tbviEI2E8CLy-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;" value="other" vertex="1">
+          <mxGeometry relative="1" x="-0.1629" as="geometry">
+            <mxPoint x="16" y="-1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-5" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c12" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.2355" as="geometry">
+            <Array as="points">
+              <mxPoint x="266.6" y="177.2" />
+              <mxPoint x="241.7" y="177.2" />
+            </Array>
+            <mxPoint x="276" y="335" as="sourcePoint" />
+            <mxPoint x="177.16" y="118.11" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-6" connectable="0" parent="vaHzKEP_tbviEI2E8CLy-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;" value="/" vertex="1">
+          <mxGeometry relative="1" x="0.1256" y="-4" as="geometry">
+            <mxPoint x="24" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-7" edge="1" parent="1" source="c11" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c11" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.2325" as="geometry">
+            <Array as="points">
+              <mxPoint x="495.8" y="433.1" />
+              <mxPoint x="541.3" y="433.1" />
+              <mxPoint x="541.3" y="482.3" />
+            </Array>
+            <mxPoint x="518.23" y="403.54" as="sourcePoint" />
+            <mxPoint x="326" y="423" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-9" connectable="0" parent="vaHzKEP_tbviEI2E8CLy-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;" value="*" vertex="1">
+          <mxGeometry relative="1" x="-0.3772" y="-4" as="geometry">
+            <mxPoint x="-4" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-10" edge="1" parent="1" source="c13" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;startSize=9.8425;" target="c13" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.4069" as="geometry">
+            <Array as="points">
+              <mxPoint x="531.49" y="639.76" />
+              <mxPoint x="531.49" y="679.13" />
+            </Array>
+            <mxPoint x="501.97" y="649.61" as="sourcePoint" />
+            <mxPoint x="326" y="423" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-11" connectable="0" parent="vaHzKEP_tbviEI2E8CLy-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;" value="&#39; &#39;, \t, \r" vertex="1">
+          <mxGeometry relative="1" x="0.1076" as="geometry">
+            <mxPoint x="-10" y="-36" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-13" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c10" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.5168" as="geometry">
+            <Array as="points">
+              <mxPoint x="49.2" y="361" />
+              <mxPoint x="49.2" y="315" />
+              <mxPoint x="93.7" y="315" />
+            </Array>
+            <mxPoint x="68.9" y="354.33" as="sourcePoint" />
+            <mxPoint x="326" y="364" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="vaHzKEP_tbviEI2E8CLy-14" connectable="0" parent="vaHzKEP_tbviEI2E8CLy-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;" value="other&lt;div&gt;\n / nl=1&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0806" y="-2" as="geometry">
+            <mxPoint x="14" y="-22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="6 Operators and punctuation" id="MQcPzPrMJL6SA2IeUfIO">
+    <mxGraphModel grid="1" page="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="629.9" pageHeight="905.5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4" parent="1" style="ellipse;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="" vertex="1">
+          <mxGeometry height="8" width="8" x="196.85" y="120.07999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;S&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="180.85" y="409.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;+&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_PLUS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="71" width="71" x="295.28" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;++&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_PLUS_PLUS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="118.43" x="476.59" y="107.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;-&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_MINUS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82.18" width="82" x="34" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;*&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_MUL&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="43.00000000000001" y="187.01" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;=&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_ASSIGN&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="89" x="309.87" y="175.99999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;==&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_EQ&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="533.02" y="173" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;!&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_NOT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="346.49" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;!=&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_NEQ&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="486.19" y="229.99999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;lt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_LT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="348.49" y="323" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;lt;=&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_LTE&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="531.02" y="302" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;lt;-&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_LEFT_ARROW&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="153.65" x="429.77" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_GT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="324.37" y="399.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;gt;=&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_GTE&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="529.02" y="442.90999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;amp;&amp;amp;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_AND&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="398.87" y="555.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;||&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_OR&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="476.59" y="619.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;(&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_LPAREN&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="89" x="35.870000000000005" y="260.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_RPAREN&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="89" x="34.00000000000001" y="324.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;[&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_LBRACKET&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="103" x="32.37" y="399.08000000000004" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;]&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_RBRACKET&lt;/font&gt;" vertex="1">
+          <mxGeometry height="71" width="103" x="27" y="474.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;,&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_COMMA&lt;/font&gt;" vertex="1">
+          <mxGeometry height="71" width="82" x="34" y="570.87" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_SEMICOLON&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="110" x="39.37" y="669.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;:&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_COLON&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82.18" width="82" x="39.370000000000005" y="738.1899999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;.&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_DOT&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="309.87" y="474.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="1" style="ellipse;shape=doubleEllipse;margin=3;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;@id&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;T_AT_MAIN *&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105.74" width="110" x="395.87" y="757.87" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;&amp;amp;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="268.37" y="531.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;|&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="268.37" y="623.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;@&lt;/b&gt;" vertex="1">
+          <mxGeometry height="52" width="52" x="268.37" y="784.74" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;FRAC&lt;/b&gt;&lt;br&gt;on pg. 3" vertex="1">
+          <mxGeometry height="42" width="89" x="423.23" y="485.08" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;SLASH&lt;/b&gt;&lt;br&gt;on pg. 5" vertex="1">
+          <mxGeometry height="42" width="89" x="39.370000000000005" y="829.11" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" source="c4" style="html=0;curved=0;rounded=1;endArrow=none;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;endFill=0;startSize=9.8425;" target="c5" value="">
+          <mxGeometry relative="1" x="-0.1103" as="geometry">
+            <Array as="points" />
+            <mxPoint x="196.85" y="108.27" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c6" value="+">
+          <mxGeometry relative="1" x="-0.1065" as="geometry">
+            <mxPoint x="18.3" y="-83.7" as="offset" />
+            <Array as="points">
+              <mxPoint x="236.22" y="134.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c8" value="-">
+          <mxGeometry relative="1" x="0.8036" y="-12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="167.32" y="140.09" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c9" value="*">
+          <mxGeometry relative="1" x="0.8234" y="-12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="147.64" y="219.01" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c41" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c10" value="=">
+          <mxGeometry relative="1" x="0.2743" y="-17" as="geometry">
+            <mxPoint x="-1" as="offset" />
+            <Array as="points">
+              <mxPoint x="265.75" y="203" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c12" value="!">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-1.7" y="-20.1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c43" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c14" value="&lt;">
+          <mxGeometry relative="1" x="0.2353" y="13" as="geometry">
+            <mxPoint y="-1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c44" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c17" value="&gt;">
+          <mxGeometry relative="1" x="0.2477" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c45" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c21" value="(">
+          <mxGeometry relative="1" x="0.8326" y="-21" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="147.64" y="295.28" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c46" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c22" value=")">
+          <mxGeometry relative="1" x="0.5337" y="-21" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c47" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c23" value="[">
+          <mxGeometry relative="1" x="0.8934" y="-26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c48" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c24" value="]">
+          <mxGeometry relative="1" x="0.4495" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c49" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c25" value=",">
+          <mxGeometry relative="1" x="0.9033" y="-15" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c50" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c26" value=";">
+          <mxGeometry relative="1" x="0.8532" y="16" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c51" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="c27" value=":">
+          <mxGeometry relative="1" x="0.8082" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="167.32" y="777.56" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c52" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c28" value=".">
+          <mxGeometry relative="1" x="0.2938" y="11" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c53" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c30" value="&amp;">
+          <mxGeometry relative="1" x="0.0067" as="geometry">
+            <mxPoint x="4" y="-7.1" as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c55" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c32" value="@">
+          <mxGeometry relative="1" x="0.6407" y="21" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="216.54" y="810.74" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c56" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startSize=9.8425;" target="c34" value="/">
+          <mxGeometry relative="1" x="0.7523" y="-13" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="200.85" y="850.11" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c57" edge="1" parent="1" source="c6" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c7" value="+">
+          <mxGeometry relative="1" x="-0.1126" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c58" edge="1" parent="1" source="c10" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c11" value="=">
+          <mxGeometry relative="1" x="-0.1966" y="16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c59" edge="1" parent="1" source="c12" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c13" value="=">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-3.7" y="-10.2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c60" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c15" value="=">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-2.6" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c61" edge="1" parent="1" source="c14" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c16" value="-">
+          <mxGeometry relative="1" x="-0.2956" y="-8" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c62" edge="1" parent="1" source="c17" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c18" value="=">
+          <mxGeometry relative="1" x="-0.0293" y="-16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c63" edge="1" parent="1" source="c28" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c33" value="[0-9]">
+          <mxGeometry relative="1" x="-0.1965" y="21" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c64" edge="1" parent="1" source="c29" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;edgeStyle=orthogonalEdgeStyle;innerLoopWaypoints=1;startSize=9.8425;" target="c29" value="[a-zA-Z0-9_]">
+          <mxGeometry relative="1" x="-0.3588" y="25" as="geometry">
+            <mxPoint x="-5" y="-16" as="offset" />
+            <Array as="points">
+              <mxPoint x="531.5" y="826.8" />
+              <mxPoint x="531.5" y="846.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c66" edge="1" parent="1" source="c30" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c19" value="&amp;">
+          <mxGeometry relative="1" x="-0.0112" y="11" as="geometry">
+            <mxPoint x="-1" y="-6" as="offset" />
+            <Array as="points">
+              <mxPoint x="374.01" y="557.08" />
+              <mxPoint x="374.01" y="587.08" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c67" edge="1" parent="1" source="c30" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c71" value="other">
+          <mxGeometry relative="1" x="0.4878" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="294.37" y="600.39" />
+              <mxPoint x="354.33" y="600.39" />
+              <mxPoint x="354.33" y="732.58" />
+            </Array>
+            <mxPoint x="364.17" y="728.34" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c68" edge="1" parent="1" source="c31" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c20" value="|">
+          <mxGeometry relative="1" x="-0.2343" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Kf_KZT5LMKZLAe5hsWRa-2" connectable="0" parent="c68" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=12;" value="|" vertex="1">
+          <mxGeometry relative="1" x="-0.1998" y="14" as="geometry">
+            <mxPoint x="13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c69" edge="1" parent="1" source="c31" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;entryX=0.5;entryY=0;entryDx=0;entryDy=0;startSize=9.8425;" target="err_c71" value="other">
+          <mxGeometry relative="1" x="-0.3684" y="-19" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c70" edge="1" parent="1" source="c32" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="c29" value="[a-zA-Z]">
+          <mxGeometry relative="1" x="-0.3611" y="13" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c71" edge="1" parent="1" source="c32" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;startSize=9.8425;" target="err_c71" value="other">
+          <mxGeometry relative="1" x="-0.1192" y="19" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="err_c71" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="274.37" y="719.08" as="geometry" />
+        </mxCell>
+        <mxCell id="eAYTIehfaAcOBU1lg-EB-1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1;fontColor=default;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Operators and punctuation&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="34" y="19.68" as="geometry" />
+        </mxCell>
+        <mxCell id="eAYTIehfaAcOBU1lg-EB-2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=default;fontSize=12;fontColor=default;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34.00000000000006" y="59.050000000000004" as="geometry" />
+        </mxCell>
+        <mxCell id="Kf_KZT5LMKZLAe5hsWRa-7" edge="1" parent="1" source="c5" style="html=0;curved=0;rounded=1;endArrow=classic;endSize=9.8425;strokeWidth=1.9685;fontFamily=Helvetica;fontSize=12;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startSize=9.8425;" target="c31" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="226.38" y="649.6" />
+            </Array>
+            <mxPoint x="266" y="572" as="sourcePoint" />
+            <mxPoint x="316" y="522" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Kf_KZT5LMKZLAe5hsWRa-8" connectable="0" parent="Kf_KZT5LMKZLAe5hsWRa-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=12;" value="|" vertex="1">
+          <mxGeometry relative="1" x="0.4886" y="1" as="geometry">
+            <mxPoint x="11" y="10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="7 Interpolated strings" id="pg7-interpolated">
+    <mxGraphModel grid="1" page="1" gridSize="9.8425" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="629.9" pageHeight="590.6" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="x" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;X&lt;/b&gt;&lt;br&gt;OPEN, STR or&lt;br&gt;ML_BODY (pg. 4)" vertex="1">
+          <mxGeometry height="59.05" width="140.94" x="454.08000000000004" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="dol" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;DOLLAR&lt;/b&gt;&lt;br&gt;$" vertex="1">
+          <mxGeometry height="46" width="70" x="34" y="98.42000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="dus" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;DOLLAR_US&lt;/b&gt;&lt;br&gt;$_" vertex="1">
+          <mxGeometry height="46" width="93" x="183.41" y="216.54" as="geometry" />
+        </mxCell>
+        <mxCell id="expr" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;aspect=fixed;labelBackgroundColor=default;" value="&lt;b&gt;EXPR&lt;/b&gt;&lt;br&gt;${ …" vertex="1">
+          <mxGeometry height="52" width="52" x="344.49000000000007" y="236.21999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="estr" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;EXPR_STR&lt;/b&gt;&lt;br&gt;${ … &quot;" vertex="1">
+          <mxGeometry height="46" width="85" x="419.55000000000007" y="344.48999999999995" as="geometry" />
+        </mxCell>
+        <mxCell id="eesc" parent="1" style="ellipse;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;EXPR_ESC&lt;/b&gt;&lt;br&gt;\" vertex="1">
+          <mxGeometry height="46" width="85" x="433.07" y="505.17999999999995" as="geometry" />
+        </mxCell>
+        <mxCell id="back" parent="1" style="shape=mxgraph.arrows2.arrow;dy=0;dx=12;notch=0;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;X&lt;/b&gt; back&lt;br&gt;(STR if X was OPEN)" vertex="1">
+          <mxGeometry height="42" width="165" x="118.11000000000001" y="509.18" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="x" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="dol" value="$">
+          <mxGeometry relative="1" x="-0.1494" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="dol" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="back" value="$ / append $$">
+          <mxGeometry relative="1" x="-0.1583" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="88.58" y="295.27" />
+              <mxPoint x="200.61" y="295.27" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="dol" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startSize=9.8425;" target="back" value="[a-zA-Z] / unget 1,&#xa;append $">
+          <mxGeometry relative="1" x="1" y="59" as="geometry">
+            <mxPoint x="12" y="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="69" y="531.49" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="dol" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="dus" value="_">
+          <mxGeometry relative="1" x="-0.1288" y="14" as="geometry">
+            <mxPoint x="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="98.42" y="236.22" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="dus" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;entryX=0.66;entryY=-0.004;entryDx=0;entryDy=0;entryPerimeter=0;startSize=9.8425;" target="back" value="[a-zA-Z0-9_] / unget 2,&#xa;append $">
+          <mxGeometry relative="1" x="0.0583" y="67" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="dol" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="expr" value="{ / append ${">
+          <mxGeometry relative="1" x="-0.2949" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="118.11" y="206.69" />
+              <mxPoint x="305.12" y="206.69" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="expr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;" target="expr" value="other *&#xa;(\n only in ML_BODY)">
+          <mxGeometry relative="1" y="66" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="expr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;startSize=9.8425;" target="back" value="} *">
+          <mxGeometry relative="1" x="0.3458" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="370.49" y="531.49" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="expr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="estr" value="&quot; *">
+          <mxGeometry relative="1" x="0.3215" y="-11" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="462.05" y="324.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="estr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="estr" value="other *">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="22.4" y="1.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="estr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="eesc" value="\ *">
+          <mxGeometry relative="1" x="-0.136" y="-14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="541.34" y="446.78" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="eesc" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="estr" value="other *">
+          <mxGeometry relative="1" x="0.2031" y="-23" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="403.54" y="456.15" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="estr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="expr" value="&quot; *">
+          <mxGeometry relative="1" x="-0.8771" y="16" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="403.54" y="367.49" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="dol" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="err_e14" value="other">
+          <mxGeometry relative="1" x="-0.2954" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="dus" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="err_e14" value="other">
+          <mxGeometry relative="1" x="0.7453" y="-26" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="expr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;startSize=9.8425;" target="err_e16" value="EOF,&#xa;\n outside ML_BODY">
+          <mxGeometry relative="1" x="-0.2057" y="34" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="370.49" y="216.53" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="estr" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;entryX=0.5;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="err_e16" value="\n, EOF">
+          <mxGeometry relative="1" x="-0.5664" y="19" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="561.34" y="334.65" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="eesc" style="html=0;curved=0;rounded=1;endArrow=classic;fontFamily=Helvetica;fontColor=default;labelBackgroundColor=default;fontSize=12;strokeWidth=1.9685;endSize=9.8425;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;startSize=9.8425;" target="err_e16" value="\n, EOF">
+          <mxGeometry relative="1" x="-0.826" y="16" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="580.71" y="528.18" />
+            </Array>
+            <mxPoint x="551.18" y="531.49" as="sourcePoint" />
+            <mxPoint x="590.55" y="528.18" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="err_e14" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="209.91" y="144.41999999999996" as="geometry" />
+        </mxCell>
+        <mxCell id="err_e16" parent="1" style="rounded=1;arcSize=25;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;" value="&lt;b&gt;ERR&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="40" x="541.3399999999999" y="184.48" as="geometry" />
+        </mxCell>
+        <mxCell id="7nfkpS04_L7TA7SdHgxh-1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;strokeWidth=1.9685;labelBackgroundColor=default;fontStyle=1;fontColor=default;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;span style=&quot;caret-color: rgb(85, 85, 85);&quot;&gt;Slash and comments&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="34.16" width="561.02" x="34" y="19.68" as="geometry" />
+        </mxCell>
+        <mxCell id="7nfkpS04_L7TA7SdHgxh-2" parent="1" style="line;strokeWidth=1.9685;html=1;labelBackgroundColor=default;fontSize=12;fontColor=default;" value="" vertex="1">
+          <mxGeometry height="4" width="561.02" x="34.00000000000003" y="59.05" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,3 +1,5 @@
+\clearpage
+
 # Sources and citations
 
 1. VYSOKÉ UČENÍ TECHNICKÉ V BRNĚ. FAKULTA INFORMAČNÍCH TECHNOLOGIÍ. *Formální jazyky a překladače: Doplňující informace*. Online. 2026. Available from: <https://www.fit.vut.cz/study/course/IFJ/public/index.php>. [accessed 2026-11-26].

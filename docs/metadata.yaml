@@ -19,8 +19,6 @@ header-includes: |
   \usepackage{caption}
   \usepackage{float}
   \floatplacement{figure}{H}
-  \let\oldsection\section
-  \renewcommand{\section}{\clearpage\oldsection}
   \newcommand{\points}{25/25/25/25 (\%)}
   \newcommand{\variant}{TRP-izp}
   \newcommand{\extensions}{FUNEXP, BOOLTHEN, CONTROL, VALMEM, INTERPOLATEDS, LISTS}
