@@ -1,7 +1,7 @@
 # Modules
 
 - `ast.{h, c}` - Abstract syntax tree - internal source code representation built by the parser and the semantic analyzer.
-- `codegen.{h, c}` - Output code generator - prints code to `stderr` based on the AST.
+- `codegen.{h, c}` - Output code generator - prints code to `stdout` based on the AST.
 - `error.{h, c}` - Common error functions, used by all modules to print error messages to stderr and exit the program with an appropriate exit message.
 - `expr_parser.{h, c}` - Precedential analysis based expression parser.
 - `hashtable.{h, c}` - Generic open-addressed hash table implementation.
